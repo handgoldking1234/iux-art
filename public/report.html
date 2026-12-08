@@ -64,6 +64,8 @@ a{color:inherit}
 .post .who .n{display:inline-flex;margin-top:10px;height:28px;padding:0 12px;border-radius:14px;background:var(--soft);font-weight:800;font-size:13px;align-items:center}
 .post h3{font-size:16px;font-weight:800}
 .post p{color:var(--ink-2);margin-top:6px}
+.post .voice{margin-top:10px;padding:10px 14px;border-left:3px solid var(--brand);background:var(--soft);border-radius:0 8px 8px 0;color:var(--ink);font-weight:700}
+.post .voice small{display:block;margin-top:2px;font-weight:500;color:var(--ink-3);font-size:12px}
 .post .tags{color:var(--brand-ink);font-weight:700;font-size:13px;margin-top:8px}
 .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .shots a{display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft);position:relative}
@@ -146,7 +148,7 @@ a{color:inherit}
   var shots = x.photos.filter(function (s) { return skip.indexOf(s) < 0; });
   var src = function (s) { return s; };
   var posts = x.posts.slice().sort(function (a, b) { return a.at < b.at ? -1 : 1; });
-  var art = function (aid) { var i = x.artists.map(function (a) { return a.id; }).indexOf(aid); return { name: code(i < 0 ? 0 : i), a: I.artist(aid) }; };
+  var art = function (aid) { if (aid === 'staff') return { name: 'IUX ART 운영팀', a: null, staff: true }; var i = x.artists.map(function (a) { return a.id; }).indexOf(aid); return { name: code(i < 0 ? 0 : i), a: I.artist(aid) }; };
 
   doc.innerHTML = '<article class="paper">' +
     '<section class="cover"><p class="eyebrow">EVENT REPORT</p><h1>' + E(j.title) + '<br>행사 결과 리포트</h1>' +
@@ -157,12 +159,12 @@ a{color:inherit}
     '<section class="sec"><h2>한눈에 보기</h2><div class="kpis">' +
       '<div class="kpi hl"><span>참여 인원</span><b>' + x.total.toLocaleString() + '<small>명</small></b></div>' +
       '<div class="kpi"><span>운영 시간</span><b>' + x.hours + '<small>시간</small></b></div>' +
-      '<div class="kpi"><span>투입 작가</span><b>' + x.artists.length + '<small>명</small></b></div>' +
+      '<div class="kpi"><span>투입 작가</span><b>' + x.crew + '<small>명</small></b></div>' +
       '<div class="kpi"><span>작가 1명·1시간</span><b>' + x.perHour + '<small>명</small></b></div></div>' +
-      '<dl class="info"><dt>프로그램</dt><dd>' + E(sk.n) + '</dd><dt>운영 방식</dt><dd>작가 ' + x.artists.length + '명 · 하루 ' + j.hours + '시간' + (I.days(j.start, j.end) > 1 ? ' · ' + I.days(j.start, j.end) + '일' : '') + '</dd><dt>현장 사진</dt><dd>' + shots.length + '장 (아래에서 크게 보고 저장할 수 있어요)</dd></dl></section>' +
+      '<dl class="info"><dt>프로그램</dt><dd>' + E(sk.n) + '</dd><dt>운영 방식</dt><dd>작가 ' + x.crew + '명 · 하루 ' + j.hours + '시간' + (I.days(j.start, j.end) > 1 ? ' · ' + I.days(j.start, j.end) + '일' : '') + '</dd><dt>현장 사진</dt><dd>' + shots.length + '장 (아래에서 크게 보고 저장할 수 있어요)</dd></dl></section>' +
 
-    '<section class="sec"><h2>작가 현장 기록 <small>작가들이 행사 직후 남긴 기록이에요</small></h2>' +
-      posts.map(function (p) { var w = art(p.a); return '<div class="post"><div class="who"><b>' + w.name + '</b><small>' + E(sk.n) + ' ' + (w.a ? yrs(w.a) : '') + '</small><span class="n">그린 인원 ' + (+p.count || 0).toLocaleString() + '명</span></div><div><h3>' + E(p.title) + '</h3><p>' + E(p.mood) + '</p>' + (p.tags && p.tags.length ? '<p class="tags">' + p.tags.map(function (t) { return '#' + E(t); }).join(' ') + '</p>' : '') + '</div></div>'; }).join('') +
+    '<section class="sec"><h2>현장 기록 <small>행사 당일 현장에서 남긴 기록이에요</small></h2>' +
+      posts.map(function (p) { var w = art(p.a); return '<div class="post"><div class="who"><b>' + w.name + '</b><small>' + E(sk.n) + ' ' + (w.a ? yrs(w.a) : '') + '</small><span class="n">' + (w.staff ? '참여 인원 ' : '그린 인원 ') + (+p.count || 0).toLocaleString() + '명</span></div><div><h3>' + E(p.title) + '</h3><p>' + E(p.mood) + '</p>' + (p.voice ? '<p class="voice">“' + E(p.voice) + '”<small>현장 담당자 한마디' + (p.voiceRating ? ' · ' + '★★★★★'.slice(0, p.voiceRating) : '') + '</small></p>' : '') + (p.tags && p.tags.length ? '<p class="tags">' + p.tags.map(function (t) { return '#' + E(t); }).join(' ') + '</p>' : '') + '</div></div>'; }).join('') +
       (x.missing.length ? '<p class="hint">작가 ' + x.missing.length + '명의 기록은 정리 중이에요.</p>' : '') + '</section>' +
 
     (shots.length ? '<section class="sec"><h2>현장 사진 <small>' + shots.length + '장</small></h2><div class="shots">' + shots.map(function (s, i) { return '<a href="' + src(s) + '" data-i="' + i + '" target="_blank" rel="noopener"><img src="' + src(s) + '" alt="현장 사진 ' + (i + 1) + '" loading="lazy"></a>'; }).join('') + '</div>' +

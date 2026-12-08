@@ -471,3 +471,56 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .av-cam{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;border:2px solid var(--panel)}
 .av-cam svg,.av-cam [data-lucide]{width:13px;height:13px}
 .av-edit:hover .av{filter:brightness(.9)}
+
+/* ---------- 스케줄 ---------- */
+.sc-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sc-nav{display:flex;align-items:center;gap:8px}
+.sc-nav b{font-family:var(--f-display);font-size:18px;font-weight:900;min-width:112px;text-align:center}
+#scView .tab{display:inline-flex;align-items:center;gap:4px}
+#scView [data-lucide],#scView svg{width:15px;height:15px}
+.sc-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sc-w{padding:8px;font-size:12px;font-weight:800;color:var(--ink-3);text-align:center;border-bottom:1px solid var(--line);background:var(--soft)}
+.sc-w.sun{color:var(--bad)}.sc-w.sat{color:var(--info)}
+.sc-d{min-height:108px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0}
+.sc-d:nth-child(7n){border-right:0}
+.sc-d.out{background:var(--soft);opacity:.5}
+.sc-d.past .n{color:var(--ink-3)}
+.sc-d .n{font-size:12px;font-weight:800;width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.sc-d.today .n{background:var(--ink);color:var(--panel)}
+.sc-ev{display:flex;align-items:center;gap:3px;width:100%;text-align:left;font-size:12px;line-height:1.3;padding:4px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--brand);color:#121212;border:1px solid transparent}
+.sc-ev b{font-weight:800;flex:none}
+.sc-ev [data-lucide],.sc-ev svg{width:12px;height:12px;flex:none}
+.sc-ev.is-done{background:var(--soft);color:var(--ink-2)}
+.sc-ev.is-open{background:transparent;border:1px dashed var(--line-2);color:var(--ink-3)}
+.sc-ev.need{box-shadow:inset 0 0 0 2px var(--warn)}
+.sc-ev:hover{filter:brightness(.95)}
+.lnk{text-align:left;padding:0}
+.lnk:hover b{text-decoration:underline}
+.sc-dl{display:grid;grid-template-columns:96px 1fr;gap:8px 14px;margin:0 0 6px}
+.sc-dl dt{color:var(--ink-3);font-size:13px}
+.sc-dl dd{margin:0}
+.sc-h{font-size:15px;font-weight:800;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+.sc-rec{display:grid;gap:10px}
+.sc-rec>div{background:var(--soft);border-radius:10px;padding:12px 14px}
+.sc-rec p{margin-top:4px}
+.sc-voice{font-weight:700;color:var(--ink)}
+/* 사진 올리기 (작가 포털과 같은 모양) */
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:22px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;text-align:center;transition:border-color .15s,background-color .15s}
+.drop:hover,.drop:focus-within{border-color:var(--brand);background:var(--soft)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop [data-lucide],.drop svg{width:28px;height:28px;color:var(--ink-3)}
+.drop b{font-size:14px}.drop small{font-size:12px;color:var(--ink-3)}
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ups:empty{display:none}
+.up-edit{margin-bottom:8px}
+.up{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--soft);margin:0}
+.up img{width:100%;height:100%;object-fit:cover;display:block}
+.up .del{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1;display:grid;place-items:center}
+.up .cover-b{position:absolute;left:6px;top:6px;height:20px;padding:0 7px;border-radius:10px;background:var(--brand);color:#121212;font-size:11px;font-weight:900;display:inline-flex;align-items:center}
+.n-in{display:flex;align-items:center;gap:8px}.n-in .inp{max-width:160px}
+@media (max-width:720px){
+  .sc-d{min-height:64px;padding:3px}
+  .sc-ev{font-size:0;padding:0;height:6px;border-radius:3px}
+  .sc-ev b,.sc-ev svg,.sc-ev [data-lucide]{display:none}
+  .sc-dl{grid-template-columns:76px 1fr}
+}
