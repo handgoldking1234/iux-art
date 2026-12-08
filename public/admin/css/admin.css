@@ -448,3 +448,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .rp-shot input:focus-visible~img{outline:2px solid var(--ink);outline-offset:-2px}
 .tbl tr.hl-row td{background:var(--warn-bg)}
 @media (max-width:560px){.rp-sum{grid-template-columns:1fr 1fr}}
+/* 사진 끌어다 놓기 강조 */
+.is-dz{transition:outline-color .15s,background-color .15s}
+.is-drag{outline:2px dashed var(--brand);outline-offset:6px;border-radius:12px;background:color-mix(in srgb,var(--brand) 8%,transparent)}
+.is-drag .add,.is-drag .drop{border-color:var(--brand);background:var(--soft)}

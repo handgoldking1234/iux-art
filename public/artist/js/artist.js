@@ -33,16 +33,20 @@
     var fin = $('#r_files'), grid = $('#pf');
     function drawPf() {
       grid.innerHTML = files.map(function (f, i) { return '<figure><img src="' + f.url + '" alt="포트폴리오 ' + (i + 1) + '"><button type="button" data-rm="' + i + '" aria-label="삭제">×</button></figure>'; }).join('') +
-        (files.length < 10 ? '<label class="add" for="r_files"><i data-lucide="image-plus"></i><span>사진 추가<br><small>' + files.length + ' / 10</small></span></label>' : '');
+        (files.length < 10 ? '<label class="add" for="r_files"><i data-lucide="image-plus"></i><span>사진 추가<br><small>끌어다 놓아도 돼요 · ' + files.length + ' / 10</small></span></label>' : '');
       I.icons();
     }
-    fin.onchange = function () {
-      [].slice.call(fin.files).slice(0, 10 - files.length).forEach(function (f) {
+    function addFiles(list) {
+      var room = 10 - files.length;
+      if (list.length > room) I.toast(room > 0 ? '사진은 10장까지예요. 앞의 ' + room + '장만 넣었어요.' : '사진은 10장까지 올릴 수 있어요.');
+      list.slice(0, Math.max(0, room)).forEach(function (f) {
         if (!/^image\//.test(f.type)) return;
         files.push({ name: f.name, url: URL.createObjectURL(f), file: f });
       });
-      fin.value = ''; drawPf();
-    };
+      drawPf();
+    }
+    fin.onchange = function () { addFiles([].slice.call(fin.files)); fin.value = ''; };
+    I.dropzone(grid.closest('.card'), addFiles);
     grid.addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (b) { files.splice(+b.dataset.rm, 1); drawPf(); } });
     drawPf();
 
@@ -75,7 +79,7 @@
         return fetch('/api/auth/signup-artist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ artist: a, password: pw, account: acc, portfolio: pf.filter(Boolean) }) });
       }).then(function (res) {
         if (res.status === 404 || res.status === 405) { db().artists.push(a); I.save(); try { localStorage.setItem('iuxart-me', a.id); } catch (err) {} done(); return; }
-        return res.json().then(function (o) { if (!res.ok) throw new Error(o.error || '등록하지 못했어요.'); done(); });
+        return res.json().then(function (o) { if (!res.ok) throw new Error(o.error || '등록하지 못했어요.'); done(); if (o.warn) setTimeout(function () { I.toast(o.warn); }, 600); });
       }).catch(function (err) { I.toast(err.message || '등록하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }).then(function () { if (btn) btn.disabled = false; });
     };
     function shrinkFile(file) {
@@ -287,7 +291,7 @@
         '<p class="sec-t">활동 지역</p><div class="togs" id="pfRg">' + d.regions.map(function (r) { return '<label class="tog"><input type="checkbox" value="' + r + '"' + (a.regions.indexOf(r) > -1 ? ' checked' : '') + '><span>' + r + '</span></label>'; }).join('') + '</div>' +
         '</div><div>' +
         '<p class="sec-t" style="margin-top:0">포트폴리오 <small class="muted" id="pfCnt"></small></p><div class="ups up-edit" id="pfList"></div>' +
-        '<label class="drop" id="pfDrop"><input type="file" id="pfFile" accept="image/*" multiple><i data-lucide="image-plus"></i><b>작품 사진 추가</b><small>최대 8장 · 첫 번째 사진이 프로필 사진이 돼요</small></label>' +
+        '<label class="drop" id="pfDrop"><input type="file" id="pfFile" accept="image/*" multiple><i data-lucide="image-plus"></i><b>작품 사진 추가</b><small>끌어다 놓거나 눌러서 올려요 · 최대 8장 · 첫 번째 사진이 프로필 사진이 돼요</small></label>' +
         '<p class="sec-t">소개</p><div class="fld"><textarea class="inp" id="pf_bio" rows="4" maxlength="200" placeholder="주로 하는 행사, 화풍, 완성 시간 등을 적어 주세요.">' + E(a.bio) + '</textarea><p class="help" id="pfBioC"></p></div>' +
         '</div></div>' +
         '<div class="mf"><button type="button" class="btn btn-o" id="pfCancel">취소</button><button class="btn btn-y" type="submit"><i data-lucide="check"></i>저장</button></div></form>';
@@ -316,10 +320,13 @@
       var shrink = function (file) {
         return new Promise(function (res) { var r = new FileReader(); r.onload = function () { var im = new Image(); im.onload = function () { var k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .72)); }; im.onerror = function () { res(null); }; im.src = r.result; }; r.readAsDataURL(file); });
       };
-      $('#pfFile').onchange = function () {
-        var fs = [].slice.call(this.files).filter(function (x) { return /^image\//.test(x.type) && x.size <= 10 * 1024 * 1024; }).slice(0, MAX - pfDraft.length);
-        Promise.all(fs.map(shrink)).then(function (r) { pfDraft = pfDraft.concat(r.filter(Boolean)); draw(); }); this.value = '';
+      var addPf = function (list) {
+        var fs = list.filter(function (x) { return /^image\//.test(x.type) && x.size <= 10 * 1024 * 1024; }), room = MAX - pfDraft.length;
+        if (fs.length > room) I.toast(room > 0 ? '사진은 ' + MAX + '장까지예요. 앞의 ' + room + '장만 넣었어요.' : '사진은 ' + MAX + '장까지 올릴 수 있어요.');
+        Promise.all(fs.slice(0, Math.max(0, room)).map(shrink)).then(function (r) { pfDraft = pfDraft.concat(r.filter(Boolean)); draw(); });
       };
+      $('#pfFile').onchange = function () { addPf([].slice.call(this.files)); this.value = ''; };
+      I.dropzone($('#pfList').parentNode, addPf);
       f.addEventListener('click', function (e) {
         var r = e.target.closest('[data-pfr]'), c = e.target.closest('[data-pfc]');
         if (r) { pfDraft.splice(+r.dataset.pfr, 1); draw(); }

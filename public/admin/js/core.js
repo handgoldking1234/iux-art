@@ -197,6 +197,25 @@ var IUX = (function () {
   }
   function icons() { if (window.lucide) lucide.createIcons(); }
 
+  /* 사진 끌어다 놓기: el 위로 파일을 끌면 강조(is-drag)하고, 놓으면 이미지 파일 목록을 take(files)로 넘김 */
+  var hasFiles = function (e) { var t = e.dataTransfer && e.dataTransfer.types; return !!t && [].indexOf.call(t, 'Files') > -1; };
+  var dropzone = function (el, take) {
+    if (!el || el.__dz) return; el.__dz = 1; var n = 0;
+    el.addEventListener('dragenter', function (e) { if (!hasFiles(e)) return; e.preventDefault(); n++; el.classList.add('is-drag'); });
+    el.addEventListener('dragover', function (e) { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+    el.addEventListener('dragleave', function (e) { if (!hasFiles(e)) return; if (--n <= 0) { n = 0; el.classList.remove('is-drag'); } });
+    el.addEventListener('drop', function (e) {
+      if (!hasFiles(e)) return; e.preventDefault(); n = 0; el.classList.remove('is-drag');
+      var F = [].slice.call(e.dataTransfer.files || []).filter(function (f) { return /^image\//.test(f.type); });
+      if (F.length) take(F); else toast('사진 파일만 올릴 수 있어요.');
+    });
+  };
+  /* 정해진 칸 밖에 떨어뜨려도 브라우저가 사진을 열어 버리지 않게 */
+  if (typeof window !== 'undefined' && !window.__iuxDropGuard) {
+    window.__iuxDropGuard = 1;
+    ['dragover', 'drop'].forEach(function (ev) { window.addEventListener(ev, function (e) { if (hasFiles(e) && !(e.target.closest && e.target.closest('.is-dz'))) e.preventDefault(); }); });
+  }
+
   return {
     get db() { return db; }, save: save, reset: reset,
     today: today, stamp: stamp, toDate: toDate, days: days, md: md, period: period, age: age, years: years,
@@ -204,6 +223,6 @@ var IUX = (function () {
     history: history, selectedJobs: selectedJobs, streak: streak, isRest: isRest, count: count,
     settlements: settlements, send: send, targets: targets, hasTaxInfo: hasTaxInfo, needInfo: needInfo,
     JOB_STATE: JOB_STATE, ART_STATE: ART_STATE, PAY_STATE: PAY_STATE, POST_STATE: POST_STATE, REPORT_STATE: REPORT_STATE, reportOf: reportOf, reportJobs: reportJobs, newToken: newToken, src: src, postOf: postOf, postsOf: postsOf, CRIT: CRIT, REHIRE: REHIRE, reviewOf: reviewOf, reviewsOf: reviewsOf, revAvg: revAvg, rating: rating, needReview: needReview, stars: stars, badge: badge, skillChips: skillChips, avatar: avatar,
-    toast: toast, modal: modal, icons: icons
+    toast: toast, modal: modal, icons: icons, dropzone: function (el, take) { if (el) el.classList.add('is-dz'); dropzone(el, take); }
   };
 })();

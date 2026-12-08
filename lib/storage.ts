@@ -26,6 +26,8 @@ export async function saveDataUrl(dataUrl: string, folder: string): Promise<stri
     if (!r.ok) throw new Error('사진 업로드에 실패했어요: ' + (await r.text()).slice(0, 200));
     return `${url}/storage/v1/object/public/${bucket}/${name}`;
   }
+  /* Vercel 같은 서버는 폴더에 쓸 수 없어요 → 저장소 설정이 빠졌다는 것을 분명히 알림 */
+  if (process.env.VERCEL) throw Object.assign(new Error('사진 저장소 설정(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)이 서버에 없어요.'), { status: 503, code: 'NO_STORAGE' });
   const out = path.join(process.cwd(), 'public', 'uploads', name);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, buf);

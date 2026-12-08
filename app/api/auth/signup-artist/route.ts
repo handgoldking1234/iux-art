@@ -27,7 +27,14 @@ export const POST = handler(null, async (req) => {
   if (dup.length) return fail('이미 등록된 이메일 또는 휴대폰 번호예요. 로그인해 주세요.', 409);
 
   const id = 'a' + token(8);
-  const portfolio = await uploadAll((b.portfolio || []).filter((x: any) => typeof x === 'string' && x.startsWith('data:')), `portfolio/${id}`, 10);
+  /* 사진 업로드가 실패해도 등록은 진행하고, 사진은 포털에서 다시 올리도록 안내 */
+  let portfolio: string[] = [], warn = '';
+  try {
+    portfolio = await uploadAll((b.portfolio || []).filter((x: any) => typeof x === 'string' && x.startsWith('data:')), `portfolio/${id}`, 10);
+  } catch (e: any) {
+    console.error('[signup-artist] portfolio upload failed:', e?.message || e);
+    warn = '포트폴리오 사진은 저장하지 못했어요. 승인 후 작가 포털에서 다시 올려 주세요.';
+  }
   const str = (v: any, n: number) => String(v ?? '').slice(0, n);
   const acc = String(b.account || '').replace(/\D/g, '');
   const artist = {
@@ -46,9 +53,9 @@ export const POST = handler(null, async (req) => {
   });
   if (process.env.ADMIN_EMAIL) {
     const site = (process.env.SITE_URL || '').replace(/\/$/, '');
-    await sendMail(process.env.ADMIN_EMAIL, `[IUX ART] 새 작가 등록 신청 · ${artist.name}`, layout('새 작가 등록 신청이 들어왔어요', [`${artist.name} · ${artist.phone} · ${email}`, `활동 지역: ${artist.regions.join(', ')}`, `포트폴리오 ${portfolio.length}장`], { href: `${site}/admin/artists.html`, label: '승인하러 가기' })).catch(() => {});
+    await sendMail(process.env.ADMIN_EMAIL, `[IUX ART] 새 작가 등록 신청 · ${artist.name}`, layout('새 작가 등록 신청이 들어왔어요', [`${artist.name} · ${artist.phone} · ${email}`, `활동 지역: ${artist.regions.join(', ')}`, `포트폴리오 ${portfolio.length}장` + (warn ? ' (사진 업로드 실패 — 저장소 설정 확인 필요)' : '')], { href: `${site}/admin/artists.html`, label: '승인하러 가기' })).catch(() => {});
   }
-  const res = NextResponse.json({ ok: true, id });
+  const res = NextResponse.json({ ok: true, id, warn });
   res.cookies.set(COOKIE, await signSession({ uid, role: 'artist', artistId: id, email }, 14), cookieOpts(14));
   return res;
 });
