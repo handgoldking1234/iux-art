@@ -151,6 +151,8 @@ export async function syncArtist(me: string, incoming: State) {
     if (Array.isArray(inArt.portfolio)) a.portfolio = inArt.portfolio.filter((x: any) => typeof x === 'string' && !x.startsWith('data:')).slice(0, 12);
     /* 프로필 사진: 따로 정한 사진(없으면 포트폴리오 첫 장을 씀). 빈 값이면 지움 */
     if (typeof inArt.photo === 'string' && !inArt.photo.startsWith('data:')) { if (inArt.photo) a.photo = str(inArt.photo, 500); else delete a.photo; }
+    /* 못 하는 날(불가일): 날짜 목록, 지난 날은 60일까지만 남김 */
+    if (Array.isArray(inArt.off)) { const min = new Date(Date.now() + 9 * 3600e3 - 60 * 864e5).toISOString().slice(0, 10); a.off = [...new Set(inArt.off.filter((d: any) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= min))].sort().slice(0, 400); }
     if (typeof inArt.kakao === 'boolean') a.kakao = inArt.kakao;
     if (typeof inArt.mail === 'boolean') a.mail = inArt.mail;
     if (inArt.bank !== undefined) a.bank = str(inArt.bank, 30);

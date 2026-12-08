@@ -201,6 +201,44 @@ var IUX = (function () {
   }
   function icons() { if (window.lucide) lucide.createIcons(); }
 
+  /* ---------- 일정 도우미 (스케줄 달력) ----------
+     겹침: 같은 작가가 날짜가 겹치는 두 행사에 확정된 경우 (SystemOne·Gigwell의 중복 배정 경고처럼)
+     불가일: 작가가 포털에서 '못 하는 날'로 표시한 날짜 (a.off = ['2026-12-24', …]) */
+  var liveJob = function (j) { return !j.hidden && (j.status === 'confirmed' || j.status === 'done'); };
+  var selOf = function (j) { return (j.apps || []).filter(function (p) { return p.s === 'selected'; }).map(function (p) { return p.a; }); };
+  var overlap = function (a, b) { return a.start <= b.end && b.start <= a.end; };
+  var clashes = function (j) {
+    var out = []; if (!liveJob(j)) return out;
+    selOf(j).forEach(function (aid) {
+      db.jobs.forEach(function (k) { if (k !== j && liveJob(k) && overlap(j, k) && selOf(k).indexOf(aid) > -1) out.push({ a: artist(aid), job: k }); });
+    });
+    return out;
+  };
+  var isOff = function (aid, d) { var a = artist(aid); return !!(a && a.off && a.off.indexOf(d) > -1); };
+  var offIn = function (aid, s, e) { var a = artist(aid); return !a || !a.off ? [] : a.off.filter(function (d) { return d >= s && d <= e; }); };
+  /* 달력 파일(.ics) 만들기 — 구글·아이폰·아웃룩 캘린더로 가져오기 */
+  var ics = function (list, fname, calName) {
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var esc2 = function (s) { return String(s || '').replace(/\\/g, '\\\\').replace(/[,;]/g, function (c) { return '\\' + c; }).replace(/\n/g, '\\n'); };
+    var now = new Date(), stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + '00Z';
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IUX ART//Schedule//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + esc2(calName || 'IUX ART 일정'), 'X-WR-TIMEZONE:Asia/Seoul'];
+    list.forEach(function (ev) {
+      var m = String(ev.time || '').match(/(\d+):(\d+)\s*~\s*(\d+):(\d+)/), d = toDate(ev.start), last = toDate(ev.end || ev.start), n = 0;
+      while (d <= last && n < 60) {
+        var day = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+        L.push('BEGIN:VEVENT', 'UID:' + ev.uid + '-' + day + '@art.iux.kr', 'DTSTAMP:' + stamp);
+        if (m) L.push('DTSTART;TZID=Asia/Seoul:' + day + 'T' + pad(+m[1]) + pad(+m[2]) + '00', 'DTEND;TZID=Asia/Seoul:' + day + 'T' + pad(+m[3]) + pad(+m[4]) + '00');
+        else { var nx = new Date(d); nx.setDate(nx.getDate() + 1); L.push('DTSTART;VALUE=DATE:' + day, 'DTEND;VALUE=DATE:' + nx.getFullYear() + pad(nx.getMonth() + 1) + pad(nx.getDate())); }
+        L.push('SUMMARY:' + esc2(ev.title), 'LOCATION:' + esc2(ev.place), 'DESCRIPTION:' + esc2(ev.desc), 'END:VEVENT');
+        d.setDate(d.getDate() + 1); n++;
+      }
+    });
+    L.push('END:VCALENDAR');
+    var blob = new Blob([L.join('\r\n')], { type: 'text/calendar;charset=utf-8' }), a2 = document.createElement('a');
+    a2.href = URL.createObjectURL(blob); a2.download = fname || 'iuxart-schedule.ics'; document.body.appendChild(a2); a2.click();
+    setTimeout(function () { URL.revokeObjectURL(a2.href); a2.remove(); }, 500);
+  };
+
   /* 사진 크게 보기: .port(포트폴리오) 안 사진을 누르면 전체 화면으로 보고 좌우로 넘김 */
   var lightbox = function (list, at) {
     if (!list.length) return;
@@ -255,6 +293,6 @@ var IUX = (function () {
     history: history, selectedJobs: selectedJobs, streak: streak, isRest: isRest, count: count,
     settlements: settlements, send: send, targets: targets, hasTaxInfo: hasTaxInfo, needInfo: needInfo,
     JOB_STATE: JOB_STATE, ART_STATE: ART_STATE, PAY_STATE: PAY_STATE, POST_STATE: POST_STATE, REPORT_STATE: REPORT_STATE, reportOf: reportOf, reportJobs: reportJobs, newToken: newToken, src: src, postOf: postOf, postsOf: postsOf, CRIT: CRIT, REHIRE: REHIRE, reviewOf: reviewOf, reviewsOf: reviewsOf, revAvg: revAvg, rating: rating, needReview: needReview, stars: stars, badge: badge, skillChips: skillChips, avatar: avatar,
-    toast: toast, modal: modal, icons: icons, lightbox: lightbox, dropzone: function (el, take) { if (el) el.classList.add('is-dz'); dropzone(el, take); }
+    toast: toast, modal: modal, icons: icons, clashes: clashes, isOff: isOff, offIn: offIn, ics: ics, selOf: selOf, lightbox: lightbox, dropzone: function (el, take) { if (el) el.classList.add('is-dz'); dropzone(el, take); }
   };
 })();

@@ -175,14 +175,67 @@
           (p ? '<p class="mine">내 신청 순번 <b>' + order + '번째</b> · ' + p.at.slice(5) + '</p>' : '') + '<div class="jb">' + btn + '</div></article>';
       }).join('') + '</div>' : '<div class="card empty-s"><i data-lucide="inbox"></i>지금 모집 중인 공고가 없어요. 새 공고가 올라오면 알림톡으로 알려드려요.</div>';
     }
+    /* 내 일정 달력: 확정·신청한 행사, 지원할 수 있는 모집 공고, 못 하는 날(불가일) — 날짜를 눌러 불가일 표시 */
+    var sView = matchMedia('(max-width:720px)').matches ? 'list' : 'cal', sYm = I.today.slice(0, 7);
+    var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    function schedCal(a) {
+      var y = +sYm.slice(0, 4), mo = +sYm.slice(5, 7), first = new Date(y, mo - 1, 1).getDay(), dim = new Date(y, mo, 0).getDate();
+      var J = db().jobs.filter(function (j) { return !j.hidden; }), off = a.off || [];
+      var mineOf = function (j) { var p = (j.apps || []).filter(function (x) { return x.a === a.id; })[0]; return p ? p.s : ''; };
+      var canApply = function (j) { return j.status === 'open' && a.skills.some(function (k) { return k.k === j.skill; }); };
+      var c = ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) { return '<div class="sc-w' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>'; });
+      for (var i = 0; i < first; i++) c.push('<div class="sc-d out" aria-hidden="true"></div>');
+      for (var d = 1; d <= dim; d++) {
+        var ds = sYm + '-' + pad2(d), isOff = off.indexOf(ds) > -1;
+        var ev = J.filter(function (j) { return j.start <= ds && ds <= j.end && (mineOf(j) || canApply(j)); });
+        c.push('<div class="sc-d' + (ds === I.today ? ' today' : '') + (ds < I.today ? ' past' : '') + (isOff ? ' off' : '') + '" data-day="' + ds + '"><span class="n">' + d + '</span>' + (isOff ? '<span class="sc-off">못 하는 날</span>' : '') +
+          ev.map(function (j) {
+            var s = mineOf(j), cls = s === 'selected' ? (j.status === 'done' ? 'is-done' : 'is-confirmed') : s ? 'is-applied' : 'is-open';
+            var lab = s === 'selected' ? '확정' : s === 'applied' ? '신청' : s === 'rejected' ? '미선정' : s ? '' : '모집';
+            return '<button type="button" class="sc-ev ' + cls + '" data-sj="' + j.id + '" title="' + E(j.title + ' · ' + j.time + ' · ' + j.place) + '"><b>' + lab + '</b> ' + E(j.title) + '</button>';
+          }).join('') + '</div>');
+      }
+      while (c.length % 7) c.push('<div class="sc-d out" aria-hidden="true"></div>');
+      return '<div class="sc-cal" id="sCal">' + c.join('') + '</div>' +
+        '<div class="sc-legend"><span><i class="sw is-confirmed"></i>확정된 내 행사</span><span><i class="sw is-applied"></i>신청한 행사</span><span><i class="sw is-open"></i>지원할 수 있는 공고</span><span><b class="sc-off">못 하는 날</b>빈 날짜를 누르면 표시·해제돼요</span></div>';
+    }
     function scheduleTab() {
       var a = I.artist(me);
       var list = I.history(a.id);
-      return list.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>행사</th><th>일정</th><th>장소</th><th>결과</th><th>현장 후기</th></tr></thead><tbody>' + list.filter(function (j) { return !j.hidden; }).map(function (j) {
+      var bar = '<div class="toolbar sc-bar" style="margin-bottom:14px"><div class="sc-nav"><button type="button" class="btn btn-o btn-s" id="sPrev" aria-label="이전 달"><i data-lucide="chevron-left"></i></button><b>' + sYm.slice(0, 4) + '년 ' + (+sYm.slice(5)) + '월</b><button type="button" class="btn btn-o btn-s" id="sNext" aria-label="다음 달"><i data-lucide="chevron-right"></i></button><button type="button" class="btn btn-o btn-s" id="sToday">오늘</button></div>' +
+        '<div class="sc-flt"><button type="button" class="btn btn-o btn-s" id="sIcs"><i data-lucide="calendar-arrow-down"></i>내 캘린더로 내보내기</button><div class="tabs" id="sView"><button type="button" class="tab' + (sView === 'cal' ? ' on' : '') + '" data-v="cal">달력</button><button type="button" class="tab' + (sView === 'list' ? ' on' : '') + '" data-v="list">목록</button></div></div></div>';
+      if (sView === 'cal') return bar + schedCal(a);
+      return bar + (list.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>행사</th><th>일정</th><th>장소</th><th>결과</th><th>현장 후기</th></tr></thead><tbody>' + list.filter(function (j) { return !j.hidden; }).map(function (j) {
         var p = j.apps.filter(function (x) { return x.a === a.id; })[0];
         var st = p.s === 'selected' ? (j.status === 'done' ? '<span class="badge st-done">참여 완료</span>' : '<span class="badge st-ok">선정 · 예정</span>') : p.s === 'rejected' ? '<span class="badge st-done">미선정</span>' : p.s === 'rest' ? '<span class="badge st-rest">휴식 제외</span>' : '<span class="badge st-open">결과 대기</span>';
         return '<tr><td><b>' + E(j.title) + '</b><br><small class="muted">' + I.skill(j.skill).n + '</small></td><td class="num">' + I.period(j) + '<br><small class="muted">' + j.time + '</small></td><td>' + E(j.place) + '</td><td>' + st + '</td><td>' + photoCell(j, p) + '</td></tr>';
-      }).join('') + '</tbody></table></div>' : '<div class="card empty-s"><i data-lucide="calendar"></i>신청한 행사가 없어요.</div>';
+      }).join('') + '</tbody></table></div>' : '<div class="card empty-s"><i data-lucide="calendar"></i>신청한 행사가 없어요.</div>');
+    }
+    function bindSched() {
+      if (tab !== 'schedule') return;
+      var a = I.artist(me), mv = function (n) { var t = I.toDate(sYm + '-01'); t.setMonth(t.getMonth() + n); sYm = t.getFullYear() + '-' + pad2(t.getMonth() + 1); render(); };
+      var b = function (s, f) { var el = $(s); if (el) el.onclick = f; };
+      b('#sPrev', function () { mv(-1); }); b('#sNext', function () { mv(1); }); b('#sToday', function () { sYm = I.today.slice(0, 7); render(); });
+      var v = $('#sView'); if (v) v.onclick = function (e) { var t = e.target.closest('[data-v]'); if (t) { sView = t.dataset.v; render(); } };
+      b('#sIcs', function () {
+        var L = I.selectedJobs(a.id).filter(function (j) { return !j.hidden && (j.status === 'confirmed' || j.status === 'done') && j.end >= I.today; });
+        if (!L.length) { I.toast('다가오는 확정 행사가 없어요.'); return; }
+        I.ics(L.map(function (j) { return { uid: 'job-' + j.id + '-' + a.id, title: '[IUX ART] ' + j.title, start: j.start, end: j.end, time: j.time, place: j.place, desc: I.skill(j.skill).n + (j.memo ? '\n' + j.memo : '') }; }), 'iuxart-my-schedule.ics', 'IUX ART 내 일정');
+        I.toast('캘린더 파일을 받았어요. 휴대폰에서 파일을 열면 내 캘린더에 추가돼요.');
+      });
+      var cal = $('#sCal');
+      if (cal) cal.onclick = function (e) {
+        var ev = e.target.closest('[data-sj]');
+        if (ev) { var j = I.job(ev.dataset.sj); if (j && j.status === 'open' && !(j.apps || []).some(function (p) { return p.a === a.id; })) { tab = 'jobs'; render(); I.toast('모집 공고에서 ' + j.title + '에 신청할 수 있어요.'); } return; }
+        var day = e.target.closest('[data-day]'); if (!day) return;
+        var ds = day.dataset.day; if (ds < I.today) { I.toast('지난 날짜는 바꿀 수 없어요.'); return; }
+        var busy = I.selectedJobs(a.id).some(function (j) { return (j.status === 'confirmed') && j.start <= ds && ds <= j.end; });
+        if (busy) { I.toast('이미 확정된 행사가 있는 날이에요. 변경은 운영자에게 문의해 주세요.'); return; }
+        a.off = a.off || []; var k = a.off.indexOf(ds);
+        if (k > -1) a.off.splice(k, 1); else a.off.push(ds);
+        a.off.sort(); I.save(); render();
+        I.toast(k > -1 ? I.md(ds) + ' 못 하는 날 표시를 지웠어요.' : I.md(ds) + '을 못 하는 날로 표시했어요. 이 날짜 공고는 운영자가 참고해요.');
+      };
     }
     function photoCell(j, p) {
       if (p.s !== 'selected') return '<small class="muted">-</small>';
@@ -444,7 +497,7 @@
       var n = db().jobs.filter(function (j) { return j.status === 'open'; }).length;
       $('#openN').textContent = n;
       $('#pbody').innerHTML = tab === 'jobs' ? jobsTab() : tab === 'schedule' ? scheduleTab() : tab === 'pay' ? payTab() : tab === 'tax' ? taxTab() : profileTab();
-      bindTax(); bindProfile();
+      bindTax(); bindProfile(); bindSched();
       I.icons();
       var a = I.artist(me);
       var pk = $('#pk'), pm = $('#pm');

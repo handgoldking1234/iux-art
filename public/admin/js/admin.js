@@ -912,14 +912,23 @@
      운영자가 확정된 행사를 바로 등록(공고 없이)하고, 행사 당일 현장 기록(사진·참여 인원·분위기·담당자 한마디)을 남깁니다.
      현장 기록은 작성자 'staff'인 현장 후기로 저장되어 결과 리포트에 그대로 들어가요. */
   function schedule() {
-    var view = 'cal', ym = I.today.slice(0, 7), MAXP = 12;
+    var view = 'cal', ym = I.today.slice(0, 7), MAXP = 12, F = { sk: '', ar: '', st: '' };
     var MOODS = ['기업행사', '지역축제', '대학축제', '웨딩', '가족', '어린이', '송년회', '파티', '실내', '야외'];
     var REC = { ok: ['기록 완료', 'st-ok'], need: ['기록 필요', 'st-review'], later: ['예정', 'st-done'], none: ['-', ''] };
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
     var addDays = function (s, n) { var t = I.toDate(s); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); };
     var hoursOf = function (tm) { var m = String(tm || '').match(/(\d+):(\d+)\s*~\s*(\d+):(\d+)/); return m ? Math.max(0.5, ((+m[3] * 60 + +m[4]) - (+m[1] * 60 + +m[2])) / 60) : 0; };
     var dow = function (s) { return '일월화수목금토'[I.toDate(s).getDay()]; };
-    function list() { return db().jobs.filter(function (j) { return !j.hidden; }).sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : (a.time < b.time ? -1 : 1); }); }
+    function pass(j) {
+      if (F.sk && j.skill !== F.sk) return false;
+      if (F.ar && I.selOf(j).indexOf(F.ar) < 0 && !(j.status === 'open' && (j.apps || []).some(function (p) { return p.a === F.ar; }))) return false;
+      if (F.st === 'live' && !live(j)) return false;
+      if (F.st === 'open' && j.status !== 'open' && j.status !== 'review') return false;
+      if (F.st === 'need' && rec(j) !== 'need') return false;
+      if (F.st === 'clash' && !I.clashes(j).length) return false;
+      return true;
+    }
+    function list() { return db().jobs.filter(function (j) { return !j.hidden && pass(j); }).sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : (a.time < b.time ? -1 : 1); }); }
     var live = function (j) { return j.status === 'confirmed' || j.status === 'done'; };
     /* 현장 기록 상태: 지난 30일 안에 끝난 행사까지만 '기록 필요'로 셈 (오래된 행사는 알림에서 뺌) */
     function rec(j) { if (!live(j)) return 'none'; if (I.postsOf(j.id).length) return 'ok'; if (j.start > I.today) return 'later'; return j.end >= addDays(I.today, -30) ? 'need' : 'none'; }
@@ -934,8 +943,9 @@
       var soon = L.filter(function (j) { return j.start > I.today && j.start <= wk; });
       var need = L.filter(function (j) { return rec(j) === 'need'; });
       var month = L.filter(function (j) { return j.start.slice(0, 7) <= ym && ym <= j.end.slice(0, 7); });
-      $('#scKpi').innerHTML = [['calendar-check', '오늘 행사', today.length, today.length ? today.map(function (j) { return E(j.title); }).join(', ') : '오늘은 일정이 없어요'], ['calendar-clock', '7일 안 행사', soon.length, '다가오는 일정'], ['camera', '현장 기록 필요', need.length, '사진·후기를 올려 주세요'], ['calendar-days', ym.replace('-', '년 ') + '월', month.length, '확정 행사']].map(function (k, i) {
-        return '<div class="card kpi' + ((i === 0 || i === 2) && k[2] ? ' hl' : '') + '"><p class="k"><i data-lucide="' + k[0] + '"></i>' + k[1] + '</p><p class="v">' + k[2] + '<small>건</small></p><p class="s">' + k[3] + '</p></div>';
+      var clash = L.filter(function (j) { return j.end >= I.today && I.clashes(j).length; });
+      $('#scKpi').innerHTML = [['calendar-check', '오늘 행사', today.length, today.length ? today.map(function (j) { return E(j.title); }).join(', ') : '오늘은 일정이 없어요'], ['calendar-clock', '7일 안 행사', soon.length, '다가오는 일정'], ['camera', '현장 기록 필요', need.length, '사진·후기를 올려 주세요'], (clash.length ? ['triangle-alert', '작가 일정 겹침', clash.length, '같은 작가가 겹치는 날 두 행사에 확정'] : ['calendar-days', ym.replace('-', '년 ') + '월', month.length, '확정 행사'])].map(function (k, i) {
+        return '<div class="card kpi' + ((i === 0 || i === 2 || (i === 3 && clash.length)) && k[2] ? ' hl' : '') + '"' + (i === 3 && clash.length ? ' data-kf="clash" role="button" tabindex="0" style="cursor:pointer"' : '') + '><p class="k"><i data-lucide="' + k[0] + '"></i>' + k[1] + '</p><p class="v">' + k[2] + '<small>건</small></p><p class="s">' + k[3] + '</p></div>';
       }).join('');
     }
 
@@ -945,13 +955,16 @@
       for (var i = 0; i < first; i++) c.push('<div class="sc-d out" aria-hidden="true"></div>');
       for (var d = 1; d <= dim; d++) {
         var ds = ym + '-' + pad(d), ev = L.filter(function (j) { return j.start <= ds && ds <= j.end; });
-        c.push('<div class="sc-d' + (ds === I.today ? ' today' : '') + (ds < I.today ? ' past' : '') + '"><span class="n">' + d + '</span>' + ev.map(function (j) {
-          var r = rec(j);
-          return '<button type="button" class="sc-ev ' + (live(j) ? 'is-' + j.status : 'is-open') + (r === 'need' ? ' need' : '') + '" data-j="' + j.id + '" title="' + E(j.title + ' · ' + j.time) + '">' + (r === 'ok' ? '<i data-lucide="camera"></i>' : '') + '<b>' + E(String(j.time).split('~')[0]) + '</b> ' + E(j.title) + '</button>';
+        var off = db().artists.filter(function (a) { return a.status === 'active' && a.off && a.off.indexOf(ds) > -1 && (!F.ar || a.id === F.ar); });
+        c.push('<div class="sc-d' + (ds === I.today ? ' today' : '') + (ds < I.today ? ' past' : '') + (F.ar && off.length ? ' off' : '') + '"><span class="n">' + d + '</span>' +
+          (off.length ? '<span class="sc-off" title="못 하는 날: ' + E(off.map(function (a) { return a.name; }).join(', ')) + '">' + (F.ar ? '불가' : '불가 ' + off.length) + '</span>' : '') + ev.map(function (j) {
+          var r = rec(j), cl = I.clashes(j).length;
+          return '<button type="button" class="sc-ev ' + (live(j) ? 'is-' + j.status : 'is-open') + (r === 'need' ? ' need' : '') + (cl ? ' clash' : '') + '" data-j="' + j.id + '" title="' + E(j.title + ' · ' + j.time + (cl ? ' · 작가 일정 겹침' : '')) + '">' + (cl ? '<i data-lucide="triangle-alert"></i>' : r === 'ok' ? '<i data-lucide="camera"></i>' : '') + '<b>' + E(String(j.time).split('~')[0]) + '</b> ' + E(j.title) + '</button>';
         }).join('') + '</div>');
       }
       while (c.length % 7) c.push('<div class="sc-d out" aria-hidden="true"></div>');
-      return '<div class="sc-cal">' + c.join('') + '</div><p class="note">· 노란색은 확정, 회색은 행사 완료, 점선은 아직 작가를 모집 중인 공고예요. 주황 테두리는 현장 기록이 필요한 행사예요.</p>';
+      return '<div class="sc-cal">' + c.join('') + '</div>' +
+        '<div class="sc-legend"><span><i class="sw is-confirmed"></i>확정</span><span><i class="sw is-done"></i>행사 완료</span><span><i class="sw is-open"></i>모집 중 공고</span><span><i class="sw need"></i>현장 기록 필요</span><span><i class="sw clash"></i>작가 일정 겹침</span><span><b class="sc-off">불가 n</b>못 하는 날로 표시한 작가 수</span></div>';
     }
 
     function table() {
@@ -961,7 +974,7 @@
           var r = rec(j);
           return '<tr' + (j.start <= I.today && I.today <= j.end ? ' class="hl-row"' : '') + '><td class="num"><b>' + I.md(j.start) + ' (' + dow(j.start) + ')</b>' + (j.end !== j.start ? ' ~ ' + I.md(j.end) : '') + '<br><small class="muted">' + E(j.time) + '</small></td>' +
             '<td><button type="button" class="lnk" data-j="' + j.id + '"><b>' + E(j.title) + '</b></button><br><small class="muted">' + E(j.client) + '</small></td>' +
-            '<td>' + I.skill(j.skill).n + '<br><small>' + crew(j) + '</small></td><td>' + E(j.place) + '</td><td>' + I.badge(I.JOB_STATE, j.status) + '</td><td>' + I.badge(REC, r) + '</td>' +
+            '<td>' + I.skill(j.skill).n + '<br><small>' + crew(j) + '</small>' + (I.clashes(j).length ? '<br><span class="badge st-review"><i data-lucide="triangle-alert"></i> 작가 일정 겹침</span>' : '') + '</td><td>' + E(j.place) + '</td><td>' + I.badge(I.JOB_STATE, j.status) + '</td><td>' + I.badge(REC, r) + '</td>' +
             '<td class="r">' + (live(j) && j.start <= addDays(I.today, 1) ? '<button class="btn btn-' + (r === 'need' ? 'y' : 'o') + ' btn-s" data-rec="' + j.id + '"><i data-lucide="camera"></i>' + (r === 'ok' ? '기록 보기' : '현장 기록') + '</button>' : '<button class="btn btn-o btn-s" data-j="' + j.id + '">보기</button>') + '</td></tr>';
         }).join('') : '<tr><td colspan="7"><div class="empty-s">이 달에는 일정이 없어요.</div></td></tr>') + '</tbody></table></div>';
     }
@@ -1007,7 +1020,14 @@
             var sk = $('#sc_s', m).value, keep = $$('#sc_a input:checked', m).map(function (c) { return c.value; });
             if (!$('#sc_a', m).dataset.init) { keep = chosen; $('#sc_a', m).dataset.init = 1; }
             var A = d.artists.filter(function (a) { return keep.indexOf(a.id) > -1 || (a.status === 'active' && a.skills.some(function (s) { return s.k === sk; })); });
-            $('#sc_a', m).innerHTML = A.length ? A.map(function (a) { return '<label class="tog"><input type="checkbox" value="' + a.id + '"' + (keep.indexOf(a.id) > -1 ? ' checked' : '') + '><span>' + E(a.name) + ' <small class="muted">' + E(a.regions[0] || '') + '</small></span></label>'; }).join('') : '<p class="muted">이 프로그램을 하는 활동 중 작가가 없어요.</p>';
+            var d1 = $('#sc_d1', m).value, d2 = $('#sc_d2', m).value || d1, probe = { start: d1, end: d2 };
+            var why = function (a) {
+              if (!d1) return '';
+              if (I.offIn(a.id, d1, d2).length) return ' <small class="warn-t">못 하는 날</small>';
+              var busy = db().jobs.filter(function (k) { return k !== j && live(k) && d1 <= k.end && k.start <= d2 && I.selOf(k).indexOf(a.id) > -1; });
+              return busy.length ? ' <small class="warn-t" title="' + E(busy.map(function (k) { return k.title; }).join(', ')) + '">다른 행사</small>' : '';
+            };
+            $('#sc_a', m).innerHTML = A.length ? A.map(function (a) { return '<label class="tog"><input type="checkbox" value="' + a.id + '"' + (keep.indexOf(a.id) > -1 ? ' checked' : '') + '><span>' + E(a.name) + ' <small class="muted">' + E(a.regions[0] || '') + '</small>' + why(a) + '</span></label>'; }).join('') : '<p class="muted">이 프로그램을 하는 활동 중 작가가 없어요.</p>';
           };
           var info = function () {
             var sk = $('#sc_s', m).value, n = +$('#sc_n', m).value || 1, d1 = $('#sc_d1', m).value, d2 = $('#sc_d2', m).value || d1, h = hoursOf($('#sc_tm', m).value) || 4;
@@ -1018,6 +1038,7 @@
           };
           arts(); info();
           $('#sc_s', m).addEventListener('change', function () { arts(); info(); });
+          ['#sc_d1', '#sc_d2'].forEach(function (s) { $(s, m).addEventListener('change', arts); });
           $$('input,select', m).forEach(function (el) { el.addEventListener('input', info); el.addEventListener('change', info); });
           $('#sc_a', m).addEventListener('change', info);
           $('#scF', m).onsubmit = function (e) {
@@ -1049,6 +1070,11 @@
       var row = function (k, val) { return val ? '<dt>' + k + '</dt><dd>' + val + '</dd>' : ''; };
       var canRec = live(j) && j.start <= addDays(I.today, 1);
       I.modal('<div class="mh"><div><h3>' + E(j.title) + '</h3><p class="muted">' + I.period(j) + ' (' + dow(j.start) + ') · ' + E(j.time) + ' · ' + E(j.place) + '</p></div><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' +
+        (function () {
+          var w = I.clashes(j).map(function (c) { return '<li><b>' + E(c.a ? c.a.name : '-') + '</b> 작가가 같은 날 <b>' + E(c.job.title) + '</b>(' + I.period(c.job) + ')에도 확정돼 있어요.</li>'; });
+          I.selOf(j).forEach(function (aid) { var o = I.offIn(aid, j.start, j.end), a = I.artist(aid); if (o.length && a) w.push('<li><b>' + E(a.name) + '</b> 작가가 ' + o.map(I.md).join(', ') + '을(를) 못 하는 날로 표시했어요.</li>'); });
+          return w.length ? '<div class="sc-warn"><i data-lucide="triangle-alert"></i><ul>' + w.join('') + '</ul></div>' : '';
+        })() +
         '<p style="margin-bottom:12px">' + I.badge(I.JOB_STATE, j.status) + ' ' + I.badge(REC, rec(j)) + (r ? ' ' + I.badge(I.REPORT_STATE, r.state) : '') + '</p>' +
         '<dl class="sc-dl">' + row('고객사', E(j.client)) + row('담당자', E([j.clientName, j.clientTel, j.clientEmail].filter(Boolean).join(' · '))) + row('프로그램', I.skill(j.skill).n + ' · 하루 ' + j.hours + '시간' + (I.days(j.start, j.end) > 1 ? ' × ' + I.days(j.start, j.end) + '일' : '')) +
         row('작가', crew(j)) + row('업체 견적', j.fee ? I.won(j.fee) + ' <small class="muted">부가세 별도</small>' : '') + row('홍보 동의', j.photoOk ? '동의' : '미동의 (리포트에만 사용)') + row('메모', E(j.memo || '').replace(/\n/g, '<br>')) + '</dl>' +
@@ -1144,6 +1170,19 @@
     $('#scToday').onclick = function () { ym = I.today.slice(0, 7); render(); };
     $('#scView').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; render(); } });
     $('#scNew').onclick = function () { form(null); };
+    $('#scSk').innerHTML += db().skills.map(function (s) { return '<option value="' + s.k + '">' + E(s.n) + '</option>'; }).join('');
+    $('#scAr').innerHTML += db().artists.filter(function (a) { return a.status === 'active'; }).map(function (a) { return '<option value="' + a.id + '">' + E(a.name) + '</option>'; }).join('');
+    [['#scSk', 'sk'], ['#scAr', 'ar'], ['#scSt', 'st']].forEach(function (x) { $(x[0]).onchange = function () { F[x[1]] = this.value; render(); }; });
+    $('#scKpi').addEventListener('click', function (e) { if (e.target.closest('[data-kf=clash]')) { F.st = 'clash'; $('#scSt').value = 'clash'; view = 'list'; render(); } });
+    $('#scIcs').onclick = function () {
+      var L = db().jobs.filter(function (j) { return live(j) && pass(j); });
+      if (!L.length) { I.toast('내보낼 확정 행사가 없어요.'); return; }
+      I.ics(L.map(function (j) {
+        var names = I.selOf(j).map(function (a) { var x = I.artist(a); return x ? x.name : ''; }).filter(Boolean).join(', ');
+        return { uid: 'job-' + j.id, title: '[IUX ART] ' + j.title, start: j.start, end: j.end, time: j.time, place: j.place, desc: [j.client, I.skill(j.skill).n + ' · 작가 ' + j.need + '명' + (names ? ' (' + names + ')' : ''), j.clientName, j.clientTel, j.memo].filter(Boolean).join('\n') };
+      }), 'iuxart-schedule.ics', 'IUX ART 행사 일정');
+      I.toast('캘린더 파일을 받았어요. 구글 캘린더 → 설정 → 가져오기, 또는 아이폰에서 파일을 눌러 추가하세요.');
+    };
     $('#scBody').addEventListener('click', function (e) {
       var rc = e.target.closest('[data-rec]'), jb = e.target.closest('[data-j]');
       if (rc) record(rc.dataset.rec); else if (jb) detail(jb.dataset.j);
