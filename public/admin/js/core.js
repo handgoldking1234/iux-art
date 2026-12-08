@@ -47,7 +47,9 @@ var IUX = (function () {
   var quoteFee = function (k, h, need, d, color) { return unitPrice(k, h, color) * (need || 1) * (d || 1); };
   /* 작가 1명 몫 = 업체 견적 ÷ 인원 × 배분 비율(기본 70%) */
   var artistPay = function (j) { return Math.round(j.fee / Math.max(1, j.need) * (db.settings.share || 70) / 100 / 1000) * 1000; };
-  var artist = function (id) { for (var i = 0; i < db.artists.length; i++) if (db.artists[i].id === id) return db.artists[i]; return null; };
+  /* 'staff' = 운영자가 직접 올린 현장 기록 (스케줄 메뉴). 작가 목록에는 들어가지 않음 */
+  var STAFF = { id: 'staff', name: '운영팀', staff: true, skills: [], regions: [], status: 'staff', portfolio: [] };
+  var artist = function (id) { if (id === 'staff') return STAFF; for (var i = 0; i < db.artists.length; i++) if (db.artists[i].id === id) return db.artists[i]; return null; };
   var job = function (id) { for (var i = 0; i < db.jobs.length; i++) if (db.jobs[i].id === id) return db.jobs[i]; return null; };
   var won = function (n) { return (Math.round(n) || 0).toLocaleString('ko-KR') + '원'; };
   var man = function (n) { n = Math.round(n) || 0; return n >= 10000 ? (Math.round(n / 1000) / 10).toLocaleString('ko-KR') + '만' : n.toLocaleString('ko-KR'); };
@@ -138,12 +140,14 @@ var IUX = (function () {
     var j = job(jid); if (!j) return null;
     var sel = j.apps.filter(function (p) { return p.s === 'selected'; }).map(function (p) { return artist(p.a); }).filter(Boolean);
     var P = (db.posts || []).filter(function (p) { return p.job === jid; });
-    var missing = sel.filter(function (a) { return !P.some(function (p) { return p.a === a.id; }); });
+    /* 운영자 현장 기록이 있으면 작가 후기를 기다리지 않고 바로 리포트를 보낼 수 있음 */
+    var staffRec = P.some(function (p) { return p.a === 'staff'; });
+    var missing = staffRec ? [] : sel.filter(function (a) { return !P.some(function (p) { return p.a === a.id; }); });
     var total = P.reduce(function (s, p) { return s + (+p.count || 0); }, 0);
     var hrs = j.hours * days(j.start, j.end);
     var r = (db.reports = db.reports || {})[jid];
     var state = r ? r.state : 'wait';
-    return { job: j, artists: sel, posts: P, missing: missing, total: total, hours: hrs, perHour: hrs ? Math.round(total / hrs / Math.max(1, sel.length)) : 0,
+    return { job: j, artists: sel, posts: P, missing: missing, total: total, hours: hrs, crew: Math.max(sel.length, j.need || 1), perHour: hrs ? Math.round(total / hrs / Math.max(sel.length, j.need || 1)) : 0,
       photos: P.reduce(function (s, p) { return s.concat(p.photos); }, []), rep: r, state: state };
   }
   /* 리포트 만들 차례인 행사: 완료 + 후기 1건 이상 */
