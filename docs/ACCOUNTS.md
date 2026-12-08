@@ -15,6 +15,7 @@ IUX ART와 studio.iux.kr이 쓰는 외부 계정을 모두 적어 둔 표입니�
 | **GitHub** `handgoldking1234` | 코드 저장 (iux-art, iux-studio) | Vercel → 프로젝트 → Settings → Git에서 저장소를 다시 연결 |
 | **Vercel** | art.iux.kr, studio.iux.kr 호스팅 | 새 계정에 프로젝트를 다시 만들고 환경 변수를 옮긴 뒤 **가비아 DNS**의 `@` A 레코드 값을 새 값으로 (`*` CNAME은 `cname.vercel-dns.com.` 그대로) |
 | **Supabase** (프로젝트 `flrdiplgoeyuvffwxvhq`) | studio 전체 + IUX ART DB(`iuxart` 스키마)·사진 | 아래 "Supabase가 바뀔 때" |
+| **Cloudflare R2** (바로웹툰과 같은 계정) | 작가 포트폴리오·현장 후기·현장 기록 사진 저장 (`iuxart/` 폴더) | Vercel(iux-art)에 `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_READ_BUCKET`(공개 버킷), `R2_PUBLIC_URL`(그 버킷 공개 주소). 바로웹툰 Vercel 값을 그대로 복사. 전용 버킷을 쓰려면 `IUXART_R2_BUCKET`·`IUXART_R2_PUBLIC_URL` |
 | **Resend** | 자동 메일 발송 (noreply@iux.kr) | 새 키를 Vercel `RESEND_API_KEY`와 Supabase Edge Function Secrets `RESEND_API_KEY`에 넣기. 도메인 인증 DNS를 가비아에 다시 넣기 |
 | **ImprovMX** | art@ · help@ · hello@iux.kr 받기 → 지메일 | ImprovMX에서 받을 주소만 바꾸면 됨 (코드 수정 없음) |
 | **가비아** | iux.kr 도메인·DNS | 도메인을 다른 등록기관으로 옮기면 DNS 레코드 전체를 그대로 다시 입력 (아래 "DNS 기록") |

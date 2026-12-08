@@ -1,7 +1,9 @@
-/* 사진 저장: Supabase Storage(운영) 또는 public/uploads(로컬) — data: URL을 받아 공개 URL을 돌려줍니다. */
+/* 사진 저장: Cloudflare R2(R2_* 설정이 있으면, 바로웹툰과 같은 계정) → Supabase Storage → public/uploads(로컬)
+   순서로 시도합니다. data: URL을 받아 공개 URL을 돌려줍니다. */
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { r2Ready, r2Put } from './r2';
 
 const MAX = 6 * 1024 * 1024;
 
@@ -12,6 +14,7 @@ export async function saveDataUrl(dataUrl: string, folder: string): Promise<stri
   if (buf.length > MAX) throw new Error('이미지가 너무 커요.');
   const ext = m[2] === 'jpeg' ? 'jpg' : m[2];
   const name = `${folder.replace(/[^a-z0-9/_-]/gi, '')}/${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${ext}`;
+  if (r2Ready()) return r2Put(name, buf, m[1]);
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY, bucket = process.env.SUPABASE_BUCKET || 'iuxart';
   if (url && key) {
     const put = () => fetch(`${url}/storage/v1/object/${bucket}/${name}`, {
@@ -27,7 +30,7 @@ export async function saveDataUrl(dataUrl: string, folder: string): Promise<stri
     return `${url}/storage/v1/object/public/${bucket}/${name}`;
   }
   /* Vercel 같은 서버는 폴더에 쓸 수 없어요 → 저장소 설정이 빠졌다는 것을 분명히 알림 */
-  if (process.env.VERCEL) throw Object.assign(new Error('사진 저장소 설정(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)이 서버에 없어요.'), { status: 503, code: 'NO_STORAGE' });
+  if (process.env.VERCEL) throw Object.assign(new Error('사진 저장소 설정이 서버에 없어요. Vercel에 R2_* (또는 SUPABASE_URL·SUPABASE_SERVICE_ROLE_KEY)를 넣어 주세요.'), { status: 503, code: 'NO_STORAGE' });
   const out = path.join(process.cwd(), 'public', 'uploads', name);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, buf);
