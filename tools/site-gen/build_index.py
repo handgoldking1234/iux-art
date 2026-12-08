@@ -67,7 +67,7 @@ for a, b in R2:
     main = main.replace(a, b)
 main = re.sub(r'(<div class="art"><div class="monitor"><div class="scr"><span class="live"><i></i>LIVE</span>)\s*<svg class="face".*?</svg>',
   lambda m: m.group(1) + img('live-drawing-02', '작가가 캐리커처를 그리는 손끝').replace('class="cover"', 'class="cover contain"'), main, flags=re.S)
-TH = [('thumb g1', 'site-friends-01', '캐리커처를 받아 들고 웃는 두 손님'), ('thumb g2', 'live-drawing-01', '축제 부스에서 손님을 그리는 작가'),
+TH = [('thumb g1', 'lv-cari-13', '완성된 커플 캐리커처 뒤에서 이야기 나누는 두 손님'), ('thumb g2', 'lv-cari-14', '레몬 장식 앞에서 자기 캐리커처를 들고 있는 어린이'),
       ('thumb g3', 'work-couple-03', '고마워 사랑해 행복해 문구가 들어간 커플 캐리커처'), ('thumb g5', 'fp-cat', '고양이 페이스페인팅을 받고 웃는 어린이'),
       ('thumb g4', 'site-single-01', '완성된 캐리커처를 보여 주는 손님')]
 for cls, n, alt in TH:
