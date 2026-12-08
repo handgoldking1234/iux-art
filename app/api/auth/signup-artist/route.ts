@@ -30,7 +30,7 @@ export const POST = handler(null, async (req) => {
   /* 사진 업로드가 실패해도 등록은 진행하고, 사진은 포털에서 다시 올리도록 안내 */
   let portfolio: string[] = [], warn = '';
   try {
-    portfolio = await uploadAll((b.portfolio || []).filter((x: any) => typeof x === 'string' && x.startsWith('data:')), `portfolio/${id}`, 10);
+    portfolio = await uploadAll((b.portfolio || []).filter((x: any) => typeof x === 'string' && x.startsWith('data:')), `portfolio/${id}`, 12);
   } catch (e: any) {
     console.error('[signup-artist] portfolio upload failed:', e?.message || e);
     warn = '포트폴리오 사진은 저장하지 못했어요. 승인 후 작가 포털에서 다시 올려 주세요.';

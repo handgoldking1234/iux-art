@@ -33,12 +33,12 @@
     var fin = $('#r_files'), grid = $('#pf');
     function drawPf() {
       grid.innerHTML = files.map(function (f, i) { return '<figure><img src="' + f.url + '" alt="포트폴리오 ' + (i + 1) + '"><button type="button" data-rm="' + i + '" aria-label="삭제">×</button></figure>'; }).join('') +
-        (files.length < 10 ? '<label class="add" for="r_files"><i data-lucide="image-plus"></i><span>사진 추가<br><small>끌어다 놓아도 돼요 · ' + files.length + ' / 10</small></span></label>' : '');
+        (files.length < 12 ? '<label class="add" for="r_files"><i data-lucide="image-plus"></i><span>사진 추가<br><small>끌어다 놓아도 돼요 · ' + files.length + ' / 12</small></span></label>' : '');
       I.icons();
     }
     function addFiles(list) {
-      var room = 10 - files.length;
-      if (list.length > room) I.toast(room > 0 ? '사진은 10장까지예요. 앞의 ' + room + '장만 넣었어요.' : '사진은 10장까지 올릴 수 있어요.');
+      var room = 12 - files.length;
+      if (list.length > room) I.toast(room > 0 ? '사진은 12장까지예요. 앞의 ' + room + '장만 넣었어요.' : '사진은 12장까지 올릴 수 있어요.');
       list.slice(0, Math.max(0, room)).forEach(function (f) {
         if (!/^image\//.test(f.type)) return;
         files.push({ name: f.name, url: URL.createObjectURL(f), file: f });
@@ -86,7 +86,7 @@
       return new Promise(function (res) {
         if (!file) return res(null);
         var r = new FileReader();
-        r.onload = function () { var im = new Image(); im.onload = function () { var k = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .8)); }; im.onerror = function () { res(null); }; im.src = r.result; };
+        r.onload = function () { var im = new Image(); im.onload = function () { var k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .74)); }; im.onerror = function () { res(null); }; im.src = r.result; };
         r.readAsDataURL(file);
       });
     }
@@ -121,8 +121,25 @@
       var S = I.settlements().filter(function (r) { return r.artist.id === a.id; });
       var due = S.filter(function (r) { return r.state !== 'paid'; }).reduce(function (s, r) { return s + r.net; }, 0);
       var up = I.selectedJobs(a.id).filter(function (j) { return j.status === 'confirmed'; }).length;
-      $('#meCard').innerHTML = '<div class="prof">' + I.avatar(a, 'lg') + '<div><h2 style="font-size:20px">' + E(a.name) + ' 작가님 ' + (rest ? '<span class="badge st-rest">휴식 기간</span>' : I.badge(I.ART_STATE, a.status)) + '</h2><div class="chips" style="margin-top:6px">' + I.skillChips(a) + '</div></div></div>' +
+      $('#meCard').innerHTML = '<div class="prof"><label class="av-edit" title="프로필 사진 바꾸기">' + I.avatar(a, 'lg') + '<span class="av-cam" aria-hidden="true"><i data-lucide="camera"></i></span><input type="file" id="avFile" accept="image/*" aria-label="프로필 사진 바꾸기"></label><div><h2 style="font-size:20px">' + E(a.name) + ' 작가님 ' + (rest ? '<span class="badge st-rest">휴식 기간</span>' : I.badge(I.ART_STATE, a.status)) + '</h2><div class="chips" style="margin-top:6px">' + I.skillChips(a) + '</div></div></div>' +
         '<div class="mstat"><div><span>총 참여</span><b>' + I.count(a.id) + '회</b></div><div><span>예정 행사</span><b>' + up + '건</b></div><div><span>받을 정산</span><b>' + I.won(due) + '</b></div></div>';
+      var avf = $('#avFile');
+      if (avf) avf.onchange = function () {
+        var f = this.files && this.files[0]; this.value = '';
+        if (!f || !/^image\//.test(f.type)) return;
+        var r = new FileReader();
+        r.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            /* 가운데를 정사각형으로 잘라 600px로 */
+            var s = Math.min(im.width, im.height), c = document.createElement('canvas'), n = Math.min(600, s);
+            c.width = c.height = n; c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, n, n);
+            a.photo = c.toDataURL('image/jpeg', .82); I.save(); fillMe(); render(); I.toast('프로필 사진을 바꿨어요.');
+          };
+          im.src = r.result;
+        };
+        r.readAsDataURL(f);
+      };
       $('#restNote').hidden = !rest;
       if (rest) $('#restNote').innerHTML = '<i data-lucide="coffee"></i>최근 연속 ' + I.streak(a.id) + '회 참여하셨어요. 다른 작가에게도 기회를 나누기 위해 이번 공고 1회는 자동 선정에서 빠집니다. 신청은 할 수 있어요.';
       $('#pendNote').hidden = a.status !== 'pending';
@@ -291,7 +308,7 @@
         '<p class="sec-t">활동 지역</p><div class="togs" id="pfRg">' + d.regions.map(function (r) { return '<label class="tog"><input type="checkbox" value="' + r + '"' + (a.regions.indexOf(r) > -1 ? ' checked' : '') + '><span>' + r + '</span></label>'; }).join('') + '</div>' +
         '</div><div>' +
         '<p class="sec-t" style="margin-top:0">포트폴리오 <small class="muted" id="pfCnt"></small></p><div class="ups up-edit" id="pfList"></div>' +
-        '<label class="drop" id="pfDrop"><input type="file" id="pfFile" accept="image/*" multiple><i data-lucide="image-plus"></i><b>작품 사진 추가</b><small>끌어다 놓거나 눌러서 올려요 · 최대 8장 · 첫 번째 사진이 프로필 사진이 돼요</small></label>' +
+        '<label class="drop" id="pfDrop"><input type="file" id="pfFile" accept="image/*" multiple><i data-lucide="image-plus"></i><b>작품 사진 추가</b><small>끌어다 놓거나 눌러서 올려요 · 최대 12장 · 첫 번째 사진이 프로필 사진이 돼요</small></label>' +
         '<p class="sec-t">소개</p><div class="fld"><textarea class="inp" id="pf_bio" rows="4" maxlength="200" placeholder="주로 하는 행사, 화풍, 완성 시간 등을 적어 주세요.">' + E(a.bio) + '</textarea><p class="help" id="pfBioC"></p></div>' +
         '</div></div>' +
         '<div class="mf"><button type="button" class="btn btn-o" id="pfCancel">취소</button><button class="btn btn-y" type="submit"><i data-lucide="check"></i>저장</button></div></form>';
@@ -312,7 +329,7 @@
       fillKakao();
       var ed = $('#pfEdit'); if (ed) ed.onclick = function () { editing = true; pfDraft = null; render(); };
       var f = $('#pfF'); if (!f) return;
-      var MAX = 8;
+      var MAX = 12;
       var draw = function () {
         $('#pfList').innerHTML = pfDraft.map(function (p, i) { return '<figure class="up"><img src="' + pfSrc(p) + '" alt="">' + (i === 0 ? '<span class="cover-b">프로필</span>' : '<button type="button" class="mk" data-pfc="' + i + '">맨 앞으로</button>') + '<button type="button" class="del" data-pfr="' + i + '" aria-label="사진 빼기">×</button></figure>'; }).join('');
         $('#pfCnt').textContent = pfDraft.length + ' / ' + MAX; $('#pfDrop').hidden = pfDraft.length >= MAX;

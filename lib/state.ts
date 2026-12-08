@@ -66,7 +66,8 @@ export async function writeState(t: Tx, s: State, opts: { keepArtists?: boolean 
 /* 화면에서 새로 올린 사진(data: URL)을 저장소로 옮기고 주소로 바꿈 */
 export async function moveUploads(s: State) {
   for (const p of s.posts || []) if (Array.isArray(p.photos)) p.photos = await uploadAll(p.photos, `posts/${p.job}`, 12);
-  for (const a of s.artists || []) if (Array.isArray(a.portfolio)) a.portfolio = await uploadAll(a.portfolio, `portfolio/${a.id}`, 10);
+  for (const a of s.artists || []) if (Array.isArray(a.portfolio)) a.portfolio = await uploadAll(a.portfolio, `portfolio/${a.id}`, 12);
+  for (const a of s.artists || []) if (typeof a.photo === 'string' && a.photo.startsWith('data:')) a.photo = (await uploadAll([a.photo], `profile/${a.id}`, 1))[0];
 }
 
 const logKey = (l: any) => [l.at, l.ch, l.type, l.jid, (l.to || []).join(',')].join('|');
@@ -121,7 +122,8 @@ export async function syncArtist(me: string, incoming: State) {
   const inArt = (incoming.artists || []).find((a: any) => a.id === me) || {};
   const inPosts = (incoming.posts || []).filter((p: any) => p.a === me);
   for (const p of inPosts) if (Array.isArray(p.photos)) p.photos = await uploadAll(p.photos, `posts/${p.job}`, 12);
-  if (Array.isArray(inArt.portfolio)) inArt.portfolio = await uploadAll(inArt.portfolio, `portfolio/${me}`, 10);
+  if (Array.isArray(inArt.portfolio)) inArt.portfolio = await uploadAll(inArt.portfolio, `portfolio/${me}`, 12);
+  if (typeof inArt.photo === 'string' && inArt.photo.startsWith('data:')) inArt.photo = (await uploadAll([inArt.photo], `profile/${me}`, 1))[0];
 
   return tx(async (t) => {
     const s = await loadState(t);
@@ -146,7 +148,9 @@ export async function syncArtist(me: string, incoming: State) {
     if (typeof inArt.bio === 'string') a.bio = str(inArt.bio, 300);
     if (Array.isArray(inArt.skills) && inArt.skills.length) a.skills = inArt.skills.slice(0, 20).map((k: any) => ({ k: str(k.k, 30), since: Number(k.since) || new Date().getFullYear() }));
     if (Array.isArray(inArt.regions) && inArt.regions.length) a.regions = inArt.regions.filter((r: any) => s.regions.includes(r));
-    if (Array.isArray(inArt.portfolio)) a.portfolio = inArt.portfolio.filter((x: any) => typeof x === 'string' && !x.startsWith('data:')).slice(0, 10);
+    if (Array.isArray(inArt.portfolio)) a.portfolio = inArt.portfolio.filter((x: any) => typeof x === 'string' && !x.startsWith('data:')).slice(0, 12);
+    /* 프로필 사진: 따로 정한 사진(없으면 포트폴리오 첫 장을 씀). 빈 값이면 지움 */
+    if (typeof inArt.photo === 'string' && !inArt.photo.startsWith('data:')) { if (inArt.photo) a.photo = str(inArt.photo, 500); else delete a.photo; }
     if (typeof inArt.kakao === 'boolean') a.kakao = inArt.kakao;
     if (typeof inArt.mail === 'boolean') a.mail = inArt.mail;
     if (inArt.bank !== undefined) a.bank = str(inArt.bank, 30);

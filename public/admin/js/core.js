@@ -170,8 +170,8 @@ var IUX = (function () {
     return a.skills.map(function (s) { return '<span class="chip">' + esc(skill(s.k).n) + ' <b>' + years(s.since) + '년차</b></span>'; }).join('');
   };
   var avatar = function (a, cls) {
-    var img = a.portfolio && a.portfolio[0];
-    return img ? '<span class="av ' + (cls || '') + '"><img src="' + (img.indexOf('data:') === 0 ? img : '../images/' + img + '.jpg') + '" alt=""></span>'
+    var img = a.photo || (a.portfolio && a.portfolio[0]);
+    return img ? '<span class="av ' + (cls || '') + '"><img src="' + (/^(data:|https?:|\/)/.test(img) ? img : '../images/' + img + '.jpg') + '" alt=""></span>'
                : '<span class="av ' + (cls || '') + '">' + esc(a.name.slice(-2)) + '</span>';
   };
 
@@ -196,6 +196,34 @@ var IUX = (function () {
     return close;
   }
   function icons() { if (window.lucide) lucide.createIcons(); }
+
+  /* 사진 크게 보기: .port(포트폴리오) 안 사진을 누르면 전체 화면으로 보고 좌우로 넘김 */
+  var lightbox = function (list, at) {
+    if (!list.length) return;
+    var i = at || 0, box = document.createElement('div');
+    box.className = 'lbx'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '사진 크게 보기');
+    box.innerHTML = '<img alt=""><button type="button" class="lbx-x" aria-label="닫기">×</button>' + (list.length > 1 ? '<button type="button" class="lbx-p" aria-label="이전 사진">‹</button><button type="button" class="lbx-n" aria-label="다음 사진">›</button><span class="lbx-c"></span>' : '');
+    var im = box.querySelector('img'), c = box.querySelector('.lbx-c');
+    var show = function () { im.src = list[i]; if (c) c.textContent = (i + 1) + ' / ' + list.length; };
+    var go = function (d) { i = (i + d + list.length) % list.length; show(); };
+    var close = function () { document.removeEventListener('keydown', key); box.remove(); document.body.style.overflow = ''; };
+    var key = function (e) { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); };
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('.lbx-p')) go(-1); else if (e.target.closest('.lbx-n')) go(1); else if (e.target === box || e.target.closest('.lbx-x')) close();
+    });
+    var sx = null; box.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); sx = null; });
+    document.addEventListener('keydown', key); document.body.appendChild(box); document.body.style.overflow = 'hidden'; show();
+    var x = box.querySelector('.lbx-x'); if (x) x.focus();
+  };
+  if (typeof document !== 'undefined' && !window.__iuxLbx) {
+    window.__iuxLbx = 1;
+    document.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('.port img'); if (!img) return;
+      var all = [].slice.call(img.closest('.port').querySelectorAll('img'));
+      lightbox(all.map(function (x) { return x.currentSrc || x.src; }), all.indexOf(img));
+    });
+  }
 
   /* 사진 끌어다 놓기: el 위로 파일을 끌면 강조(is-drag)하고, 놓으면 이미지 파일 목록을 take(files)로 넘김 */
   var hasFiles = function (e) { var t = e.dataTransfer && e.dataTransfer.types; return !!t && [].indexOf.call(t, 'Files') > -1; };
@@ -223,6 +251,6 @@ var IUX = (function () {
     history: history, selectedJobs: selectedJobs, streak: streak, isRest: isRest, count: count,
     settlements: settlements, send: send, targets: targets, hasTaxInfo: hasTaxInfo, needInfo: needInfo,
     JOB_STATE: JOB_STATE, ART_STATE: ART_STATE, PAY_STATE: PAY_STATE, POST_STATE: POST_STATE, REPORT_STATE: REPORT_STATE, reportOf: reportOf, reportJobs: reportJobs, newToken: newToken, src: src, postOf: postOf, postsOf: postsOf, CRIT: CRIT, REHIRE: REHIRE, reviewOf: reviewOf, reviewsOf: reviewsOf, revAvg: revAvg, rating: rating, needReview: needReview, stars: stars, badge: badge, skillChips: skillChips, avatar: avatar,
-    toast: toast, modal: modal, icons: icons, dropzone: function (el, take) { if (el) el.classList.add('is-dz'); dropzone(el, take); }
+    toast: toast, modal: modal, icons: icons, lightbox: lightbox, dropzone: function (el, take) { if (el) el.classList.add('is-dz'); dropzone(el, take); }
   };
 })();
