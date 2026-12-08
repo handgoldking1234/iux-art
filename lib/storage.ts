@@ -40,6 +40,12 @@ export async function saveDataUrl(dataUrl: string, folder: string): Promise<stri
 /* 배열 안의 data: URL만 올리고 나머지는 그대로 */
 export async function uploadAll(list: string[] = [], folder: string, max = 10) {
   const out: string[] = [];
-  for (const s of list.slice(0, max)) out.push(typeof s === 'string' && s.startsWith('data:') ? await saveDataUrl(s, folder) : s);
+  try {
+    for (const s of list.slice(0, max)) out.push(typeof s === 'string' && s.startsWith('data:') ? await saveDataUrl(s, folder) : s);
+  } catch (e: any) {
+    console.error('[storage] upload failed:', e?.message || e);
+    /* 화면에 '서버에서 문제가 생겼어요' 대신 실제 원인을 보여 줌 */
+    throw Object.assign(new Error('사진을 저장하지 못했어요. ' + String(e?.message || '').slice(0, 160)), { status: 503 });
+  }
   return out;
 }
