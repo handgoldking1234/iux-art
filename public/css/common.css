@@ -1331,12 +1331,9 @@ img[width][height]{height:auto}
 .prog9{grid-template-columns:repeat(4,1fr)!important}
 .hs-tab i{display:none!important}
 
-/* 출장 이벤트 카드: 캐리커처 완성작 3장 */
-.bc .fan{display:flex;justify-content:center;align-items:flex-end;margin-top:auto;position:relative;z-index:1;padding:0 12px 4px}
-.bc .fan .art-card{width:112px;margin:0 -10px;padding:6px 6px 8px;box-shadow:0 18px 36px rgba(0,0,0,.45)}
-.bc .fan .art-card:nth-child(1){transform:rotate(-9deg) translateY(10px)}
-.bc .fan .art-card:nth-child(2){width:128px;transform:rotate(2deg);z-index:2}
-.bc .fan .art-card:nth-child(3){transform:rotate(9deg) translateY(12px)}
-.bc:hover .fan .art-card:nth-child(1){transform:rotate(-12deg) translate(-6px,6px)}
-.bc:hover .fan .art-card:nth-child(3){transform:rotate(12deg) translate(6px,8px)}
-@media (max-width:720px){.bc .fan .art-card{width:98px}.bc .fan .art-card:nth-child(2){width:112px}}
+/* 출장 이벤트 카드·통계: 굵은 노란 숫자 */
+.bignum small{font-size:.5em;margin-left:6px;letter-spacing:-.02em}
+.bn-sub{position:relative;z-index:1;margin-top:8px;font-size:13px;font-weight:700;color:rgba(255,255,255,.62);word-break:keep-all}
+.data .stat b{font-weight:900;letter-spacing:-.03em;background:linear-gradient(90deg,#FFC800,#FFE680);-webkit-background-clip:text;background-clip:text;color:transparent}
+.data .stat b sup{-webkit-text-fill-color:#FFC800;color:#FFC800;font-weight:900}
+.data .stat p{font-weight:700}
