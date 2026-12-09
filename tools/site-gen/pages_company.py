@@ -12,7 +12,7 @@ def about():
     <div class="value rv d2"><span class="pen">즐겁게</span><h3>보는 사람도 즐거운 부스</h3><p>그리는 과정 자체가 볼거리가 되도록 부스와 동선을 설계합니다.</p></div>
   </div>
   <div class="gal masonry rv" style="margin-top:56px">
-    <figure class="tile ph-img nat"><img class="cover" src="images/live-drawing-01.jpg" alt="축제 부스에서 손님을 그리는 캐리커처 작가" loading="lazy"><span>캐리커처 부스</span></figure>
+    <figure class="tile ph-img nat"><img class="cover" src="images/live-drawing-girl.jpg" alt="완성된 캐리커처를 들고 있는 어린이" loading="lazy"><span>캐리커처 부스</span></figure>
     <figure class="tile ph-img nat"><img class="cover" src="images/fp-rainbow.jpg" alt="무지개 페이스페인팅을 받은 어린이" loading="lazy"><span>페이스페인팅</span></figure>
     <figure class="tile ph-img nat"><img class="cover" src="images/work-parents.jpg" alt="캘리그라피 문구가 들어간 부모님 캐리커처" loading="lazy"><span>캘리 문구</span></figure>
     <figure class="tile ph-img nat"><img class="cover" src="images/fp-live-bee.jpg" alt="어린이 볼에 꿀벌을 그리는 작가" loading="lazy"><span>현장 진행</span></figure>
