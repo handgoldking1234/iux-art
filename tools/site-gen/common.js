@@ -335,7 +335,7 @@
         $('#sum_date').textContent = txt;
       }
       var ppl = +(q.querySelector('[name="people"]').value || 0);
-      /* 작가 1명이 4시간에 100명 이상 (1인 1~2분) */
+      /* 작가 1명이 4시간에 100명 이상 */
       $('#sumArtist').textContent = ppl ? '4시간 약 ' + (ppl * 100).toLocaleString('ko-KR') + '명 이상' : '-';
     };
     /* 작품 갤러리에서 '이 작가로 견적 문의' → #a-c07 */
