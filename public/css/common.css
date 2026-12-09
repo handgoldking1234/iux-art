@@ -1337,3 +1337,26 @@ img[width][height]{height:auto}
 .data .stat b{font-weight:900;letter-spacing:-.03em;background:linear-gradient(90deg,#FFC800,#FFE680);-webkit-background-clip:text;background-clip:text;color:transparent}
 .data .stat b sup{-webkit-text-fill-color:#FFC800;color:#FFC800;font-weight:900}
 .data .stat p{font-weight:700}
+
+/* 첫 화면 하단: 자주 묻는 질문 · 행사 준비사항 */
+.fg-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.fg-card{border-radius:var(--r-card);padding:40px 36px 32px;background:var(--card)}
+.fg-guide{background:var(--dark,#121212);color:#fff}
+.fg-card .eyebrow{display:block;text-align:center}
+.fg-card h2{text-align:center;font-size:clamp(24px,2.6vw,30px);font-weight:900;letter-spacing:-.03em;margin-top:8px}
+.fg-lead{text-align:center;color:var(--ink-2);font-size:14px;margin:10px 0 22px}
+.fg-guide .fg-lead{color:rgba(255,255,255,.62)}
+.fg-acc{border-top:0!important}
+.fg-acc details{border-bottom:1px solid var(--line)}
+.fg-acc details:first-child{border-top:1px solid var(--line)}
+.fg-guide .fg-acc details{border-color:rgba(255,255,255,.12)}
+.fg-acc summary{padding:18px 4px;font-size:15px}
+.fg-acc summary .n{font-family:var(--f-display);font-weight:900;font-size:13px;color:var(--brand-text);width:22px;flex:none}
+.fg-guide .fg-acc summary .n{color:var(--brand)}
+.fg-acc .a{padding:0 8px 20px 40px;color:var(--ink-2);font-size:14px;line-height:1.75}
+.fg-guide .fg-acc .a{color:rgba(255,255,255,.7)}
+.fg-guide .fg-acc summary .pl{color:var(--brand)}
+.fg-more{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:22px;font-size:14px;font-weight:800;color:var(--ink-2)}
+.fg-more svg{width:16px;height:16px}
+.fg-guide .fg-more{color:var(--brand)}
+@media (max-width:860px){.fg-grid{grid-template-columns:1fr}.fg-card{padding:32px 20px 24px}.fg-acc .a{padding-left:36px}}
