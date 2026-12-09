@@ -1337,11 +1337,3 @@ img[width][height]{height:auto}
 .data .stat b{font-weight:900;letter-spacing:-.03em;background:linear-gradient(90deg,#FFC800,#FFE680);-webkit-background-clip:text;background-clip:text;color:transparent}
 .data .stat b sup{-webkit-text-fill-color:#FFC800;color:#FFC800;font-weight:900}
 .data .stat p{font-weight:700}
-
-/* 출장 이벤트 카드: 프리미엄 기획 카드와 같은 노란 원 */
-.bigmark .bm-wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
-.bigmark .m.n13{flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;color:#121212}
-.bigmark .m.n13 b{font-family:var(--f-display);font-weight:900;font-size:64px;line-height:.95;letter-spacing:-.04em}
-.bigmark .m.n13 small{font-size:13px;font-weight:900;letter-spacing:-.02em}
-.bigmark .bn-sub{text-align:center;margin-top:0}
-@media (max-width:720px){.bc .bigmark .m.n13 b{font-size:46px}.bc .bigmark .m.n13 small{font-size:11px}}
