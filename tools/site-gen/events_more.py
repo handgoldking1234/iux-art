@@ -230,7 +230,7 @@ PROGRAMS = [
   ("hyukpil", "혁필화", "event-hyukpil.html", "가죽 붓 전통 이름 그림", "brush", "g7", "draw", "hp-tiger-work"),
   ("handcare", "손마사지 & 네일아트", "event-handcare.html", "손마사지·네일아트", "hand-heart", "g8", "beauty", "hc-live-01"),
   ("palm", "손금 & 관상", "event-palm.html", "1~2분 유쾌한 운세 풀이", "scan-face", "g4", "fun", None),
-  ("custompaint", "커스텀 페인팅", "event-custompaint.html", "접시·에코백 브랜드 페인팅", "paintbrush", "g3", "draw", "cp-plate-swan"),
+  ("custompaint", "커스텀 페인팅", "event-custompaint.html", "접시·에코백 브랜드 페인팅", "paintbrush", "g3", "draw", "cp-plate-sunflower"),
   ("beads", "비즈공예", "event-beads.html", "팔찌·키링 만들기 체험", "gem", "g2", "kids", "bd-booth"),
   ("pepero", "빼빼로 만들기", "event-pepero.html", "초콜릿·토핑 꾸미기 체험", "cookie", "g1", "kids", "pp-hero"),
   ("show", "히든싱어 이문세편 가수 김정훈", "event-show.html", "이문세 대표곡 라이브 공연", "mic-vocal", "g3", "fun", "show-live"),
