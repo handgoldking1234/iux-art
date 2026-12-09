@@ -227,7 +227,7 @@ PROGRAMS = [
   ("tarot", "타로카드", "event-tarot.html", "1~2분 운세 상담 부스", "moon-star", "g4", "fun", "lv-tarot-01"),
   ("balloon", "요술풍선 삐에로", "event-balloon.html", "즉석 풍선 아트·마술", "wand-sparkles", "g5", "kids", "bl-live-hat"),
   ("henna", "헤나", "event-henna.html", "2주 유지 천연 헤나", "hand", "g6", "beauty", None),
-  ("hyukpil", "혁필화", "event-hyukpil.html", "가죽 붓 전통 이름 그림", "brush", "g7", "draw", "hp-work-03"),
+  ("hyukpil", "혁필화", "event-hyukpil.html", "가죽 붓 전통 이름 그림", "brush", "g7", "draw", "hp-tiger-work"),
   ("handcare", "손마사지 & 네일아트", "event-handcare.html", "손마사지·네일아트", "hand-heart", "g8", "beauty", "hc-live-01"),
   ("palm", "손금 & 관상", "event-palm.html", "1~2분 유쾌한 운세 풀이", "scan-face", "g4", "fun", None),
   ("custompaint", "커스텀 페인팅", "event-custompaint.html", "접시·에코백 브랜드 페인팅", "paintbrush", "g3", "draw", "cp-plate-swan"),
