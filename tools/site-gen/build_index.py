@@ -135,7 +135,7 @@ SLIDES = [
    [("users", "대기 12명", "현장 줄서기 진행 중"), ("eq", "13가지 프로그램", "한 팀이 함께 운영해요"), ("gift", "키링·액자 제작", "그린 그림 그대로 굿즈로")], "event-caricature.html"),
   ("facepainting", "페이스페인팅", "lv-face-01", "center 40%", "fp-live-tiara", "p", "아이들 줄 1순위!",
    [("sparkles", "1~2분 완성", "볼·손등 도안 50종"), ("shield-check", "피부 안전 물감", "수성 전용 · 바로 지워져요"), ("smile", "어린이 행사 인기", "운동회·축제·가족의 날")], "event-facepainting.html"),
-  ("hyukpil", "혁필화", "hp-booth", "center 50%", "hp-work-05", "l", "이름이 그림이 되는 순간",
+  ("hyukpil", "혁필화", "hp-booth", "center 50%", "hp-work-jh", "l", "이름이 그림이 되는 순간",
    [("brush", "가죽 붓 전통 기법", "한 번에 그리는 문자 그림"), ("globe", "외국인 행사 인기", "영문 이름도 가능"), ("scroll-text", "족자 포장", "선물용으로 바로 증정")], "event-hyukpil.html"),
   ("calligraphy", "캘리그라피", "live-drawing-02", "center 40%", "cl-canvas-sun", "p", "마음을 글씨로",
    [("pen-line", "이름·덕담 문구", "현장에서 바로 써 드려요"), ("bookmark", "책갈피·엽서", "소품에 담아 증정"), ("heart", "웨딩·어버이날", "감사 행사에 딱")], "event-calligraphy.html"),
