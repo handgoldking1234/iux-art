@@ -1029,7 +1029,7 @@
               var busy = db().jobs.filter(function (k) { return k !== j && live(k) && d1 <= k.end && k.start <= d2 && I.selOf(k).indexOf(a.id) > -1; });
               return busy.length ? ' <small class="warn-t" title="' + E(busy.map(function (k) { return k.title; }).join(', ')) + '">다른 행사</small>' : '';
             };
-            $('#sc_a', m).innerHTML = A.length ? A.map(function (a) { return '<label class="tog"><input type="checkbox" value="' + a.id + '"' + (keep.indexOf(a.id) > -1 ? ' checked' : '') + '><span>' + E(a.name) + ' <small class="muted">' + E(a.regions[0] || '') + '</small>' + why(a) + '</span></label>'; }).join('') : '<p class="muted">이 프로그램을 하는 활동 중 작가가 없어요.</p>';
+            $('#sc_a', m).innerHTML = A.length ? A.map(function (a) { return '<label class="tog"><input type="checkbox" value="' + a.id + '"' + (keep.indexOf(a.id) > -1 ? ' checked' : '') + '><span>' + E(a.name) + ' <small class="muted">' + E(a.regions[0] || '') + '</small>' + why(a) + '</span></label>'; }).join('') : '';
           };
           var info = function () {
             var sk = $('#sc_s', m).value, n = +$('#sc_n', m).value || 1, d1 = $('#sc_d1', m).value, d2 = $('#sc_d2', m).value || d1, h = hoursOf($('#sc_tm', m).value) || 4;
