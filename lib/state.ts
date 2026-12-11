@@ -93,7 +93,7 @@ export async function saveAdmin(incoming: State, rev: number) {
 /* ---------- 작가 화면 ---------- */
 const PUBLIC_ARTIST = ['id', 'name', 'status', 'skills', 'regions', 'rating', 'joined'];
 const pick = (o: any, keys: string[]) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, o[k]]));
-const stripJob = ({ clientEmail, clientTel, clientName, memo, hist, cancelWhy, pays, ...j }: any) => j;
+const stripJob = ({ clientEmail, clientTel, clientName, memo, hist, cancelWhy, pays, extra, ...j }: any) => j;
 /* 작가에게는 업체 견적·마진·배분 비율·단가표·다른 작가 지급액을 보내지 않는다. 관리자가 입력한 본인 지급액만 준다 */
 const artistJob = (me: string) => ({ fee, pays, ...j }: any) => ({ ...stripJob(j), pays: pays && pays[me] != null ? { [me]: pays[me] } : {} });
 const artistSkills = (skills: any) => (Array.isArray(skills) ? skills.map(({ p4, p6, pc4, pc6, ...k }: any) => k) : skills);

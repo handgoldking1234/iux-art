@@ -641,3 +641,18 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .nj-needs .nd .inp{width:64px;height:34px;text-align:center;padding:0 6px}
 .nj-needs .nd small{color:var(--ink-3);font-weight:600}
 #nj_n[readonly]{background:var(--soft);font-weight:800;cursor:default}
+
+/* 확정 공고 작가 변경 */
+.chg-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:14px 0 4px;font-size:13px}
+
+/* 스케줄: 다가오는 확정 일정 */
+.sc-up{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-top:14px}
+.sc-up-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;margin-bottom:10px}
+.sc-up-t [data-lucide],.sc-up-t svg{width:16px;height:16px}
+.sc-up-t span{font-size:12.5px}
+.sc-up-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.sc-up-i{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--brand);color:#121212;border-radius:10px;padding:9px 12px;font-size:12.5px}
+.sc-up-i b{font-size:13.5px;font-weight:900}
+.sc-up-i .c{font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-up-i small{opacity:.7;font-weight:600}
+.sc-up-i:hover{filter:brightness(.96)}
