@@ -1389,7 +1389,7 @@
           I.selOf(j).forEach(function (aid) { var o = I.offIn(aid, j.start, j.end), a = I.artist(aid); if (o.length && a) w.push('<li><b>' + E(a.name) + '</b> 작가가 ' + o.map(I.md).join(', ') + '을(를) 못 하는 날로 표시했어요.</li>'); });
           return w.length ? '<div class="sc-warn"><i data-lucide="triangle-alert"></i><ul>' + w.join('') + '</ul></div>' : '';
         })() +
-        (isHold(j) ? '<div class="sc-holdbar"><i data-lucide="hourglass"></i><span><b>고객 확정 전</b> · 날짜만 잡아 둔 일정이라 작가에게는 아직 보이지 않아요. 업체가 컨펌하면 <b>확정하기</b>를 눌러 주세요.</span></div>' : '') +
+        (isHold(j) ? '<div class="sc-holdbar"><i data-lucide="hourglass"></i><span><b>고객 확정 전</b> · 날짜만 잡아 둔 일정이라 작가에게는 아직 보이지 않아요. 고객이 확정하면 <b>고객 확정 · 작가 모집</b>(작가를 이미 정했으면 <b>작가 정해서 바로 확정</b>)을 눌러 주세요.</span></div>' : '') +
         (j.status === 'cancel' ? '<div class="sc-holdbar bad"><i data-lucide="circle-x"></i><span><b>취소된 일정</b> · 달력에서는 빠지고 진행 기록과 함께 남아 있어요.</span></div>' : '') +
         '<p style="margin-bottom:12px">' + I.badge(I.JOB_STATE, j.status) + (rec(j) !== 'none' ? ' ' + I.badge(REC, rec(j)) : '') + (r ? ' ' + I.badge(I.REPORT_STATE, r.state) : '') + '</p>' +
         '<dl class="sc-dl">' + row('고객사', E(j.client)) + row('담당자', E([j.clientName, j.clientTel, j.clientEmail].filter(Boolean).join(' · '))) + row('프로그램', I.skillsText(j) + ' · 하루 ' + j.hours + '시간' + (I.days(j.start, j.end) > 1 ? ' × ' + I.days(j.start, j.end) + '일' : '')) +
@@ -1626,7 +1626,7 @@
         return '<div class="card iq"><div class="iq-h"><div><b>' + E(e.to) + '</b><small class="muted"> · ' + E(e.no || '') + ' · 견적일 ' + E(e.at) + '</small></div><b class="num" style="font-size:18px">' + I.won(sum) + ' <small class="muted" style="font-size:12px">' + (e.vat === 'inc' ? '부가세 포함' : '부가세 별도') + '</small></b></div>' +
           '<dl class="sc-dl"><dt>행사</dt><dd>' + E(e.title || '') + '</dd><dt>일정</dt><dd>' + E(period(e)) + (e.time ? ' · ' + E(e.time) : '') + '</dd><dt>장소</dt><dd>' + E(e.place || '') + '</dd>' + (e.ref ? '<dt>참조</dt><dd>' + E(e.ref) + '</dd>' : '') +
           '<dt>내역</dt><dd>' + (e.items || []).map(function (it) { return E(it.n) + ' · ' + E(it.d || '') + ' · ' + it.q + (it.u || '') + ' × ' + I.won(+it.p) + ' = <b>' + I.won(it.q * it.p) + '</b>'; }).join('<br>') + '</dd></dl>' +
-          '<div class="iq-f"><button class="btn btn-o btn-s" data-ev="' + e.id + '"><i data-lucide="eye"></i>견적서 보기·인쇄</button><button class="btn btn-o btn-s" data-ee="' + e.id + '"><i data-lucide="pencil"></i>수정</button>' + (j ? '<a class="btn btn-o btn-s" href="jobs.html#' + j.id + '"><i data-lucide="megaphone"></i>연결된 행사 · ' + I.badge(I.JOB_STATE, j.status) + '</a>' : '') + '<button class="btn btn-o btn-s" data-ed="' + e.id + '" style="margin-left:auto;color:#d33">삭제</button></div></div>';
+          '<div class="iq-f">' + (j ? '' : '<button class="btn btn-y btn-s" data-es2="' + e.id + '"><i data-lucide="calendar-plus"></i>스케줄에 넣기</button>') + '<button class="btn btn-o btn-s" data-ev="' + e.id + '"><i data-lucide="eye"></i>견적서 보기·인쇄</button><button class="btn btn-o btn-s" data-ee="' + e.id + '"><i data-lucide="pencil"></i>수정</button>' + (j ? '<a class="btn btn-o btn-s" href="jobs.html#' + j.id + '"><i data-lucide="megaphone"></i>연결된 행사 · ' + I.badge(I.JOB_STATE, j.status) + '</a>' : '') + '<button class="btn btn-o btn-s" data-ed="' + e.id + '" style="margin-left:auto;color:#d33">삭제</button></div></div>';
       }).join('') : '<div class="card empty-s"><i data-lucide="file-text"></i>저장한 견적서가 없어요.</div>';
       I.icons();
     }
@@ -1672,9 +1672,34 @@
         };
       });
     }
+    /* 견적서 → 스케줄 '예정' 일정으로 자동 등록 */
+    var REG = [[/서울/, '서울'], [/인천/, '인천'], [/의정부|고양|일산|파주|양주|동두천|포천|남양주|구리|김포|연천|가평/, '경기 북부'], [/경기|수원|성남|분당|용인|안양|부천|화성|평택|안산|시흥|광명|하남|오산|이천|군포|의왕|과천|안성|여주/, '경기 남부'],
+      [/강원|춘천|원주|강릉|속초/, '강원'], [/충청|충북|충남|대전|세종|청주|천안|아산/, '충청·대전'], [/전라|전북|전남|광주|전주|여수|순천|목포/, '전라·광주'], [/경상|경북|경남|대구|포항|구미|창원|김해|진주|경주|울진|안동/, '경상·대구'], [/부산|울산/, '부산·울산'], [/제주/, '제주']];
+    function toSchedule(e) {
+      var d = db(), sk = [], needs = {};
+      (e.items || []).forEach(function (it) {
+        var txt = (it.n || '') + ' ' + (it.d || ''), k = (d.skills.filter(function (x) { return txt.indexOf(x.n) > -1 || txt.indexOf(x.n.split(' ')[0]) > -1; })[0] || {}).k;
+        if (!k) return; var m = String(it.d || '').match(/작가\s*(\d+)\s*명/), n = m ? +m[1] : (/일/.test(it.u || '') ? 1 : (+it.q || 1));
+        if (sk.indexOf(k) < 0) sk.push(k); needs[k] = (needs[k] || 0) + n;
+      });
+      if (!sk.length) sk = ['caricature'];
+      var tm = (String(e.time || '').replace(/[\-–—〜～]/g, '~').match(/(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})(?![\s\S]*\d{1,2}:\d{2}\s*~)/) || []);
+      var time = tm.length ? tm[1] + '~' + tm[2] : '';
+      var hm = time.match(/(\d+):(\d+)~(\d+):(\d+)/), hours = hm ? Math.max(0.5, Math.round(((+hm[3] * 60 + +hm[4]) - (+hm[1] * 60 + +hm[2])) / 6) / 10) : 0;
+      var region = (REG.filter(function (r) { return r[0].test(e.place || ''); })[0] || [0, '서울'])[1];
+      var need = sk.reduce(function (s2, k) { return s2 + (needs[k] || 0); }, 0) || 1;
+      var j = { id: 'j' + (Date.now() % 1e6), title: e.title || (e.to + ' ' + I.skill(sk[0]).n), client: e.to, clientName: e.ref || '', clientTel: e.tel || '', clientEmail: e.mail || '',
+        skill: sk[0], skills: sk, needs: needs, region: region, need: need, start: e.start, end: e.end || e.start, time: time, hours: hours, place: e.place || '',
+        fee: sumOf(e), memo: (e.time && e.time !== time ? '시간: ' + e.time + '\n' : '') + (e.notes || ''), photoOk: false, status: 'hold', mode: 'direct', src: 'schedule', posted: I.stamp(), deadline: '', apps: [], estimate: e.id };
+      if (!j.start) { I.toast('견적서에 행사 날짜가 없어요. [수정]에서 행사 시작일을 넣어 주세요.'); return; }
+      d.jobs.push(j); I.hist(j, 'state', '견적서(' + (e.no || e.to) + ')에서 예정으로 등록');
+      I.save(); I.toast('스케줄에 예정으로 넣었어요. 달력으로 이동해요.');
+      location.href = 'schedule.html#' + j.id;
+    }
     $('#esNew').onclick = function () { edit(null); };
     $('#esList').addEventListener('click', function (ev) {
       var v = ev.target.closest('[data-ev]'), ed = ev.target.closest('[data-ee]'), dl = ev.target.closest('[data-ed]'), f = function (id) { return db().estimates.filter(function (x) { return x.id === id; })[0]; };
+      var s2 = ev.target.closest('[data-es2]'); if (s2) { toSchedule(f(s2.dataset.es2)); return; }
       if (v) view(f(v.dataset.ev)); if (ed) edit(f(ed.dataset.ee));
       if (dl) { var e = f(dl.dataset.ed); I.modal('<div class="mh"><h3>견적서를 지울까요?</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div><p><b>' + E(e.to) + '</b> · ' + E(e.no || '') + '</p><div class="mf"><button class="btn btn-y" data-close>아니요</button><button class="btn btn-o" id="esDel" style="color:#d33">삭제</button></div>', function (m, close) { $('#esDel', m).onclick = function () { db().estimates = db().estimates.filter(function (x) { return x !== e; }); I.save(); close(); render(); I.toast('견적서를 지웠어요.'); }; }); }
     });
