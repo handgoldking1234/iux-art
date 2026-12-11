@@ -664,3 +664,4 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .jc-x [data-lucide],.jc-x svg{width:16px;height:16px}
 .jc-x:hover{background:var(--soft);color:var(--bad,#d33)}
 .jc-x{font-size:20px;line-height:1;font-weight:400}
+.sc-ev .ev-st.cr{background:#E5484D;color:#fff}

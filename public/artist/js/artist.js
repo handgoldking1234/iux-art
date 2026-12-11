@@ -252,7 +252,21 @@
         row('프로그램', I.jobSkills(j).map(function (k) { return I.skill(k).n + (k === 'caricature' ? (j.color ? ' 컬러' : ' 흑백') : '') + (j.needs && j.needs[k] ? ' ' + j.needs[k] + '명' : ''); }).join(' · ')) +
         row('함께하는 작가', sel && crew.length ? crew.join(', ') : '') + row('전달 사항', note ? E(note).replace(/\n/g, '<br>') : '') + '</dl>' +
         (sel ? '<p class="note">행사 시작 30분 전까지 도착해 주세요. 현장 문의와 변경은 운영팀(010-9033-1491)으로 연락해 주세요.</p>' : '') +
-        '<div class="mf"><button class="btn btn-o" data-close>닫기</button></div>', function () { I.icons(); });
+        (sel && p.cancelReq ? '<div class="demo" style="margin-top:12px"><i data-lucide="hourglass"></i><span><b>확정 취소를 요청했어요</b> (' + E(p.cancelReq.at) + ')' + (p.cancelReq.why ? ' · ' + E(p.cancelReq.why) : '') + '<br>운영팀이 확인하고 다른 작가를 정하면 이 일정이 내 일정에서 빠져요.</span></div>' : '') +
+        (sel && j.status === 'confirmed' && !p.cancelReq && j.start >= I.today ? '<div id="crBox" hidden style="margin-top:12px"><label class="lb" for="crWhy">취소 사유</label><input class="inp" id="crWhy" placeholder="예) 개인 사정으로 참석이 어려워요"></div>' : '') +
+        '<div class="mf">' + (sel && j.status === 'confirmed' && j.start >= I.today ? (p.cancelReq ? '<button class="btn btn-o" id="crUndo">취소 요청 철회</button>' : '<button class="btn btn-o" id="crGo"><i data-lucide="calendar-x"></i>확정 취소 요청</button>') : '') + '<button class="btn btn-o" data-close>닫기</button></div>', function (m, close) {
+          I.icons();
+          var go = m.querySelector('#crGo'), undo = m.querySelector('#crUndo');
+          if (go) go.onclick = function () {
+            var box = m.querySelector('#crBox');
+            if (box.hidden) { box.hidden = false; go.textContent = '취소 요청 보내기'; m.querySelector('#crWhy').focus(); return; }
+            var why = m.querySelector('#crWhy').value.trim();
+            if (!why) { I.toast('취소 사유를 적어 주세요.'); m.querySelector('#crWhy').focus(); return; }
+            p.cancelReq = { at: I.stamp(), why: why }; I.save(); close(); render();
+            I.toast('확정 취소를 요청했어요. 운영팀이 확인 후 연락드려요.');
+          };
+          if (undo) undo.onclick = function () { delete p.cancelReq; I.save(); close(); render(); I.toast('취소 요청을 철회했어요.'); };
+        });
     }
     document.addEventListener('click', function (e) { var b = e.target.closest('[data-sjd]'); if (b) { e.preventDefault(); jobInfo(b.dataset.sjd); } });
 

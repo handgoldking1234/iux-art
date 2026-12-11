@@ -142,6 +142,11 @@ export async function syncArtist(me: string, incoming: State) {
       const ij: any = inJobs.get(j.id); if (!ij) continue;
       const mine = (j.apps ||= []).find((p: any) => p.a === me);
       const want = (ij.apps || []).find((p: any) => p.a === me);
+      /* 확정 취소 요청: 확정된 내 행사에만, 관리자가 승인하면 빠짐 */
+      if (mine && mine.s === 'selected' && j.status === 'confirmed') {
+        if (want?.cancelReq && !mine.cancelReq) mine.cancelReq = { at: String(want.cancelReq.at || '').slice(0, 16), why: String(want.cancelReq.why || '').slice(0, 200) };
+        else if (!want?.cancelReq && mine.cancelReq) delete mine.cancelReq;
+      }
       if (j.status !== 'open') continue;
       if (want && !mine && a.status === 'active' && a.skills?.some((k: any) => (j.skills?.length ? j.skills : [j.skill]).includes(k.k))) j.apps.push({ a: me, at: String(want.at || '').slice(0, 16), s: 'applied' });
       if (!want && mine && mine.s === 'applied') j.apps = j.apps.filter((p: any) => p.a !== me);
