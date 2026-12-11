@@ -491,7 +491,7 @@
           '<td class="r">' + I.count(a.id) + '회</td>' +
           '<td class="r">' + (I.streak(a.id) ? '<span class="' + (rest ? 'warn-t' : '') + '">' + I.streak(a.id) + '회</span>' : '-') + '</td>' +
           '<td class="r">' + (earn ? I.won(earn) : '-') + '</td>' +
-          '<td class="c">' + (I.rating(a) ? '★ ' + I.rating(a) + (I.reviewsOf(a.id).length ? ' <small class="muted">(' + I.reviewsOf(a.id).length + ')</small>' : '') : '-') + '</td>' +
+          '<td class="c">' + (function () { var n = db().jobs.filter(function (j) { return (j.apps || []).some(function (p) { return p.a === a.id && p.s === 'dropped'; }); }).length; return n ? '<span class="badge st-bad">' + n + '회</span>' : '-'; })() + '</td>' +
           '<td>' + (rest ? '<span class="badge st-rest">휴식 대상</span>' : I.badge(I.ART_STATE, a.status)) + '</td></tr>';
       }).join('') : '<tr><td colspan="9"><div class="empty-s">조건에 맞는 작가가 없어요.</div></td></tr>';
       var pend = db().artists.filter(function (a) { return a.status === 'pending'; }).length;
