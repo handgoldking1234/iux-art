@@ -64,6 +64,15 @@
     }
   };
 
+  /* 오래 열어 둔 화면은 다시 볼 때 최신 내용으로 (다른 곳에서 바뀐 일정·작가 변경 반영) */
+  if (mode === 'admin' || mode === 'artist') {
+    var hiddenAt = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { hiddenAt = Date.now(); return; }
+      if (hiddenAt && Date.now() - hiddenAt > 60000 && !document.querySelector('.modal')) location.reload();
+    });
+  }
+
   /* 로그아웃 */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a,button');
