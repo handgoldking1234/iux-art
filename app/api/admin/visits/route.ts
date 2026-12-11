@@ -31,13 +31,15 @@ export const GET = handler('admin', async (req) => {
   let legacy: V[] = [];
   if (since < t0) {
     try {
-      const old = await q<any>(`select created_at as at, sid, path, title, ref_host, source, keyword, device, os, browser, duration
-        from public.pageviews where site_id = 'iux-art' and created_at >= $1 and created_at < $2 order by created_at limit 50000`, [since.toISOString(), t0.toISOString()]);
+      /* 800x600 PC는 자동 점검 프로그램(사람 아님)이라 뺌 */
+      const old = await q<any>(`select created_at as at, sid, path, title, ref_host, source, keyword, device, os, browser, screen, duration
+        from public.pageviews where site_id = 'iux-art' and created_at >= $1 and created_at < $2 and not (device = 'pc' and screen = '800x600') order by created_at limit 50000`, [since.toISOString(), t0.toISOString()]);
       const seen = new Set<string>();
       legacy = old.map((r: any) => {
         const land = !seen.has(r.sid); seen.add(r.sid);
         const src = r.source === 'direct' || !r.ref_host ? sourceOf('', APP_UA[r.browser] || '', '', '') : sourceOf(r.ref_host, '', '', 'art.iux.kr');
-        return { at: r.at, vid: r.sid, sid: r.sid, path: r.path, title: r.title || '', landing: land && src !== '내부 이동', source: src, ref_host: r.ref_host || '', keyword: r.keyword || '', utm: '', device: r.device || 'pc', os: r.os || '', browser: r.browser || '', region: '', city: '', dur: r.duration ?? null };
+        /* 예전 기록엔 사람 번호가 없어 기기·운영체제·브라우저·화면 크기가 같으면 같은 사람으로 셈 (대략) */
+        return { at: r.at, vid: [r.device, r.os, r.browser, r.screen].join('|'), sid: r.sid, path: r.path, title: r.title || '', landing: land && src !== '내부 이동', source: src, ref_host: r.ref_host || '', keyword: r.keyword || '', utm: '', device: r.device || 'pc', os: r.os || '', browser: r.browser || '', region: '', city: '', dur: r.duration ?? null };
       });
     } catch { legacy = []; }
   }

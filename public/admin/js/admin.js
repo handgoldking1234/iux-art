@@ -1880,7 +1880,7 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
           (o.recent.length ? o.recent.map(function (x) { var t = new Date(x.at), tt = ('0' + (t.getMonth() + 1)).slice(-2) + '/' + ('0' + t.getDate()).slice(-2) + ' ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
             return '<tr><td class="num">' + tt + '</td><td><b>' + E(x.source) + '</b>' + (x.ref ? '<br><small class="muted">' + E(x.ref) + '</small>' : '') + '</td><td>' + (DEV[x.device] || ['', x.device])[1] + '<br><small class="muted">' + E([x.os, x.browser].filter(Boolean).join(' · ')) + '</small></td><td>' + E([x.region, x.city && x.city !== x.region ? x.city : ''].filter(Boolean).join(' ') || '-') + '</td><td>' + E(pname(x.land, '')) + '<br><small class="muted">' + E(x.land) + '</small></td><td class="r">' + x.pages + '</td><td class="r">' + (x.dur ? mmss(x.dur) : '-') + '</td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">아직 기록이 없어요.</td></tr>') +
         '</tbody></table></div>' +
-        '<p class="note">· 방문자는 같은 휴대폰·컴퓨터 브라우저를 한 명으로 세요. 30분 넘게 쉬었다 다시 오면 새 방문으로 세요.<br>· 관리자 화면을 연 브라우저는 집계에서 빠져요 (내 방문 제외).' + (o.legacy ? '<br>· ' + E(o.regionFrom || '') + ' 전 기록은 studio(IUX Cloud) 방문 통계에서 가져왔어요. 이때는 내 방문도 섞여 있을 수 있어요.' : '') + '</p>';
+        '<p class="note">· 방문자는 같은 휴대폰·컴퓨터 브라우저를 한 명으로 세요. 30분 넘게 쉬었다 다시 오면 새 방문으로 세요.<br>· 관리자 화면을 연 브라우저는 집계에서 빠져요 (내 방문 제외).' + (o.legacy ? '<br>· ' + E(o.regionFrom || '') + ' 전 기록은 studio(IUX Cloud) 방문 통계에서 가져왔어요. 이때는 사람 번호가 없어 기기·브라우저·화면 크기가 같으면 한 사람으로 셌고(대략), 내 방문도 섞여 있을 수 있어요.' : '') + '</p>';
       I.icons();
     }
     function draw() {
