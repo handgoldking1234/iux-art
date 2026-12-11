@@ -114,6 +114,7 @@ var IUX = (function () {
     var out = [];
     ['kakao', 'email'].forEach(function (ch) {
       if (!chans[ch]) return;
+      if (ch === 'email' && type !== '결과 리포트') return; /* 작가 알림은 카카오 알림톡만 (메일 발송은 껐음) */
       var to = aids.filter(function (id) { var a = artist(id); return a && (ch === 'kakao' ? a.kakao : a.mail); });
       if (!to.length) return;
       var row = { at: stamp(), ch: ch, type: type, jid: jid || '', to: to, note: note || '', test: !(db.settings && db.settings.sendLive === true) };

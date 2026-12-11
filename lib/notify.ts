@@ -25,7 +25,7 @@ export async function mailForLogs(logs: any[], s: State) {
   const out: any[] = [];
   const sendMail = liveSend(s) ? realSend : logMail;
   for (const l of logs) {
-    if (l.ch !== 'email') continue;
+    if (l.ch !== 'email' || l.type !== '결과 리포트') continue; /* 작가 알림은 카카오 알림톡만 (메일 발송 끔) */
     const job = s.jobs.find((j: any) => j.id === l.jid);
     if (l.type === '결과 리포트') {
       const r = s.reports?.[l.jid];
