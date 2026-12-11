@@ -163,7 +163,7 @@ const list = head({ title: '행사 스토리 — 전시·체험·행사 소식 |
   <nav class="crumb" aria-label="현재 위치"><a href="/">홈</a><i data-lucide="chevron-right"></i><span>행사 스토리</span></nav>
   <span class="eyebrow">Story</span>
   <h1>행사 스토리</h1>
-  <p class="lead" style="margin-inline:auto">전국의 전시·체험·행사 소식과 IUX ART 현장 이야기를 매일 전합니다.</p>
+  <p class="lead" style="margin-inline:auto;max-width:none">전국의 전시·체험·행사 소식과 IUX ART 현장 이야기를 매일 전합니다.</p>
 </div></section>
 <section class="sec-sm"><div class="wrap">
   <div class="st-filter" role="tablist"><button class="on" data-c="">전체 ${posts.length}</button>${SECTIONS.map(s => `<button data-c="${s}">${s} ${posts.filter(p => p.section === s).length}</button>`).join('')}</div>
