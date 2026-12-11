@@ -104,8 +104,8 @@
     var apps = open.reduce(function (s, j) { return s + j.apps.length; }, 0);
 
     $('#kpis').innerHTML =
-      '<div class="card kpi"><p class="k"><i data-lucide="megaphone"></i>모집 중 공고</p><p class="v">' + open.length + '<small>건</small></p><p class="s">신청 ' + apps + '명 · 선정 대기 ' + review.length + '건</p></div>' +
-      '<div class="card kpi"><p class="k"><i data-lucide="calendar-check"></i>이번 달 확정 행사</p><p class="v">' + monthJobs.length + '<small>건</small></p><p class="s">' + month.replace('-', '년 ') + '월</p></div>' +
+      '<a class="card kpi kpi-link" href="jobs.html#open"><p class="k"><i data-lucide="megaphone"></i>모집 중 공고<i data-lucide="chevron-right" class="kl-go"></i></p><p class="v">' + open.length + '<small>건</small></p><p class="s">신청 ' + apps + '명 · 선정 대기 ' + review.length + '건</p></a>' +
+      '<a class="card kpi kpi-link" href="' + 'jobs.html#confirmed' + '"><p class="k"><i data-lucide="calendar-check"></i>이번 달 확정 행사<i data-lucide="chevron-right" class="kl-go"></i></p><p class="v">' + monthJobs.length + '<small>건</small></p><p class="s">' + month.replace('-', '년 ') + '월</p></a>' +
       '<div class="card kpi"><p class="k"><i data-lucide="users"></i>활동 작가</p><p class="v">' + active.length + '<small>명</small></p><p class="s">휴식 대상 ' + rest.length + ' · 승인 대기 ' + pend.length + '</p></div>' +
       '<div class="card kpi hl"><p class="k"><i data-lucide="wallet"></i>지급 대기 정산</p><p class="v">' + I.man(dueSum) + '<small>원</small></p><p class="s">' + due.length + '건 · 실지급액 기준</p></div>';
 
@@ -358,6 +358,7 @@
     function route() {
       var h = location.hash.slice(1);
       if (/^new-/.test(h)) { history.replaceState(null, '', location.pathname); newJob(h.slice(4)); return; }
+      if (/^(open|review|confirmed|done)$/.test(h)) { filter = h === 'open' ? 'open' : h; history.replaceState(null, '', location.pathname); renderTabs(); cur = null; var fj = db().jobs.filter(function (j) { return !j.hidden && j.status === filter; })[0]; cur = fj && fj.id; renderList(); renderDetail(); return; }
       if (h && I.job(h)) cur = h;
       if (!cur) { var r = db().jobs.filter(function (j) { return j.status === 'review'; })[0] || db().jobs.filter(function (j) { return j.status === 'open'; })[0]; cur = r && r.id; }
       renderList(); renderDetail();
