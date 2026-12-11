@@ -42,7 +42,7 @@
     if (p.s === 'selected') return '<span class="badge st-ok">선정</span>';
     if (p.s === 'rejected') return '<span class="badge st-done">미선정</span>';
     if (p.s === 'rest') return '<span class="badge st-rest">휴식 제외</span>';
-    if (p.s === 'dropped') return '<span class="badge st-bad">확정 취소</span>' + (p.why ? '<br><small class="muted">' + E(p.why) + '</small>' : '');
+    if (p.s === 'dropped') return '<span class="badge st-bad">확정 취소</span>' + (p.why ? '<br><small class="muted">' + E(p.why) + '</small>' : '') + (j && (j.status === 'open' || j.status === 'review') ? '<br><button class="btn btn-o btn-s" data-undrop="' + E(p.a) + '" style="margin-top:4px">신청으로 되돌리기</button>' : '');
     return '<span class="badge st-open">신청</span>';
   }
   function revCell(j, a) {
@@ -195,7 +195,7 @@
         var sk = a.skills.filter(function (s) { return I.jobSkills(j).indexOf(s.k) > -1; })[0];
         var rest = editable && I.isRest(a.id);
         return '<tr class="' + (rest ? 'rest' : '') + '">' +
-          '<td class="c">' + (editable ? '<input type="checkbox" class="pk" value="' + a.id + '"' + (p.s === 'selected' ? ' checked' : '') + ' aria-label="' + E(a.name) + ' 선택">' : '') + '</td>' +
+          '<td class="c">' + (editable && p.s !== 'dropped' ? '<input type="checkbox" class="pk" value="' + a.id + '"' + (p.s === 'selected' ? ' checked' : '') + ' aria-label="' + E(a.name) + ' 선택">' : '') + '</td>' +
           '<td class="c"><span class="rank">' + (i + 1) + '</span></td>' +
           '<td><div class="who">' + I.avatar(a) + '<div><b>' + E(a.name) + '</b><small>만 ' + I.age(a.birth) + '세 · ★ ' + (I.rating(a) || '-') + '</small></div></div></td>' +
           '<td>' + (sk ? '<span class="chip">' + I.skill(sk.k).n + ' <b>' + I.years(sk.since) + '년차</b></span>' : '-') + '</td>' +
@@ -224,6 +224,15 @@
         '</div>';
       I.icons();
       if ($('#chgCrew')) $('#chgCrew').onclick = function () { crewModal(j); };
+      $$('[data-undrop]', box).forEach(function (bt) {
+        bt.onclick = function (ev) {
+          ev.stopPropagation();
+          var p = j.apps.filter(function (x) { return x.a === bt.dataset.undrop; })[0], ar = I.artist(bt.dataset.undrop); if (!p) return;
+          p.s = 'applied'; delete p.why; delete p.at2;
+          if (I.hist) I.hist(j, 'state', '확정 취소 되돌림: ' + (ar ? ar.name : p.a) + ' → 신청');
+          I.save(); renderList(); renderDetail(); I.toast((ar ? ar.name + ' 작가를 ' : '') + '신청 상태로 되돌렸어요.');
+        };
+      });
       $$('[data-cr-ok],[data-cr-no]', box).forEach(function (bt) {
         bt.onclick = function (ev) {
           ev.stopPropagation();
