@@ -475,3 +475,4 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .sc-dl{display:grid;grid-template-columns:96px 1fr;gap:8px 14px;margin:0 0 6px}
 .sc-dl dt{color:var(--ink-3);font-size:13px}
 .sc-dl dd{margin:0}
+.sc-ev .ev-st.cr{background:#E5484D;color:#fff}

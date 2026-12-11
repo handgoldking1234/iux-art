@@ -18,7 +18,7 @@
   function sideCounts() {
     var d = db();
     var c = {
-      jobs: d.jobs.filter(function (j) { return j.status === 'review'; }).length + d.quotes.length,
+      jobs: d.jobs.filter(function (j) { return j.status === 'review' || (!j.hidden && (j.apps || []).some(function (p) { return p.s === 'selected' && p.cancelReq; })); }).length + d.quotes.length,
       artists: d.artists.filter(function (a) { return a.status === 'pending'; }).length,
       photos: (d.posts || []).filter(function (p) { return p.state === 'pending'; }).length,
       reports: reportsReady().length,
@@ -38,6 +38,7 @@
 
   /* ---------- 공통 조각 ---------- */
   function appState(p, j) {
+    if (p.s === 'selected' && p.cancelReq) return '<span class="badge st-bad">취소 요청</span>' + (p.cancelReq.why ? '<br><small class="muted">' + E(p.cancelReq.why) + '</small>' : '') + '<br><span style="display:inline-flex;gap:4px;margin-top:4px"><button class="btn btn-y btn-s" data-cr-ok="' + E(p.a) + '">승인</button><button class="btn btn-o btn-s" data-cr-no="' + E(p.a) + '">반려</button></span>';
     if (p.s === 'selected') return '<span class="badge st-ok">선정</span>';
     if (p.s === 'rejected') return '<span class="badge st-done">미선정</span>';
     if (p.s === 'rest') return '<span class="badge st-rest">휴식 제외</span>';
@@ -112,6 +113,7 @@
 
     /* 처리할 일 */
     var todo = [];
+    d.jobs.forEach(function (j) { if (j.hidden) return; (j.apps || []).forEach(function (p) { if (p.s === 'selected' && p.cancelReq) { var ar = I.artist(p.a); todo.push(['r', 'calendar-x', '작가 확정 취소 요청', (ar ? ar.name : '') + ' · ' + j.title + ' · ' + I.period(j), 'jobs.html#' + j.id]); } }); });
     d.quotes.forEach(function (q) { todo.push(['y', 'inbox', '견적 문의 → 공고 전환', q.client + ' · ' + I.skill(q.skill).n + ' ' + q.need + '명', 'jobs.html#new-' + q.id]); });
     review.forEach(function (j) { todo.push(['y', 'user-check', '작가 선정 필요', j.title + ' · 신청 ' + j.apps.length + '명 / 모집 ' + j.need + '명', 'jobs.html#' + j.id]); });
     I.needReview().forEach(function (x) { todo.push(['b', 'star', '작가 평가', x.a.name + ' · ' + x.j.title, 'jobs.html#' + x.j.id]); });
@@ -176,7 +178,7 @@
       }).join('') : '') + list.map(function (j) {
         var n = j.apps.length, sel = j.apps.filter(function (p) { return p.s === 'selected'; }).length;
         var pct = Math.min(100, (j.status === 'open' || j.status === 'review' ? n : sel) / j.need * 100);
-        return '<button class="jc' + (cur === j.id ? ' on' : '') + '" data-j="' + j.id + '">' + '<span class="jc-x" role="button" tabindex="0" aria-label="삭제" title="삭제" data-del="j:' + j.id + '">&times;</span>' + '<span class="row">' + I.badge(I.JOB_STATE, j.status) + '<small>' + I.skillsText(j) + '</small></span><b>' + E(j.title) + '</b><small>' + jobMeta(j) + '</small>' +
+        return '<button class="jc' + (cur === j.id ? ' on' : '') + '" data-j="' + j.id + '">' + '<span class="jc-x" role="button" tabindex="0" aria-label="삭제" title="삭제" data-del="j:' + j.id + '">&times;</span>' + '<span class="row">' + I.badge(I.JOB_STATE, j.status) + ((j.apps || []).some(function (p) { return p.s === 'selected' && p.cancelReq; }) ? ' <span class="badge st-bad">취소 요청</span>' : '') + '<small>' + I.skillsText(j) + '</small></span><b>' + E(j.title) + '</b><small>' + jobMeta(j) + '</small>' +
           '<span class="meter"><i style="width:' + pct + '%"></i></span><small>' + (j.status === 'open' || j.status === 'review' ? '신청 ' + n + '명 / 모집 ' + j.need + '명' : '선정 ' + sel + '명') + '</small></button>';
       }).join('');
     }
@@ -222,6 +224,26 @@
         '</div>';
       I.icons();
       if ($('#chgCrew')) $('#chgCrew').onclick = function () { crewModal(j); };
+      $$('[data-cr-ok],[data-cr-no]', box).forEach(function (bt) {
+        bt.onclick = function (ev) {
+          ev.stopPropagation();
+          var aid = bt.dataset.crOk || bt.dataset.crNo, p = j.apps.filter(function (x) { return x.a === aid; })[0], ar = I.artist(aid); if (!p || !p.cancelReq) return;
+          var why = p.cancelReq.why || '';
+          if (bt.dataset.crOk) {
+            p.s = 'dropped'; p.why = why; p.at2 = I.stamp(); delete p.cancelReq;
+            (j.hist = j.hist || []).push({ at: I.stamp(), ch: 'memo', t: '확정 취소 승인: ' + (ar ? ar.name : aid) + (why ? ' (' + why + ')' : '') });
+            I.send('배정 취소 안내', j.id, [aid], db().settings.channels, j.title + ' · 취소 요청 승인');
+            I.save(); sideCounts(); renderList(); renderDetail();
+            I.toast('취소를 승인했어요. 대신할 작가를 골라 주세요.');
+            crewModal(j);
+          } else {
+            delete p.cancelReq;
+            (j.hist = j.hist || []).push({ at: I.stamp(), ch: 'memo', t: '확정 취소 요청 반려: ' + (ar ? ar.name : aid) });
+            I.send('취소 요청 반려', j.id, [aid], db().settings.channels, j.title + ' · 일정대로 진행');
+            I.save(); sideCounts(); renderList(); renderDetail(); I.toast('취소 요청을 반려했어요. 작가에게 알렸어요.');
+          }
+        };
+      });
       if ($('#editJob2')) $('#editJob2').onclick = function () { newJob(null, j); };
       if (!editable) return;
 
