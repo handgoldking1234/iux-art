@@ -653,16 +653,17 @@
         $('#setBody').innerHTML = G.map(function (x) { return '<tr><td><div class="who">' + I.avatar(x.a) + '<b>' + E(x.a.name) + '</b></div></td><td>' + (x.a.tax === 'freelancer' ? '프리랜서 3.3%' : '사업자(세금계산서)') + '</td><td class="num">' + E(x.a.bank + ' ' + x.a.account) + '</td><td class="r">' + x.n + '</td><td class="r">' + I.won(x.gross) + '</td><td class="r">' + I.won(x.tax) + '</td><td class="r"><b>' + I.won(x.net) + '</b></td><td class="r">' + (x.due ? '<span class="warn-t">' + I.won(x.due) + '</span>' : '-') + '</td></tr>'; }).join('');
         $('#setFoot').innerHTML = '<tr><td colspan="4">합계</td><td class="r">' + I.won(sum(G, 'gross')) + '</td><td class="r">' + I.won(sum(G, 'tax')) + '</td><td class="r">' + I.won(sum(G, 'net')) + '</td><td class="r">' + I.won(sum(G, 'due')) + '</td></tr>';
       } else {
-        $('#setHead').innerHTML = '<tr><th class="c" style="width:40px"><input type="checkbox" id="chkAll" aria-label="지급 대기 전체 선택"></th><th>행사</th><th>작가</th><th class="r">근무</th><th class="r" style="min-width:150px">지급액 (세전·교통비 포함)</th><th class="r">원천징수</th><th class="r">실지급액</th><th>상태</th></tr>';
+        $('#setHead').innerHTML = '<tr><th class="c" style="width:40px"><input type="checkbox" id="chkAll" aria-label="지급 대기 전체 선택"></th><th>행사</th><th>작가</th><th class="r">근무</th><th class="c">정산 상태</th><th class="r" style="min-width:150px">지급액 (세전·교통비 포함)</th><th class="r">원천징수</th><th class="r">실지급액</th><th>상태</th></tr>';
         $('#setBody').innerHTML = R.length ? R.map(function (r) {
           return '<tr><td class="c">' + (r.state === 'due' ? '<input type="checkbox" class="sp" value="' + r.key + '" aria-label="지급 선택">' : r.state === 'needinfo' ? '<button class="x" data-ask="' + r.artist.id + '" title="정산 정보 등록 요청" aria-label="정산 정보 등록 요청"><i data-lucide="send"></i></button>' : '') + '</td>' +
             '<td><b>' + E(r.job.title) + '</b><br><small class="muted num">' + I.period(r.job) + ' · ' + I.skill(r.job.skill).n + '</small></td>' +
             '<td><div class="who">' + I.avatar(r.artist) + '<div><b>' + E(r.artist.name) + '</b><small>' + (r.artist.tax === 'freelancer' ? '프리랜서' : '사업자') + '</small></div></div></td>' +
             '<td class="r">' + r.days + '일 × ' + r.hours + 'h</td>' +
+            '<td class="c">' + (r.state === 'paid' ? '<span class="badge st-ok">완료</span>' : '<span class="badge st-review">미정산</span>') + '</td>' +
             '<td class="r">' + (r.state === 'paid' ? I.won(r.gross) : '<input class="inp pay-in" type="number" min="0" step="1000" data-pay="' + r.key + '" value="' + (r.set ? r.pay : '') + '" placeholder="금액 입력" aria-label="' + E(r.artist.name) + ' 지급액" style="width:130px;text-align:right;height:36px">') + '</td><td class="r">' + (r.tax ? '-' + I.won(r.tax) : r.artist.tax === 'freelancer' ? '-' : '<small class="muted">계산서</small>') + '</td><td class="r"><b>' + (r.set ? I.won(r.net) : '-') + '</b></td>' +
             '<td>' + I.badge(I.PAY_STATE, r.state) + (r.paidAt ? '<br><small class="muted num">' + r.paidAt + '</small>' : '') + '</td></tr>';
-        }).join('') : '<tr><td colspan="8"><div class="empty-s">정산 내역이 없어요.</div></td></tr>';
-        $('#setFoot').innerHTML = R.length ? '<tr><td colspan="4">합계 (' + R.length + '건)</td><td class="r">' + I.won(sum(R, 'gross')) + '</td><td class="r">-' + I.won(sum(R, 'tax')) + '</td><td class="r">' + I.won(sum(R, 'net')) + '</td><td></td></tr>' : '';
+        }).join('') : '<tr><td colspan="9"><div class="empty-s">정산 내역이 없어요.</div></td></tr>';
+        $('#setFoot').innerHTML = R.length ? '<tr><td colspan="5">합계 (' + R.length + '건)</td><td class="r">' + I.won(sum(R, 'gross')) + '</td><td class="r">-' + I.won(sum(R, 'tax')) + '</td><td class="r">' + I.won(sum(R, 'net')) + '</td><td></td></tr>' : '';
         var ca = $('#chkAll');
         if (ca) ca.onchange = function () { $$('.sp').forEach(function (c) { c.checked = ca.checked; }); selN(); };
         $$('.sp').forEach(function (c) { c.onchange = selN; });
