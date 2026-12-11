@@ -379,7 +379,7 @@
           var pickSk = function () { var ks = $$('input[name=nj_sk]:checked', m).map(function (c) { return c.value; }), nd = {}; $$('.nj-nd', m).forEach(function (x) { nd[x.dataset.k] = Math.max(1, +x.value || 1); }); return { ks: ks, nd: nd, n: ks.reduce(function (s, k) { return s + (nd[k] || 1); }, 0) || 1 }; };
           var info = function () {
             var sk = $$('input[name=nj_sk]:checked', m).some(function (c) { return c.value === 'caricature'; }) ? 'caricature' : '', d1 = $('#nj_d1', m).value;
-            var tm = ($('#nj_tm', m).value.match(/(\d+):(\d+)\s*~\s*(\d+):(\d+)/) || []);
+            var tm = ($('#nj_tm', m).value.match(/(\d+):(\d+)\s*[~\-–—〜～]\s*(\d+):(\d+)/) || []);
             var h = tm.length ? ((+tm[3] * 60 + +tm[4]) - (+tm[1] * 60 + +tm[2])) / 60 : 3;
             $('#nj_cw', m).hidden = sk !== 'caricature';
             return { h: h, per: 0 };
@@ -395,7 +395,7 @@
             var hasC = P.ks.indexOf('caricature') > -1;
             if (ej) {
               var sk = P.ks[0], col = hasC && $('input[name=nj_c]:checked', m).value === '1', nn = P.n;
-              ej.title = $('#nj_t', m).value.trim(); ej.client = $('#nj_c', m).value.trim(); ej.skill = sk; ej.skills = P.ks; ej.needs = P.nd; ej.start = d1; ej.end = d2; ej.time = $('#nj_tm', m).value.replace(/\s/g, ''); ej.hours = Math.max(1, Math.round(r.h * 10) / 10);
+              ej.title = $('#nj_t', m).value.trim(); ej.client = $('#nj_c', m).value.trim(); ej.skill = sk; ej.skills = P.ks; ej.needs = P.nd; ej.start = d1; ej.end = d2; ej.time = $('#nj_tm', m).value.replace(/\s/g, '').replace(/[\-–—〜～]/g, '~'); ej.hours = Math.max(1, Math.round(r.h * 10) / 10);
               ej.place = $('#nj_p', m).value.trim(); ej.region = $('#nj_r', m).value; ej.need = nn; ej.mode = $('input[name=nj_m]:checked', m).value; ej.deadline = $('#nj_dl', m).value + ' 18:00';
               ej.color = col; ej.photoOk = $('#nj_ph', m).checked; ej.fee = Math.max(0, +$('#nj_f', m).value || 0);
               var told = 0, to = ej.apps.filter(function (p) { return ej.status === 'open' || ej.status === 'review' ? true : p.s === 'selected'; }).map(function (p) { return p.a; });
@@ -404,7 +404,7 @@
               I.toast('공고를 수정했어요.' + (told ? ' 신청 작가 ' + told + '건에 변경 알림을 보냈습니다.' : ''));
               return;
             }
-            var j = { id: id, title: $('#nj_t', m).value, client: $('#nj_c', m).value, skill: P.ks[0], skills: P.ks, needs: P.nd, start: d1, end: d2, time: $('#nj_tm', m).value.replace(/\s/g, ''), hours: Math.max(1, Math.round(r.h * 10) / 10),
+            var j = { id: id, title: $('#nj_t', m).value, client: $('#nj_c', m).value, skill: P.ks[0], skills: P.ks, needs: P.nd, start: d1, end: d2, time: $('#nj_tm', m).value.replace(/\s/g, '').replace(/[\-–—〜～]/g, '~'), hours: Math.max(1, Math.round(r.h * 10) / 10),
               place: $('#nj_p', m).value, region: $('#nj_r', m).value, need: P.n, mode: $('input[name=nj_m]:checked', m).value, status: 'open', posted: I.stamp(), deadline: $('#nj_dl', m).value + ' 18:00',
               color: hasC && $('input[name=nj_c]:checked', m).value === '1', photoOk: $('#nj_ph', m).checked, clientName: q ? q.name || '' : '', clientTel: q ? q.tel || '' : '', clientEmail: q ? q.email || '' : '', memo: q ? q.memo || '' : '', fee: Math.max(0, +$('#nj_f', m).value || 0), apps: [] };
             db().jobs.push(j);
