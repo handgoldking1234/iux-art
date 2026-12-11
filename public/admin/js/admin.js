@@ -304,7 +304,7 @@
           d.skills.map(function (k) { var on = q ? (q.skills || [q.skill]).indexOf(k.k) > -1 : k.k === 'caricature'; return '<label class="tog"><input type="checkbox" name="nj_sk" value="' + E(k.k) + '"' + (on ? ' checked' : '') + '><span>' + E(k.n) + '</span></label>'; }).join('') + '</div>' +
           '<div class="nj-needs" id="nj_needs"></div></div>' +
         '<div class="f2"><div class="fld"><label for="nj_r">지역<i>*</i></label><select class="sel" id="nj_r">' + opt(d.regions, q ? q.region : '서울') + '</select></div>' +
-        '<div class="fld"><label for="nj_n">섭외 작가 수 <small class="muted">프로그램별 인원 합계</small></label><input class="inp" id="nj_n" type="number" min="1" readonly value="' + (q ? q.need : 1) + '"></div></div>' +
+        '<div class="fld"><label for="nj_n">섭외 작가 수 <small class="muted">위 인원을 자동으로 더해요</small></label><input class="inp" id="nj_n" type="number" min="1" readonly value="' + (q ? q.need : 1) + '"></div></div>' +
         '<div class="f3"><div class="fld"><label for="nj_d1">시작일<i>*</i></label><input class="inp" id="nj_d1" type="date" required value="' + (q ? q.start : '') + '"></div>' +
         '<div class="fld"><label for="nj_d2">종료일</label><input class="inp" id="nj_d2" type="date" value="' + (q ? q.end : '') + '"></div>' +
         '<div class="fld"><label for="nj_tm">진행 시간<i>*</i></label><input class="inp" id="nj_tm" required placeholder="14:00~17:00" value="' + (q ? q.time : '') + '"></div></div>' +
