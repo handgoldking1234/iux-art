@@ -71,6 +71,15 @@
       if (document.hidden) { hiddenAt = Date.now(); return; }
       if (hiddenAt && Date.now() - hiddenAt > 60000 && !document.querySelector('.modal')) location.reload();
     });
+    /* 열어 둔 채로 있어도 1분마다 서버 내용이 바뀌었는지 보고, 바뀌었으면 새로 불러옴 (입력 중·창이 떠 있을 땐 기다림) */
+    setInterval(function () {
+      if (document.hidden || document.querySelector('.modal')) return;
+      var ae = document.activeElement; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+      fetch('/api/state?mode=' + mode, { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        var cur = window.IUX && IUX.db;
+        if (d && cur && d.rev != null && cur.rev != null && d.rev !== cur.rev && !document.querySelector('.modal')) location.reload();
+      }).catch(function () {});
+    }, 60000);
   }
 
   /* 로그아웃 */
