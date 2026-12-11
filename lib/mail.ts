@@ -16,6 +16,13 @@ ${link ? `<p style="margin:22px 0 0"><a href="${link.href}" style="display:inlin
 </div></body></html>`;
 }
 
+/* 테스트 모드: 실제로 보내지 않고 기록만 (status 'test') */
+export async function logMail(to: string, subject: string, html: string) {
+  if (!to || !/@/.test(to)) return { ok: false, error: 'no-address' };
+  await q('insert into iuxart.mail_outbox (to_addr, subject, body, status, error) values ($1,$2,$3,$4,$5)', [to, subject, html, 'test', null]);
+  return { ok: true, status: 'test', error: null };
+}
+
 export async function sendMail(to: string, subject: string, html: string) {
   if (!to || !/@/.test(to)) return { ok: false, error: 'no-address' };
   const key = process.env.RESEND_API_KEY;

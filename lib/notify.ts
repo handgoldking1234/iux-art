@@ -1,5 +1,5 @@
 /* 관리자 화면에서 '보내기'로 남긴 알림 기록 중 메일 채널을 실제 메일로 발송 */
-import { layout, sendMail } from './mail';
+import { layout, sendMail as realSend, logMail } from './mail';
 import { State } from './state';
 
 const site = () => (process.env.SITE_URL || '').replace(/\/$/, '');
@@ -16,8 +16,12 @@ const COPY: Record<string, (job: any, note: string) => Copy> = {
   '현장 후기 요청': (j) => ({ title: '현장 후기를 올려 주세요', lines: [j ? j.title : '', '행사 사진과 분위기를 간단히 남겨 주시면 고객 리포트와 홈페이지 후기에 쓰여요.'], link: { href: '/artist/index.html', label: '현장 후기 올리기' } }),
 };
 
+/* 운영 설정의 '실제 발송'(settings.sendLive)이 켜져 있을 때만 작가·고객에게 실제로 보냄. 꺼져 있으면 기록만 (테스트 모드) */
+export const liveSend = (s: State) => s?.settings?.sendLive === true;
+
 export async function mailForLogs(logs: any[], s: State) {
   const out: any[] = [];
+  const sendMail = liveSend(s) ? realSend : logMail;
   for (const l of logs) {
     if (l.ch !== 'email') continue;
     const job = s.jobs.find((j: any) => j.id === l.jid);
