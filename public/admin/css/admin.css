@@ -464,3 +464,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 
 /* 확정 공고 작가 변경 */
 .chg-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:14px 0 4px;font-size:13px}
+
+/* 공고 목록 삭제(X) */
+.jc{position:relative}
+.jc .row{padding-right:26px}
+.jc-x{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--ink-3);cursor:pointer}
+.jc-x [data-lucide],.jc-x svg{width:16px;height:16px}
+.jc-x:hover{background:var(--soft);color:var(--bad,#d33)}
+.jc-x{font-size:20px;line-height:1;font-weight:400}
