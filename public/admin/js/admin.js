@@ -482,7 +482,7 @@
       $('#artCount').textContent = list.length;
       $('#artBody').innerHTML = list.length ? list.map(function (a) {
         var rest = a.status === 'active' && I.isRest(a.id);
-        var last = db().jobs.filter(function (j) { return !j.hidden && j.start <= I.today && (j.apps || []).some(function (p) { return p.a === a.id && p.s === 'selected'; }); }).map(function (j) { return j.start; }).sort().pop() || '';
+        var earn = I.settlements().filter(function (r) { return r.artist.id === a.id; }).reduce(function (s, r) { return s + r.gross; }, 0);
         return '<tr class="click ' + (a.status === 'pending' ? 'pend' : rest ? 'rest' : '') + '" data-a="' + a.id + '" tabindex="0">' +
           '<td><div class="who">' + I.avatar(a) + '<div><b>' + E(a.name) + '</b><small>' + E(a.phone) + '</small></div></div></td>' +
           '<td class="num">만 ' + I.age(a.birth) + '세</td>' +
@@ -490,7 +490,7 @@
           '<td>' + a.regions.map(E).join(', ') + '</td>' +
           '<td class="r">' + I.count(a.id) + '회</td>' +
           '<td class="r">' + (I.streak(a.id) ? '<span class="' + (rest ? 'warn-t' : '') + '">' + I.streak(a.id) + '회</span>' : '-') + '</td>' +
-          '<td class="r num">' + (last ? last.replace(/-/g, '.') : '-') + '</td>' +
+          '<td class="r">' + (earn ? I.won(earn) : '-') + '</td>' +
           '<td class="c">' + (function () { var n = db().jobs.filter(function (j) { return (j.apps || []).some(function (p) { return p.a === a.id && p.s === 'dropped'; }); }).length; return n ? '<span class="badge st-bad">' + n + '회</span>' : '-'; })() + '</td>' +
           '<td>' + (rest ? '<span class="badge st-rest">휴식 대상</span>' : I.badge(I.ART_STATE, a.status)) + '</td></tr>';
       }).join('') : '<tr><td colspan="9"><div class="empty-s">조건에 맞는 작가가 없어요.</div></td></tr>';
