@@ -116,7 +116,7 @@ var IUX = (function () {
       if (!chans[ch]) return;
       var to = aids.filter(function (id) { var a = artist(id); return a && (ch === 'kakao' ? a.kakao : a.mail); });
       if (!to.length) return;
-      var row = { at: stamp(), ch: ch, type: type, jid: jid || '', to: to, note: note || '' };
+      var row = { at: stamp(), ch: ch, type: type, jid: jid || '', to: to, note: note || '', test: !(db.settings && db.settings.sendLive === true) };
       db.logs.unshift(row); out.push(row);
     });
     return out;
