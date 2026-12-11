@@ -8,6 +8,7 @@ type Copy = { title: string; lines: string[]; link?: { href: string; label: stri
 const COPY: Record<string, (job: any, note: string) => Copy> = {
   '공고 알림': (j, n) => ({ title: '새 행사 공고가 올라왔어요', lines: [j ? `${j.title}` : n, j ? `${j.start}${j.end !== j.start ? ' ~ ' + j.end : ''} · ${j.time || ''} · ${j.region}` : '', j?.mode === 'fcfs' ? '선착순 모집이에요. 서둘러 신청해 주세요.' : '신청하시면 운영자가 확인 후 선정 결과를 알려드려요.'], link: { href: '/artist/index.html', label: '공고 보고 신청하기' } }),
   '선정 안내': (j) => ({ title: '행사에 선정되셨어요', lines: [j ? j.title : '', j ? `${j.start} · ${j.time || ''} · ${j.place || j.region}` : '', '일정과 준비물을 작가 포털에서 확인해 주세요.'], link: { href: '/artist/index.html', label: '내 일정 보기' } }),
+  '공고 변경 안내': (j) => ({ title: '신청하신 행사 공고 내용이 바뀌었어요', lines: [j ? j.title : '', j ? `${j.start}${j.end !== j.start ? ' ~ ' + j.end : ''} · ${j.time || ''} · ${j.place || j.region} · 작가 ${j.need}명` : '', '바뀐 내용을 작가 포털에서 확인해 주세요.'], link: { href: '/artist/index.html', label: '공고 다시 보기' } }),
   '미선정 안내': (j) => ({ title: '이번 행사는 함께하지 못하게 됐어요', lines: [j ? j.title : '', '신청해 주셔서 감사합니다. 다음 공고도 바로 알려드릴게요.'] }),
   '정산 정보 요청': () => ({ title: '정산 정보를 등록해 주세요', lines: ['행사비를 지급하려면 주민등록번호(또는 사업자등록번호)와 계좌 정보가 필요해요.', '작가 포털 > 정산 정보에서 등록하면 보류된 정산이 지급 대기로 바뀌어요.'], link: { href: '/artist/index.html', label: '정산 정보 등록하기' } }),
   '작가 승인': () => ({ title: 'IUX ART 작가 등록이 승인됐어요', lines: ['이제 기술·지역에 맞는 행사 공고를 받아 보실 수 있어요.'], link: { href: '/artist/index.html', label: '작가 포털 열기' } }),

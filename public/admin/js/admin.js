@@ -208,6 +208,7 @@
         '<div><dt>섭외 작가</dt><dd>' + j.need + '명</dd></div><div><dt>작가 1인 지급</dt><dd class="num">' + I.won(per) + '</dd></div><div><dt>업체 견적</dt><dd class="num">' + I.won(j.fee) + '</dd></div><div><dt>예상 마진</dt><dd class="num">' + I.won(j.fee - per * j.need) + '</dd></div></dl>' +
         (editable ? '<div class="pickbar"><p class="sum">선택 <b id="pkN">0</b> / ' + j.need + '명</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<button class="btn btn-o btn-s" id="autoPick"><i data-lucide="zap"></i>' + (j.mode === 'fcfs' ? '선착순 자동 선정' : '추천 순 자동 선택') + '</button>' +
+          '<button class="btn btn-o btn-s" id="editJob"><i data-lucide="pencil"></i>공고 수정</button>' +
           '<button class="btn btn-o btn-s" id="noticeAgain"><i data-lucide="megaphone"></i>공고 다시 알리기</button>' +
           '<button class="btn btn-y btn-s" id="confirmPick"><i data-lucide="send"></i>확정하고 알림 보내기</button></div></div>' : '<p class="sec-t">신청·선정 작가</p>') +
         (apps.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="c" style="width:40px"></th><th class="c">순번</th><th>작가</th><th>기술·연차</th><th>지역</th><th class="r">총 참여</th><th class="r">연속</th><th>신청 시각</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
@@ -234,6 +235,7 @@
         upd();
         I.toast(j.mode === 'fcfs' ? '신청 순서대로 ' + pick.length + '명을 선택했어요. (휴식 대상 제외)' : '평점이 높고 참여가 적은 순으로 ' + pick.length + '명을 선택했어요.');
       };
+      $('#editJob').onclick = function () { newJob(null, j); };
       $('#noticeAgain').onclick = function () {
         var to = I.targets(j).filter(function (id) { return !j.apps.some(function (p) { return p.a === id; }); });
         if (!to.length) { I.toast('추가로 알릴 작가가 없어요. (기술·지역 일치 작가 모두 신청함)'); return; }
@@ -285,15 +287,17 @@
     }
 
     /* 새 공고 (견적 문의 → 공고) */
-    function newJob(qid) {
+    function newJob(qid, ej) {
       var d = db(), q = qid ? d.quotes.filter(function (x) { return x.id === qid; })[0] : null;
+      if (ej) q = { client: ej.client, skill: ej.skill, region: ej.region, need: ej.need, start: ej.start, end: ej.end, time: ej.time, place: ej.place, photoOk: ej.photoOk, name: ej.clientName, tel: ej.clientTel, email: ej.clientEmail, memo: ej.memo };
       var opt = function (arr, v, key, lab) { return arr.map(function (o) { var k = key ? o[key] : o, l = lab ? o[lab] : o; return '<option value="' + E(k) + '"' + (k === v ? ' selected' : '') + '>' + E(l) + '</option>'; }).join(''); };
       var dl = new Date(); dl.setDate(dl.getDate() + 7);
       var dls = dl.getFullYear() + '-' + ('0' + (dl.getMonth() + 1)).slice(-2) + '-' + ('0' + dl.getDate()).slice(-2);
-      I.modal('<div class="mh"><h3>' + (q ? '견적 문의 → 공고 등록' : '새 공고 등록') + '</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' +
-        (q ? '<p class="demo"><i data-lucide="inbox"></i>' + E(q.client) + ' 견적 문의 (' + q.at + ') · ' + E(q.memo) + (q.name || q.tel || q.email ? '<br>담당 ' + E([q.name, q.tel, q.email].filter(Boolean).join(' · ')) : '') + '</p>' : '') +
+      if (ej) dls = String(ej.deadline || '').slice(0, 10);
+      I.modal('<div class="mh"><h3>' + (ej ? '공고 수정' : q ? '견적 문의 → 공고 등록' : '새 공고 등록') + '</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' +
+        (ej ? '<p class="demo"><i data-lucide="pencil"></i><span>작가 수·시간·장소 등 바뀐 내용을 고쳐 주세요. 이미 신청한 작가 ' + ej.apps.length + '명은 그대로 남아요.</span></p>' : q ? '<p class="demo"><i data-lucide="inbox"></i>' + E(q.client) + ' 견적 문의 (' + q.at + ') · ' + E(q.memo) + (q.name || q.tel || q.email ? '<br>담당 ' + E([q.name, q.tel, q.email].filter(Boolean).join(' · ')) : '') + '</p>' : '') +
         '<form class="form" id="nj">' +
-        '<div class="f2"><div class="fld"><label for="nj_t">행사명<i>*</i></label><input class="inp" id="nj_t" required value="' + (q ? E(q.client.split(' ')[0] + ' ' + I.skill(q.skill).n + ' 행사') : '') + '"></div>' +
+        '<div class="f2"><div class="fld"><label for="nj_t">행사명<i>*</i></label><input class="inp" id="nj_t" required value="' + (ej ? E(ej.title) : q ? E(q.client.split(' ')[0] + ' ' + I.skill(q.skill).n + ' 행사') : '') + '"></div>' +
         '<div class="fld"><label for="nj_c">업체<i>*</i></label><input class="inp" id="nj_c" required value="' + (q ? E(q.client) : '') + '"></div></div>' +
         '<div class="f3"><div class="fld"><label for="nj_s">프로그램<i>*</i></label><select class="sel" id="nj_s">' + opt(d.skills, q ? q.skill : 'caricature', 'k', 'n') + '</select></div>' +
         '<div class="fld"><label for="nj_r">지역<i>*</i></label><select class="sel" id="nj_r">' + opt(d.regions, q ? q.region : '서울') + '</select></div>' +
@@ -302,14 +306,15 @@
         '<div class="fld"><label for="nj_d2">종료일</label><input class="inp" id="nj_d2" type="date" value="' + (q ? q.end : '') + '"></div>' +
         '<div class="fld"><label for="nj_tm">진행 시간<i>*</i></label><input class="inp" id="nj_tm" required placeholder="14:00~17:00" value="' + (q ? q.time : '') + '"></div></div>' +
         '<div class="fld"><label for="nj_p">장소<i>*</i></label><input class="inp" id="nj_p" required value="' + (q ? E(q.place) : '') + '"></div>' +
-        '<div class="f3"><div class="fld"><label for="nj_f">업체 견적 금액</label><input class="inp" id="nj_f" type="number" min="0" step="10000" placeholder="원"></div>' +
+        '<div class="f3"><div class="fld"><label for="nj_f">업체 견적 금액</label><input class="inp" id="nj_f" type="number" min="0" step="10000" placeholder="원" value="' + (ej && ej.fee ? ej.fee : '') + '"></div>' +
         '<div class="fld"><label for="nj_dl">모집 마감일<i>*</i></label><input class="inp" id="nj_dl" type="date" required value="' + dls + '"></div>' +
-        '<div class="fld"><span class="lb">선정 방식</span><div class="togs"><label class="tog"><input type="radio" name="nj_m" value="fcfs"' + (d.settings.defaultMode === 'fcfs' ? ' checked' : '') + '><span>선착순</span></label><label class="tog"><input type="radio" name="nj_m" value="pick"' + (d.settings.defaultMode === 'pick' ? ' checked' : '') + '><span>직접 선택</span></label></div></div></div>' +
-        '<div class="fld" id="nj_cw"><span class="lb">캐리커처 종류</span><div class="togs"><label class="tog"><input type="radio" name="nj_c" value="0" checked><span>포인트(흑백)</span></label><label class="tog"><input type="radio" name="nj_c" value="1"><span>컬러</span></label></div><p class="help">A5·A4 사이즈는 같은 가격이에요.</p></div>' +
+        '<div class="fld"><span class="lb">선정 방식</span><div class="togs"><label class="tog"><input type="radio" name="nj_m" value="fcfs"' + ((ej ? ej.mode : d.settings.defaultMode) === 'fcfs' ? ' checked' : '') + '><span>선착순</span></label><label class="tog"><input type="radio" name="nj_m" value="pick"' + ((ej ? ej.mode : d.settings.defaultMode) === 'pick' ? ' checked' : '') + '><span>직접 선택</span></label></div></div></div>' +
+        '<div class="fld" id="nj_cw"><span class="lb">캐리커처 종류</span><div class="togs"><label class="tog"><input type="radio" name="nj_c" value="0"' + (ej && ej.color ? '' : ' checked') + '><span>포인트(흑백)</span></label><label class="tog"><input type="radio" name="nj_c" value="1"' + (ej && ej.color ? ' checked' : '') + '><span>컬러</span></label></div><p class="help">A5·A4 사이즈는 같은 가격이에요.</p></div>' +
         '<p class="note" id="nj_info"></p>' +
-        '<label class="ck"><input type="checkbox" id="nj_ph"' + (q && q.photoOk ? ' checked' : '') + '>고객이 현장 사진 홈페이지·SNS 홍보 활용에 동의함' + (q ? ' <small class="muted">(견적 문의 때 ' + (q.photoOk ? '동의' : '미동의') + ')</small>' : '') + '</label>' +
-        '<label class="ck"><input type="checkbox" id="nj_a" ' + (d.settings.autoNotice ? 'checked' : '') + '>등록하면 기술·지역이 맞는 작가에게 공고 알림 보내기 (알림톡·메일)</label>' +
-        '<div class="mf" style="margin-top:6px"><button type="button" class="btn btn-o" data-close>취소</button><button class="btn btn-y" type="submit"><i data-lucide="megaphone"></i>공고 등록</button></div></form>',
+        '<label class="ck"><input type="checkbox" id="nj_ph"' + (q && q.photoOk ? ' checked' : '') + '>고객이 현장 사진 홈페이지·SNS 홍보 활용에 동의함' + (q && !ej ? ' <small class="muted">(견적 문의 때 ' + (q.photoOk ? '동의' : '미동의') + ')</small>' : '') + '</label>' +
+        (ej ? '<label class="ck"><input type="checkbox" id="nj_a"' + (ej.apps.length ? ' checked' : ' disabled') + '>신청한 작가에게 변경 내용 알리기 (알림톡·메일)</label>'
+          : '<label class="ck"><input type="checkbox" id="nj_a" ' + (d.settings.autoNotice ? 'checked' : '') + '>등록하면 기술·지역이 맞는 작가에게 공고 알림 보내기 (알림톡·메일)</label>') +
+        '<div class="mf" style="margin-top:6px"><button type="button" class="btn btn-o" data-close>취소</button><button class="btn btn-y" type="submit"><i data-lucide="' + (ej ? 'check' : 'megaphone') + '"></i>' + (ej ? '수정 저장' : '공고 등록') + '</button></div></form>',
         function (m, close) {
           m.querySelector('.modal-card').classList.add('wide'); I.icons();
           var info = function () {
@@ -330,6 +335,17 @@
             var r = info(), id = 'j' + (Date.now() % 1e6);
             var d1 = $('#nj_d1', m).value, d2 = $('#nj_d2', m).value || d1;
             if (d2 < d1) { I.toast('종료일이 시작일보다 빠릅니다.'); return; }
+            if (ej) {
+              var sk = $('#nj_s', m).value, col = sk === 'caricature' && $('input[name=nj_c]:checked', m).value === '1', nn = +$('#nj_n', m).value || 1;
+              ej.title = $('#nj_t', m).value.trim(); ej.client = $('#nj_c', m).value.trim(); ej.skill = sk; ej.start = d1; ej.end = d2; ej.time = $('#nj_tm', m).value.replace(/\s/g, ''); ej.hours = Math.max(1, Math.round(r.h * 10) / 10);
+              ej.place = $('#nj_p', m).value.trim(); ej.region = $('#nj_r', m).value; ej.need = nn; ej.mode = $('input[name=nj_m]:checked', m).value; ej.deadline = $('#nj_dl', m).value + ' 18:00';
+              ej.color = col; ej.photoOk = $('#nj_ph', m).checked; ej.fee = +$('#nj_f', m).value || I.quoteFee(sk, r.h, nn, I.days(d1, d2), col);
+              var told = 0, to = ej.apps.map(function (p) { return p.a; });
+              if ($('#nj_a', m).checked && to.length) told = I.send('공고 변경 안내', ej.id, to, db().settings.channels, ej.title + ' · ' + I.period(ej) + ' ' + ej.time).reduce(function (s, x) { return s + x.to.length; }, 0);
+              I.save(); close(); sideCounts(); renderTabs(); renderList(); renderDetail();
+              I.toast('공고를 수정했어요.' + (told ? ' 신청 작가 ' + told + '건에 변경 알림을 보냈습니다.' : ''));
+              return;
+            }
             var j = { id: id, title: $('#nj_t', m).value, client: $('#nj_c', m).value, skill: $('#nj_s', m).value, start: d1, end: d2, time: $('#nj_tm', m).value.replace(/\s/g, ''), hours: Math.max(1, Math.round(r.h * 10) / 10),
               place: $('#nj_p', m).value, region: $('#nj_r', m).value, need: +$('#nj_n', m).value || 1, mode: $('input[name=nj_m]:checked', m).value, status: 'open', posted: I.stamp(), deadline: $('#nj_dl', m).value + ' 18:00',
               color: $('#nj_s', m).value === 'caricature' && $('input[name=nj_c]:checked', m).value === '1', photoOk: $('#nj_ph', m).checked, clientName: q ? q.name || '' : '', clientTel: q ? q.tel || '' : '', clientEmail: q ? q.email || '' : '', memo: q ? q.memo || '' : '', fee: +$('#nj_f', m).value || I.quoteFee($('#nj_s', m).value, r.h, +$('#nj_n', m).value || 1, I.days(d1, d2), $('#nj_s', m).value === 'caricature' && $('input[name=nj_c]:checked', m).value === '1'), apps: [] };
