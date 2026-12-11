@@ -180,7 +180,7 @@
     function schedCal(a) {
       var y = +sYm.slice(0, 4), mo = +sYm.slice(5, 7), first = new Date(y, mo - 1, 1).getDay(), dim = new Date(y, mo, 0).getDate();
       var J = db().jobs.filter(function (j) { return !j.hidden && j.status !== 'hold' && j.status !== 'cancel'; }), off = a.off || [];
-      var mineOf = function (j) { var p = (j.apps || []).filter(function (x) { return x.a === a.id; })[0]; return p ? p.s : ''; };
+      var mineOf = function (j) { var p = (j.apps || []).filter(function (x) { return x.a === a.id; })[0]; return p && p.s !== 'dropped' ? p.s : ''; };
       var canApply = function (j) { return j.status === 'open' && a.skills.some(function (k) { return I.jobSkills(j).indexOf(k.k) > -1; }); };
       var c = ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) { return '<div class="sc-w' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>'; });
       for (var i = 0; i < first; i++) c.push('<div class="sc-d out" aria-hidden="true"></div>');
@@ -200,7 +200,8 @@
     }
     function scheduleTab() {
       var a = I.artist(me);
-      var list = I.history(a.id);
+      /* 배정이 취소된(작가 변경으로 빠진) 행사는 내 일정에서 뺀다 */
+      var list = I.history(a.id).filter(function (j) { return !(j.apps || []).some(function (p) { return p.a === a.id && p.s === 'dropped'; }); });
       var bar = '<div class="toolbar sc-bar" style="margin-bottom:14px"><div class="sc-nav"><button type="button" class="btn btn-o btn-s" id="sPrev" aria-label="이전 달"><i data-lucide="chevron-left"></i></button><b>' + sYm.slice(0, 4) + '년 ' + (+sYm.slice(5)) + '월</b><button type="button" class="btn btn-o btn-s" id="sNext" aria-label="다음 달"><i data-lucide="chevron-right"></i></button><button type="button" class="btn btn-o btn-s" id="sToday">오늘</button></div>' +
         '<div class="sc-flt"><button type="button" class="btn btn-o btn-s" id="sIcs"><i data-lucide="calendar-arrow-down"></i>내 캘린더로 내보내기</button><div class="tabs" id="sView"><button type="button" class="tab' + (sView === 'cal' ? ' on' : '') + '" data-v="cal">달력</button><button type="button" class="tab' + (sView === 'list' ? ' on' : '') + '" data-v="list">목록</button></div></div></div>';
       if (sView === 'cal') return bar + schedCal(a);
