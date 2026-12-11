@@ -932,9 +932,10 @@
     var live = function (j) { return j.status === 'confirmed' || j.status === 'done'; };
     /* 현장 기록 상태: 지난 30일 안에 끝난 행사까지만 '기록 필요'로 셈 (오래된 행사는 알림에서 뺌) */
     function rec(j) { if (!live(j)) return 'none'; if (I.postsOf(j.id).length) return 'ok'; if (j.start > I.today) return 'later'; return j.end >= addDays(I.today, -30) ? 'need' : 'none'; }
+    function nameList(t) { return String(t || '').split(/[,，、\n]/).map(function (x) { return x.trim(); }).filter(Boolean); }
     function crew(j) {
-      var sel = j.apps.filter(function (p) { return p.s === 'selected'; }).map(function (p) { return I.artist(p.a); }).filter(Boolean);
-      return sel.length ? sel.map(function (a) { return E(a.name); }).join(', ') + (sel.length < j.need ? ' <small class="muted">+' + (j.need - sel.length) + '명 미정</small>' : '') : '<span class="muted">작가 ' + j.need + '명 · 미정</span>';
+      var sel = j.apps.filter(function (p) { return p.s === 'selected'; }).map(function (p) { return I.artist(p.a); }).filter(Boolean).map(function (a) { return a.name; }).concat(nameList(j.artistNames));
+      return sel.length ? sel.map(function (a) { return E(a); }).join(', ') + (sel.length < j.need ? ' <small class="muted">+' + (j.need - sel.length) + '명 미정</small>' : '') : '<span class="muted">작가 ' + j.need + '명 · 미정</span>';
     }
 
     function kpi() {
@@ -1009,7 +1010,8 @@
         '<div class="fld"><label for="sc_tm">운영 시간<i>*</i></label><input class="inp" id="sc_tm" required placeholder="15:00~20:00" value="' + v('time') + '"></div></div>' +
         '<div class="f2"><div class="fld"><label for="sc_p">장소<i>*</i></label><input class="inp" id="sc_p" required value="' + v('place') + '" placeholder="예) 울진 후포항 왕돌초광장"></div>' +
         '<div class="fld"><label for="sc_f">업체 견적 금액 (부가세 별도)</label><input class="inp" id="sc_f" type="number" min="0" step="10000" value="' + (j && j.fee ? j.fee : '') + '"></div></div>' +
-        '<div class="fld"><span class="lb">배정 작가 <small class="muted">아직 안 정했으면 비워 두세요</small></span><div class="togs" id="sc_a"></div></div>' +
+        '<div class="fld"><span class="lb">배정 작가 <small class="muted">아직 안 정했으면 비워 두세요</small></span><div class="togs" id="sc_a"></div>' +
+        '<input class="inp" id="sc_an" style="margin-top:8px" value="' + v('artistNames') + '" placeholder="명단에 없는 작가는 이름을 직접 적어 주세요 (예: 김OO, 이OO)" aria-label="배정 작가 이름 직접 입력"></div>' +
         '<div class="fld"><label for="sc_m">메모</label><textarea class="inp" id="sc_m" rows="2" placeholder="스탠바이 시간, 현장 담당자, 준비물 등">' + v('memo') + '</textarea></div>' +
         '<label class="ck"><input type="checkbox" id="sc_ph"' + (j && j.photoOk ? ' checked' : '') + '>고객이 현장 사진 홈페이지·SNS 홍보 활용에 동의함</label>' +
         '<p class="note" id="sc_info"></p>' +
@@ -1033,7 +1035,7 @@
             var sk = $('#sc_s', m).value, n = +$('#sc_n', m).value || 1, d1 = $('#sc_d1', m).value, d2 = $('#sc_d2', m).value || d1, h = hoursOf($('#sc_tm', m).value) || 4;
             var dd = d1 && d2 >= d1 ? I.days(d1, d2) : 1, auto = I.quoteFee(sk, h, n, dd);
             $('#sc_f', m).placeholder = I.won(auto) + ' (단가표 기준)';
-            var fee = +$('#sc_f', m).value || auto, picked = $$('#sc_a input:checked', m).length;
+            var fee = +$('#sc_f', m).value || auto, picked = $$('#sc_a input:checked', m).length + nameList($('#sc_an', m).value).length;
             $('#sc_info', m).innerHTML = '하루 ' + h + '시간 × ' + dd + '일 · 작가 ' + n + '명' + (picked ? ' (배정 ' + picked + '명)' : '') + ' · 업체 견적 <b>' + I.won(fee) + '</b>';
           };
           arts(); info();
@@ -1046,11 +1048,11 @@
             var d1 = $('#sc_d1', m).value, d2 = $('#sc_d2', m).value || d1, tm = $('#sc_tm', m).value.replace(/\s/g, ''), h = hoursOf(tm);
             if (d2 < d1) { I.toast('종료일이 시작일보다 빠릅니다.'); return; }
             if (!h) { $('#sc_tm', m).focus(); I.toast('운영 시간을 15:00~20:00처럼 적어 주세요.'); return; }
-            var pick = $$('#sc_a input:checked', m).map(function (c) { return c.value; }), n = Math.max(+$('#sc_n', m).value || 1, pick.length);
+            var pick = $$('#sc_a input:checked', m).map(function (c) { return c.value; }), names = nameList($('#sc_an', m).value), n = Math.max(+$('#sc_n', m).value || 1, pick.length + names.length);
             var t = j || { id: 'j' + (Date.now() % 1e6), mode: 'direct', posted: I.stamp(), deadline: '', apps: [], src: 'schedule' };
             t.title = $('#sc_t', m).value.trim(); t.client = $('#sc_c', m).value.trim(); t.clientName = $('#sc_cn', m).value.trim(); t.clientTel = $('#sc_ct', m).value.trim(); t.clientEmail = $('#sc_ce', m).value.trim();
             t.skill = $('#sc_s', m).value; t.region = $('#sc_r', m).value; t.need = n; t.start = d1; t.end = d2; t.time = tm; t.hours = Math.round(h * 10) / 10;
-            t.place = $('#sc_p', m).value.trim(); t.memo = $('#sc_m', m).value.trim(); t.photoOk = $('#sc_ph', m).checked;
+            t.artistNames = names.join(', '); t.place = $('#sc_p', m).value.trim(); t.memo = $('#sc_m', m).value.trim(); t.photoOk = $('#sc_ph', m).checked;
             t.fee = +$('#sc_f', m).value || I.quoteFee(t.skill, h, n, I.days(d1, d2));
             /* 배정: 고른 작가는 확정, 빠진 작가는 직접 등록이면 지우고 공고였으면 미선정으로 */
             t.apps = t.apps.filter(function (p) { return pick.indexOf(p.a) > -1 || p.s !== 'selected' || t.mode !== 'direct'; }).map(function (p) { if (p.s === 'selected' && pick.indexOf(p.a) < 0) p.s = 'rejected'; return p; });
