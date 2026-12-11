@@ -57,7 +57,7 @@ var IUX = (function () {
 
   /* ---------- 참여·연속 ---------- */
   function history(aid) {
-    return db.jobs.filter(function (j) { return j.apps.some(function (p) { return p.a === aid; }); })
+    return db.jobs.filter(function (j) { return j.status !== 'hold' && j.status !== 'cancel' && j.apps.some(function (p) { return p.a === aid; }); })
       .sort(function (x, y) { return x.start < y.start ? 1 : -1; });
   }
   function selectedJobs(aid) {
@@ -129,7 +129,10 @@ var IUX = (function () {
   }
 
   /* ---------- 상태 라벨 ---------- */
-  var JOB_STATE = { open: ['모집 중', 'st-open'], review: ['선정 대기', 'st-review'], confirmed: ['확정', 'st-ok'], done: ['행사 완료', 'st-done'] };
+  var JOB_STATE = { hold: ['협의 중', 'st-hold'], open: ['모집 중', 'st-open'], review: ['선정 대기', 'st-review'], confirmed: ['확정', 'st-ok'], done: ['행사 완료', 'st-done'], cancel: ['취소', 'st-bad'] };
+  /* 진행 기록(히스토리): 업체와 연락한 내용과 상태가 바뀐 때를 행사마다 쌓아 둠. 작가에게는 보내지 않음 */
+  var HIST = { call: ['전화', 'phone'], msg: ['카톡·문자', 'message-circle'], mail: ['메일', 'mail'], web: ['홈페이지 문의', 'globe'], meet: ['미팅', 'users'], memo: ['메모', 'notebook-pen'], state: ['상태 변경', 'git-commit-horizontal'] };
+  function hist(j, k, t) { (j.hist = j.hist || []).push({ at: stamp(), k: HIST[k] ? k : 'memo', t: String(t || '').slice(0, 500) }); }
   var ART_STATE = { active: ['활동 중', 'st-ok'], pending: ['승인 대기', 'st-review'], paused: ['활동 중지', 'st-done'] };
   /* ---------- 현장 후기 ---------- */
   var POST_STATE = { pending: ['검수 대기', 'st-review'], published: ['후기 게시', 'st-ok'], hidden: ['게시 안 함', 'st-done'], private: ['내부 보관', 'st-bad'] };
@@ -295,7 +298,7 @@ var IUX = (function () {
     skill: skill, unitPrice: unitPrice, quoteFee: quoteFee, artistPay: artistPay, artist: artist, job: job, won: won, man: man, esc: esc,
     history: history, selectedJobs: selectedJobs, streak: streak, isRest: isRest, count: count,
     settlements: settlements, send: send, targets: targets, hasTaxInfo: hasTaxInfo, needInfo: needInfo,
-    JOB_STATE: JOB_STATE, ART_STATE: ART_STATE, PAY_STATE: PAY_STATE, POST_STATE: POST_STATE, REPORT_STATE: REPORT_STATE, reportOf: reportOf, reportJobs: reportJobs, newToken: newToken, src: src, postOf: postOf, postsOf: postsOf, CRIT: CRIT, REHIRE: REHIRE, reviewOf: reviewOf, reviewsOf: reviewsOf, revAvg: revAvg, rating: rating, needReview: needReview, stars: stars, badge: badge, skillChips: skillChips, avatar: avatar,
+    JOB_STATE: JOB_STATE, HIST: HIST, hist: hist, ART_STATE: ART_STATE, PAY_STATE: PAY_STATE, POST_STATE: POST_STATE, REPORT_STATE: REPORT_STATE, reportOf: reportOf, reportJobs: reportJobs, newToken: newToken, src: src, postOf: postOf, postsOf: postsOf, CRIT: CRIT, REHIRE: REHIRE, reviewOf: reviewOf, reviewsOf: reviewsOf, revAvg: revAvg, rating: rating, needReview: needReview, stars: stars, badge: badge, skillChips: skillChips, avatar: avatar,
     toast: toast, modal: modal, icons: icons, clashes: clashes, isOff: isOff, offIn: offIn, ics: ics, selOf: selOf, lightbox: lightbox, dropzone: function (el, take) { if (el) el.classList.add('is-dz'); dropzone(el, take); }
   };
 })();

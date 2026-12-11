@@ -93,13 +93,15 @@ export async function saveAdmin(incoming: State, rev: number) {
 /* ---------- 작가 화면 ---------- */
 const PUBLIC_ARTIST = ['id', 'name', 'status', 'skills', 'regions', 'rating', 'joined'];
 const pick = (o: any, keys: string[]) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, o[k]]));
-const stripJob = ({ clientEmail, clientTel, clientName, memo, ...j }: any) => j;
+const stripJob = ({ clientEmail, clientTel, clientName, memo, hist, cancelWhy, ...j }: any) => j;
+/* 협의 중(컨펌 대기)·취소 일정은 운영팀만 봄 */
+const shared = (j: any) => j.status !== 'hold' && j.status !== 'cancel';
 
 export function artistView(s: State, me: string): State {
   return {
     version: VERSION, rev: s.rev, skills: s.skills, regions: s.regions, settings: s.settings,
     artists: s.artists.map((a: any) => (a.id === me ? a : { ...pick(a, PUBLIC_ARTIST), kakao: false, mail: false, bio: '', portfolio: [] })),
-    jobs: s.jobs.filter((j: any) => !j.hidden || j.apps?.some((p: any) => p.a === me)).map(stripJob),
+    jobs: s.jobs.filter((j: any) => shared(j) && (!j.hidden || j.apps?.some((p: any) => p.a === me))).map(stripJob),
     logs: (s.logs || []).filter((l: any) => (l.to || []).includes(me)),
     paid: Object.fromEntries(Object.entries(s.paid || {}).filter(([k]) => k.endsWith(':' + me))),
     posts: (s.posts || []).filter((p: any) => p.a === me),

@@ -48,7 +48,7 @@ export const POST = handler(null, async (req) => {
   if (process.env.ADMIN_EMAIL && b.cloud !== true) {
     const site = (process.env.SITE_URL || '').replace(/\/$/, '');
     const lines = Object.entries(d).filter(([k]) => !/agree/.test(k)).map(([k, v]) => `${k}: ${s1(v, 500)}`);
-    await sendMail(process.env.ADMIN_EMAIL, `[IUX ART] ${kind} · ${s1(d.org || d.name || d.qw_title || '', 40)}`, layout(`새 ${kind}`, lines, quoteId ? { href: `${site}/admin/jobs.html#new-${quoteId}`, label: '공고로 전환하기' } : undefined)).catch(() => {});
+    await sendMail(process.env.ADMIN_EMAIL, `[IUX ART] ${kind} · ${s1(d.org || d.name || d.qw_title || '', 40)}`, layout(`새 ${kind}`, lines, quoteId ? { href: `${site}/admin/schedule.html`, label: '스케줄에서 협의 중으로 잡기' } : undefined)).catch(() => {});
   }
   return json({ ok: true });
 });

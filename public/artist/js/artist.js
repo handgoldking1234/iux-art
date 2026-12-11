@@ -179,7 +179,7 @@
     var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
     function schedCal(a) {
       var y = +sYm.slice(0, 4), mo = +sYm.slice(5, 7), first = new Date(y, mo - 1, 1).getDay(), dim = new Date(y, mo, 0).getDate();
-      var J = db().jobs.filter(function (j) { return !j.hidden; }), off = a.off || [];
+      var J = db().jobs.filter(function (j) { return !j.hidden && j.status !== 'hold' && j.status !== 'cancel'; }), off = a.off || [];
       var mineOf = function (j) { var p = (j.apps || []).filter(function (x) { return x.a === a.id; })[0]; return p ? p.s : ''; };
       var canApply = function (j) { return j.status === 'open' && a.skills.some(function (k) { return k.k === j.skill; }); };
       var c = ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) { return '<div class="sc-w' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>'; });
