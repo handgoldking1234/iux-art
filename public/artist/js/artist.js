@@ -155,7 +155,8 @@
     }
     function scheduleTab() {
       var a = I.artist(me);
-      var list = I.history(a.id);
+      /* 배정이 취소된(작가 변경으로 빠진) 행사는 내 일정에서 뺀다 */
+      var list = I.history(a.id).filter(function (j) { return !(j.apps || []).some(function (p) { return p.a === a.id && p.s === 'dropped'; }); });
       return list.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>행사</th><th>일정</th><th>장소</th><th>결과</th><th>현장 후기</th></tr></thead><tbody>' + list.filter(function (j) { return !j.hidden; }).map(function (j) {
         var p = j.apps.filter(function (x) { return x.a === a.id; })[0];
         var st = p.s === 'selected' ? (j.status === 'done' ? '<span class="badge st-done">참여 완료</span>' : '<span class="badge st-ok">선정 · 예정</span>') : p.s === 'rejected' ? '<span class="badge st-done">미선정</span>' : p.s === 'rest' ? '<span class="badge st-rest">휴식 제외</span>' : '<span class="badge st-open">결과 대기</span>';
