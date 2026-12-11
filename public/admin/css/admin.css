@@ -611,3 +611,18 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .sc-hist .empty-h{font-size:13px;color:var(--ink-3);padding:6px 0}
 .sc-last{display:inline-flex;align-items:center;gap:4px;color:var(--ink-3);margin-top:3px}
 .sc-last svg{width:12px;height:12px}
+
+/* 달력 일정 미리보기 */
+.sc-pop{position:fixed;z-index:60;width:300px;background:var(--panel,#fff);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.16);padding:14px 16px;pointer-events:none;font-size:13px}
+.sc-pop .sp-st{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.sc-pop .sp-t{display:block;font-size:15px;font-weight:800;line-height:1.35;margin-bottom:8px}
+.sc-pop dl{display:grid;grid-template-columns:46px 1fr;gap:5px 10px;margin:0}
+.sc-pop dt{color:var(--ink-3);font-weight:600}
+.sc-pop dd{margin:0;color:var(--ink);word-break:keep-all}
+.sc-pop .sp-h{margin-top:10px;font-size:11.5px;color:var(--ink-3)}
+.sc-ev .ev-tx{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.sc-ev .ev-tx b{font-size:11px;font-weight:800}
+.sc-ev .ev-tx span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-ev{align-items:flex-start}
+.sc-ev em{flex:none}
+@media (max-width:720px){.sc-ev .ev-tx{display:none}}

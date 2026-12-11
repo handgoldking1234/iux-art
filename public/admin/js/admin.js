@@ -1003,7 +1003,7 @@
           (off.length ? '<span class="sc-off" title="못 하는 날: ' + E(off.map(function (a) { return a.name; }).join(', ')) + '">' + (F.ar ? '불가' : '불가 ' + off.length) + '</span>' : '') + ev.map(function (j) {
           var r = rec(j), cl = I.clashes(j).length;
           var cls = live(j) ? 'is-' + j.status : isHold(j) ? 'is-hold' : j.status === 'cancel' ? 'is-cancel' : 'is-open';
-          return '<button type="button" class="sc-ev ' + cls + (r === 'need' ? ' need' : '') + (cl ? ' clash' : '') + '" data-j="' + j.id + '" title="' + E((isHold(j) ? '[협의 중 · 컨펌 대기] ' : j.status === 'cancel' ? '[취소] ' : '') + j.title + ' · ' + j.time + (cl ? ' · 작가 일정 겹침' : '')) + '">' + (cl ? '<i data-lucide="triangle-alert"></i>' : r === 'ok' ? '<i data-lucide="camera"></i>' : '') + (isHold(j) ? '<em>협의</em>' : j.status === 'cancel' ? '<em>취소</em>' : '') + '<b>' + E(String(j.time).split('~')[0]) + '</b> ' + E(j.title) + '</button>';
+          return '<button type="button" class="sc-ev ' + cls + (r === 'need' ? ' need' : '') + (cl ? ' clash' : '') + '" data-j="' + j.id + '" aria-label="' + E((isHold(j) ? '[협의 중] ' : j.status === 'cancel' ? '[취소] ' : '') + (j.client || '') + ' ' + j.time + ' ' + j.title) + '">' + (cl ? '<i data-lucide="triangle-alert"></i>' : r === 'ok' ? '<i data-lucide="camera"></i>' : '') + (isHold(j) ? '<em>협의</em>' : j.status === 'cancel' ? '<em>취소</em>' : '') + '<span class="ev-tx"><b>' + E(j.time || '') + '</b><span>' + E(j.client || j.title) + '</span></span></button>';
         }).join('') + '</div>');
       }
       while (c.length % 7) c.push('<div class="sc-d out" aria-hidden="true"></div>');
@@ -1334,7 +1334,24 @@
       }), 'iuxart-schedule.ics', 'IUX ART 행사 일정');
       I.toast('캘린더 파일을 받았어요. 구글 캘린더 → 설정 → 가져오기, 또는 아이폰에서 파일을 눌러 추가하세요.');
     };
+    /* 달력 일정에 마우스를 올리면 행사 정보 미리보기 (클릭하면 자세히 창) */
+    var pop = document.createElement('div'); pop.className = 'sc-pop'; pop.hidden = true; document.body.appendChild(pop);
+    var popRow = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + v + '</dd>' : ''; };
+    $('#scBody').addEventListener('mouseover', function (e) {
+      var b = e.target.closest('.sc-ev'); if (!b || !matchMedia('(hover:hover)').matches) return;
+      var j = I.job(b.dataset.j); if (!j) return;
+      pop.innerHTML = '<p class="sp-st">' + I.badge(I.JOB_STATE, j.status) + ' <span class="chip">' + I.skill(j.skill).n + '</span></p><b class="sp-t">' + E(j.title) + '</b>' +
+        '<dl>' + popRow('업체', E(j.client)) + popRow('일정', I.period(j) + ' (' + dow(j.start) + ')') + popRow('시간', E(j.time) + (j.hours ? ' · ' + j.hours + '시간' : '')) + popRow('장소', E(j.place)) +
+        popRow('작가', crew(j)) + popRow('담당자', E([j.clientName, j.clientTel].filter(Boolean).join(' · '))) + popRow('메모', E(j.memo || '').replace(/\n/g, '<br>')) + '</dl><p class="sp-h">클릭하면 자세히 볼 수 있어요</p>';
+      pop.hidden = false;
+      var r = b.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+      var x = Math.min(innerWidth - w - 12, Math.max(12, r.left)), y = r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6;
+      pop.style.left = x + 'px'; pop.style.top = Math.max(12, y) + 'px';
+    });
+    $('#scBody').addEventListener('mouseout', function (e) { var b = e.target.closest('.sc-ev'); if (b && !b.contains(e.relatedTarget)) pop.hidden = true; });
+    addEventListener('scroll', function () { pop.hidden = true; }, true);
     $('#scBody').addEventListener('click', function (e) {
+      pop.hidden = true;
       var rc = e.target.closest('[data-rec]'), jb = e.target.closest('[data-j]');
       if (rc) record(rc.dataset.rec); else if (jb) detail(jb.dataset.j);
     });
