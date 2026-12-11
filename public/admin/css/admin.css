@@ -632,3 +632,5 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .kpi-link:hover{border-color:var(--brand);box-shadow:0 6px 18px rgba(0,0,0,.06);transform:translateY(-1px)}
 .kpi-link .k{display:flex;align-items:center}
 .kpi-link .kl-go{margin-left:auto;width:16px;height:16px;color:var(--ink-3)}
+.sc-ev .ev-st{font-style:normal;font-size:10px;font-weight:900;background:#121212;color:#FFC800;border-radius:4px;padding:0 4px;margin-right:4px;line-height:15px;display:inline-block;vertical-align:1px}
+.sc-ev .ev-st.dn{background:var(--ink-3);color:#fff}

@@ -213,7 +213,7 @@
           '<button class="btn btn-o btn-s" id="autoPick"><i data-lucide="zap"></i>' + (j.mode === 'fcfs' ? '선착순 자동 선정' : '추천 순 자동 선택') + '</button>' +
           '<button class="btn btn-o btn-s" id="editJob"><i data-lucide="pencil"></i>공고 수정</button>' +
           '<button class="btn btn-o btn-s" id="noticeAgain"><i data-lucide="megaphone"></i>공고 다시 알리기</button>' +
-          '<button class="btn btn-y btn-s" id="confirmPick"><i data-lucide="send"></i>확정하고 알림 보내기</button></div></div>' : '<p class="sec-t">신청·선정 작가</p>') +
+          '<button class="btn btn-y btn-s" id="confirmPick"><i data-lucide="send"></i>확정하고 알림 보내기</button></div></div>' : '<div class="pickbar"><p class="sum">신청·선정 작가</p>' + (j.status === 'confirmed' || j.status === 'done' ? '<a class="btn btn-o btn-s" href="schedule.html#' + j.id + '"><i data-lucide="calendar"></i>스케줄 달력에서 보기</a>' : '') + '</div>') +
         (apps.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="c" style="width:40px"></th><th class="c">순번</th><th>작가</th><th>기술·연차</th><th>지역</th><th class="r">총 참여</th><th class="r">연속</th><th>신청 시각</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
           : '<div class="empty-s card" style="border-style:dashed"><i data-lucide="inbox"></i>아직 신청한 작가가 없어요.</div>') +
         (editable ? '<p class="note">· 순번은 신청 시각 순서입니다. 선착순은 순번대로 모집 인원만큼 자동 선택합니다.<br>· 최근 ' + db().settings.restWindow + '일 안에 연속 ' + db().settings.restCount + '회 이상 확정된 작가는 <b>휴식 대상</b>으로 표시되고 자동 선정에서 빠집니다. 직접 체크하면 확인 후 선정할 수 있어요.</p>' : '') +
@@ -284,7 +284,7 @@
             if (noInfo.length) sent += I.send('정산 정보 요청', j.id, noInfo, ch, '첫 정산 전 정산 정보 등록 안내').reduce(function (s, r) { return s + r.to.length; }, 0);
             if ($('#cD', m).checked) db().logs.unshift({ at: I.stamp(), ch: 'kakao', type: '리마인드 예약', jid: j.id, to: picked, note: '행사 전날 10:00 발송 예정' });
             I.save(); close(); sideCounts(); renderTabs(); renderList(); renderDetail();
-            I.toast('확정했어요. 알림 ' + sent + '건을 보냈습니다. (시안: 실제 발송은 개발 단계에서 연결)');
+            I.toast('확정했어요. 스케줄 달력 ' + I.md(j.start) + '에 확정으로 표시됐어요. 알림 ' + sent + '건을 보냈습니다.');
           };
         });
     }
@@ -1004,7 +1004,7 @@
           (off.length ? '<span class="sc-off" title="못 하는 날: ' + E(off.map(function (a) { return a.name; }).join(', ')) + '">' + (F.ar ? '불가' : '불가 ' + off.length) + '</span>' : '') + ev.map(function (j) {
           var r = rec(j), cl = I.clashes(j).length;
           var cls = live(j) ? 'is-' + j.status : isHold(j) ? 'is-hold' : j.status === 'cancel' ? 'is-cancel' : 'is-open';
-          return '<button type="button" class="sc-ev ' + cls + (r === 'need' ? ' need' : '') + (cl ? ' clash' : '') + '" data-j="' + j.id + '" aria-label="' + E((isHold(j) ? '[협의 중] ' : j.status === 'cancel' ? '[취소] ' : '') + (j.client || '') + ' ' + j.time + ' ' + j.title) + '">' + (cl ? '<i data-lucide="triangle-alert"></i>' : r === 'ok' ? '<i data-lucide="camera"></i>' : '') + (isHold(j) ? '<em>협의</em>' : j.status === 'cancel' ? '<em>취소</em>' : '') + '<span class="ev-tx"><b>' + E(j.time || '') + '</b><span>' + E(j.client || j.title) + '</span></span></button>';
+          return '<button type="button" class="sc-ev ' + cls + (r === 'need' ? ' need' : '') + (cl ? ' clash' : '') + '" data-j="' + j.id + '" aria-label="' + E((isHold(j) ? '[협의 중] ' : j.status === 'cancel' ? '[취소] ' : '') + (j.client || '') + ' ' + j.time + ' ' + j.title) + '">' + (cl ? '<i data-lucide="triangle-alert"></i>' : r === 'ok' ? '<i data-lucide="camera"></i>' : '') + (isHold(j) ? '<em>협의</em>' : j.status === 'cancel' ? '<em>취소</em>' : '') + '<span class="ev-tx"><b>' + (j.status === 'confirmed' ? '<i class="ev-st">확정</i>' : j.status === 'done' ? '<i class="ev-st dn">완료</i>' : '') + E(j.time || '') + '</b><span>' + E(j.client || j.title) + '</span></span></button>';
         }).join('') + '</div>');
       }
       while (c.length % 7) c.push('<div class="sc-d out" aria-hidden="true"></div>');
