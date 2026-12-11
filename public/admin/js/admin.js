@@ -1288,19 +1288,34 @@
     }
 
     /* 취소 처리: 지우지 않고 사유와 함께 남김. 확정 행사면 배정 작가에게 취소 알림 */
-    function cancelJob(id) {
-      var j = I.job(id), sel = j.status === 'confirmed' ? I.selOf(j) : [];
+    function cancelJob(id, sure) {
+      var j0 = I.job(id);
+      if (!sure) {
+        var n0 = j0.status === 'confirmed' ? I.selOf(j0).length : 0;
+        I.modal('<div class="mh"><h3>정말 취소하실 건가요?</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' +
+          '<p><b>' + E(j0.title) + '</b><br><span class="muted">' + I.period(j0) + ' · ' + E(j0.time) + '</span></p>' +
+          '<p class="note" style="margin-top:10px">취소하면 이 행사가 확정 일정에서 빠져요.' + (n0 ? ' 배정된 작가 ' + n0 + '명의 일정도 함께 취소돼요.' : '') + '</p>' +
+          '<div class="mf"><button type="button" class="btn btn-y" data-close>아니요, 돌아가기</button><button type="button" class="btn btn-o" id="cnYes" style="color:#d33;border-color:#e8b4b4">네, 취소할게요</button></div>', function (m, close) {
+          I.icons(); var no = m.querySelector('[data-close].btn'); if (no) no.focus();
+          $('#cnYes', m).onclick = function () { close(); cancelJob(id, true); };
+        });
+        return;
+      }
+      var j = j0, sel = j.status === 'confirmed' ? I.selOf(j) : [];
       var WHY = ['업체 사정으로 취소', '예산이 맞지 않음', '행사 일정 변경·연기', '다른 업체 선택', '연락 끊김', '기타'];
       I.modal('<div class="mh"><div><h3>취소 처리</h3><p class="muted">' + E(j.title) + ' · ' + I.period(j) + '</p></div><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' +
-        '<form class="form" id="cnF"><div class="fld"><span class="lb">사유<i>*</i></span><div class="togs">' + WHY.map(function (w, i) { return '<label class="tog"><input type="radio" name="cnW" value="' + w + '"' + (i === 0 ? ' checked' : '') + '><span>' + w + '</span></label>'; }).join('') + '</div></div>' +
+        '<form class="form" id="cnF"><div class="fld"><span class="lb">사유<i>*</i></span><div class="togs">' + WHY.map(function (w, i) { return '<label class="tog"><input type="radio" name="cnW" value="' + w + '"><span>' + w + '</span></label>'; }).join('') + '</div></div>' +
         '<div class="fld"><label for="cnT">덧붙일 말</label><input class="inp" id="cnT" maxlength="300" placeholder="예) 내년 봄 행사 때 다시 연락 주기로 함"></div>' +
         (sel.length ? '<label class="ck"><input type="checkbox" id="cnS" checked>배정 작가 ' + sel.length + '명에게 취소 알림 보내기</label>' : '') +
         '<p class="note">일정은 지워지지 않고 상태 필터 <b>취소된 일정</b>에서 다시 볼 수 있어요.</p>' +
-        '<div class="mf"><button type="button" class="btn btn-o" data-close>닫기</button><button class="btn btn-k" type="submit"><i data-lucide="circle-x"></i>취소 처리</button></div></form>',
+        '<div class="mf"><button type="button" class="btn btn-y" data-close>취소하지 않고 닫기</button><button class="btn btn-o" type="submit" id="cnGo" disabled style="color:#d33;border-color:#e8b4b4"><i data-lucide="circle-x"></i>행사 취소 확정</button></div></form>',
         function (m, close) {
           I.icons();
+          var chk = function () { $('#cnGo', m).disabled = !$('input[name=cnW]:checked', m); };
+          $('#cnF', m).addEventListener('change', chk);
           $('#cnF', m).onsubmit = function (e) {
             e.preventDefault();
+            if (!$('input[name=cnW]:checked', m)) { I.toast('취소 사유를 골라 주세요.'); return; }
             var w = $('input[name=cnW]:checked', m).value, t = $('#cnT', m).value.trim(), n = 0;
             if (sel.length && $('#cnS', m).checked) n = share(j, sel, '행사 취소 안내');
             j.status = 'cancel'; j.cancelWhy = w;
@@ -1337,7 +1352,7 @@
           : '<p class="muted">' + (canRec ? '아직 현장 기록이 없어요. 행사 중이나 끝난 뒤 사진과 후기를 올려 주세요.' : live(j) ? '행사 전날부터 현장 기록을 올릴 수 있어요.' : '작가 모집이 끝나 확정되면 현장 기록을 올릴 수 있어요.') + '</p>') +
         '<div class="mf">' + (!P.length && j.mode === 'direct' ? '<button type="button" class="btn btn-o" id="scDel">삭제</button>' : '') +
         '<button type="button" class="btn btn-o" id="scEdit"><i data-lucide="pencil"></i>내용 수정</button>' + (j.mode === 'direct' ? '' : '<a class="btn btn-o" href="jobs.html#' + j.id + '"><i data-lucide="megaphone"></i>공고 보기</a>') +
-        (isHold(j) || j.status === 'confirmed' ? '<button type="button" class="btn btn-o" id="scCancel"><i data-lucide="circle-x"></i>취소 처리</button>' : '') +
+        (isHold(j) || j.status === 'confirmed' ? '<button type="button" class="btn btn-o" id="scCancel" style="margin-right:auto;color:#d33;border-color:#e8b4b4"><i data-lucide="circle-x"></i>행사 취소</button>' : '') +
         (j.status === 'cancel' ? '<button type="button" class="btn btn-o" id="scReopen"><i data-lucide="rotate-ccw"></i>다시 협의 중으로</button>' : '') +
         (isHold(j) ? '<button type="button" class="btn btn-y" id="scConfirm"><i data-lucide="calendar-check"></i>확정하기</button>' : '') +
         (live(j) && j.status !== 'done' && j.start <= I.today ? '<button type="button" class="btn btn-o" id="scDone"><i data-lucide="flag"></i>행사 완료</button>' : '') +
