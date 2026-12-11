@@ -1457,7 +1457,7 @@
     $('#scKpi').addEventListener('click', function (e) { var k = e.target.closest('[data-kf]'); if (k) { F.st = k.dataset.kf; $('#scSt').value = F.st; view = 'list'; if (F.st === 'hold' && holds().length) ym = holds()[0].start.slice(0, 7); render(); } });
     $('#scLead').addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (b) form(null, (db().quotes || []).filter(function (x) { return x.id === b.dataset.q; })[0]); });
     $('#scTerms .sc-terms-t').onclick = function () { var o = $('#scTerms').classList.toggle('open'); this.setAttribute('aria-expanded', o); };
-    $('#scIcs').onclick = function () {
+    if ($('#scIcs')) $('#scIcs').onclick = function () {
       var L = db().jobs.filter(function (j) { return (live(j) || isHold(j)) && pass(j); });
       if (!L.length) { I.toast('내보낼 일정이 없어요.'); return; }
       I.ics(L.map(function (j) {
