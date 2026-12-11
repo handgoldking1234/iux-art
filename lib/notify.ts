@@ -10,6 +10,7 @@ const COPY: Record<string, (job: any, note: string) => Copy> = {
   '선정 안내': (j) => ({ title: '행사에 선정되셨어요', lines: [j ? j.title : '', j ? `${j.start} · ${j.time || ''} · ${j.place || j.region}` : '', '일정과 준비물을 작가 포털에서 확인해 주세요.'], link: { href: '/artist/index.html', label: '내 일정 보기' } }),
   '행사 배정 안내': (j) => ({ title: '행사 일정이 확정됐어요', lines: [j ? j.title : '', j ? `${j.start}${j.end !== j.start ? ' ~ ' + j.end : ''} · ${j.time || ''} · ${j.place || j.region}` : '', '작가 포털 > 내 신청·일정에서 확인해 주세요.'], link: { href: '/artist/index.html', label: '내 일정 보기' } }),
   '행사 취소 안내': (j) => ({ title: '배정된 행사가 취소됐어요', lines: [j ? j.title : '', j ? `${j.start}${j.end !== j.start ? ' ~ ' + j.end : ''} · ${j.time || ''}` : '', '업체 사정으로 진행하지 않게 됐어요. 이 날짜는 다시 비워 두셔도 돼요.'] }),
+  '공고 변경 안내': (j) => ({ title: '신청하신 행사 공고 내용이 바뀌었어요', lines: [j ? j.title : '', j ? `${j.start}${j.end !== j.start ? ' ~ ' + j.end : ''} · ${j.time || ''} · ${j.place || j.region} · 작가 ${j.need}명` : '', '바뀐 내용을 작가 포털에서 확인해 주세요.'], link: { href: '/artist/index.html', label: '공고 다시 보기' } }),
   '미선정 안내': (j) => ({ title: '이번 행사는 함께하지 못하게 됐어요', lines: [j ? j.title : '', '신청해 주셔서 감사합니다. 다음 공고도 바로 알려드릴게요.'] }),
   '정산 정보 요청': () => ({ title: '정산 정보를 등록해 주세요', lines: ['행사비를 지급하려면 주민등록번호(또는 사업자등록번호)와 계좌 정보가 필요해요.', '작가 포털 > 정산 정보에서 등록하면 보류된 정산이 지급 대기로 바뀌어요.'], link: { href: '/artist/index.html', label: '정산 정보 등록하기' } }),
   '작가 승인': () => ({ title: 'IUX ART 작가 등록이 승인됐어요', lines: ['이제 기술·지역에 맞는 행사 공고를 받아 보실 수 있어요.'], link: { href: '/artist/index.html', label: '작가 포털 열기' } }),

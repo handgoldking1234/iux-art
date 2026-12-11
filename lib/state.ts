@@ -93,15 +93,19 @@ export async function saveAdmin(incoming: State, rev: number) {
 /* ---------- 작가 화면 ---------- */
 const PUBLIC_ARTIST = ['id', 'name', 'status', 'skills', 'regions', 'rating', 'joined'];
 const pick = (o: any, keys: string[]) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, o[k]]));
-const stripJob = ({ clientEmail, clientTel, clientName, memo, hist, cancelWhy, ...j }: any) => j;
+const stripJob = ({ clientEmail, clientTel, clientName, memo, hist, cancelWhy, pays, ...j }: any) => j;
+/* 작가에게는 업체 견적·마진·배분 비율·단가표·다른 작가 지급액을 보내지 않는다. 관리자가 입력한 본인 지급액만 준다 */
+const artistJob = (me: string) => ({ fee, pays, ...j }: any) => ({ ...stripJob(j), pays: pays && pays[me] != null ? { [me]: pays[me] } : {} });
+const artistSkills = (skills: any) => (Array.isArray(skills) ? skills.map(({ p4, p6, pc4, pc6, ...k }: any) => k) : skills);
+const artistSettings = ({ share, ...rest }: any = {}) => rest;
 /* 협의 중(컨펌 대기)·취소 일정은 운영팀만 봄 */
 const shared = (j: any) => j.status !== 'hold' && j.status !== 'cancel';
 
 export function artistView(s: State, me: string): State {
   return {
-    version: VERSION, rev: s.rev, skills: s.skills, regions: s.regions, settings: s.settings,
+    version: VERSION, rev: s.rev, skills: artistSkills(s.skills), regions: s.regions, settings: artistSettings(s.settings),
     artists: s.artists.map((a: any) => (a.id === me ? a : { ...pick(a, PUBLIC_ARTIST), kakao: false, mail: false, bio: '', portfolio: [] })),
-    jobs: s.jobs.filter((j: any) => shared(j) && (!j.hidden || j.apps?.some((p: any) => p.a === me))).map(stripJob),
+    jobs: s.jobs.filter((j: any) => shared(j) && (!j.hidden || j.apps?.some((p: any) => p.a === me))).map(artistJob(me)),
     logs: (s.logs || []).filter((l: any) => (l.to || []).includes(me)),
     paid: Object.fromEntries(Object.entries(s.paid || {}).filter(([k]) => k.endsWith(':' + me))),
     posts: (s.posts || []).filter((p: any) => p.a === me),
