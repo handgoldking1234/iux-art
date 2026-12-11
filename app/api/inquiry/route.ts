@@ -41,14 +41,25 @@ export const POST = handler(null, async (req) => {
       color: progs.some((p) => /컬러/.test(p)), progs, evtype: s1(d.evtype, 40), name: s1(d.name, 30), tel: s1(d.tel, 20), email: s1(d.mail, 120),
       memo: [progs.length > 1 ? '프로그램: ' + progs.join(', ') : '', s1(d.evtype, 40), s1(d.msg, 1000)].filter(Boolean).join(' · '),
     };
-    await tx(async (t) => { const s = await loadState(t); s.quotes.unshift(quote); await writeState(t, s); });
+    /* 견적 문의는 바로 스케줄에 '예정'(고객 확정 전)으로 올림. 고객이 확정하면 관리자가 [고객 확정 · 작가 모집]으로 공고를 올림 */
+    const skills = Array.from(new Set(progs.map((p) => PROG.find(([re]) => re.test(p))?.[1]).filter(Boolean))) as string[];
+    const tm = String(quote.time).replace(/\s/g, '').replace(/[\-–—〜～]/g, '~'), mm = tm.match(/(\d+):(\d+)~(\d+):(\d+)/);
+    const hours = mm ? Math.max(0.5, Math.round(((+mm[3] * 60 + +mm[4]) - (+mm[1] * 60 + +mm[2])) / 6) / 10) : 0;
+    const job = {
+      id: 'j' + token(6), title: `${quote.client} ${progs[0] || '행사'}`.slice(0, 80), client: quote.client, clientName: quote.name, clientTel: quote.tel, clientEmail: quote.email,
+      skill: skills[0] || skill, skills: skills.length ? skills : [skill], need: quote.need, start: quote.start || kst().slice(0, 10), end: quote.end || quote.start || kst().slice(0, 10),
+      time: tm, hours, place: quote.place, region: quote.region, memo: quote.memo, photoOk: quote.photoOk, color: quote.color,
+      status: 'hold', mode: 'pick', posted: quote.at, deadline: '', apps: [], fee: 0, src: 'inquiry', quoteId,
+      hist: [{ at: quote.at, k: 'state', t: '홈페이지 견적 문의 접수 · 예정' }],
+    };
+    await tx(async (t) => { const s = await loadState(t); s.jobs.push(job); await writeState(t, s); });
   }
 
   // studio 문의함(IUX Cloud)에 들어갔으면 알림 메일은 IUX Cloud가 이미 보냄 → 중복 발송 안 함
   if (process.env.ADMIN_EMAIL && b.cloud !== true) {
     const site = (process.env.SITE_URL || '').replace(/\/$/, '');
     const lines = Object.entries(d).filter(([k]) => !/agree/.test(k)).map(([k, v]) => `${k}: ${s1(v, 500)}`);
-    await sendMail(process.env.ADMIN_EMAIL, `[IUX ART] ${kind} · ${s1(d.org || d.name || d.qw_title || '', 40)}`, layout(`새 ${kind}`, lines, quoteId ? { href: `${site}/admin/schedule.html`, label: '스케줄에서 협의 중으로 잡기' } : undefined)).catch(() => {});
+    await sendMail(process.env.ADMIN_EMAIL, `[IUX ART] ${kind} · ${s1(d.org || d.name || d.qw_title || '', 40)}`, layout(`새 ${kind}`, lines, quoteId ? { href: `${site}/admin/schedule.html`, label: '스케줄에서 확인하기' } : undefined)).catch(() => {});
   }
   return json({ ok: true });
 });
