@@ -1113,7 +1113,7 @@
       for (var i = 0; i < first; i++) c.push('<div class="sc-d out" aria-hidden="true"></div>');
       for (var d = 1; d <= dim; d++) {
         var ds = ym + '-' + pad(d), ev = L.filter(function (j) { return j.start <= ds && ds <= j.end; });
-        var off = db().artists.filter(function (a) { return a.status === 'active' && a.off && a.off.indexOf(ds) > -1 && (!F.ar || a.id === F.ar); });
+        var off = [];
         c.push('<div class="sc-d' + (ds === I.today ? ' today' : '') + (ds < I.today ? ' past' : '') + (F.ar && off.length ? ' off' : '') + '"><span class="n">' + d + '</span>' +
           (off.length ? '<span class="sc-off" title="못 하는 날: ' + E(off.map(function (a) { return a.name; }).join(', ')) + '">' + (F.ar ? '불가' : '불가 ' + off.length) + '</span>' : '') + ev.map(function (j) {
           var r = rec(j), cl = I.clashes(j).length;
@@ -1123,7 +1123,7 @@
       }
       while (c.length % 7) c.push('<div class="sc-d out" aria-hidden="true"></div>');
       return '<div class="sc-cal">' + c.join('') + '</div>' +
-        '<div class="sc-legend"><span><i class="sw is-hold"></i>협의 중 (컨펌 대기)</span><span><i class="sw is-confirmed"></i>확정</span><span><i class="sw is-done"></i>행사 완료</span><span><i class="sw is-open"></i>모집 중 공고</span><span><i class="sw need"></i>현장 기록 필요</span><span><i class="sw clash"></i>작가 일정 겹침</span><span><b class="sc-off">불가 n</b>못 하는 날로 표시한 작가 수</span></div>';
+        '<div class="sc-legend"><span><i class="sw is-hold"></i>협의 중 (컨펌 대기)</span><span><i class="sw is-confirmed"></i>확정</span><span><i class="sw is-done"></i>행사 완료</span><span><i class="sw is-open"></i>모집 중 공고</span><span><i class="sw need"></i>현장 기록 필요</span><span><i class="sw clash"></i>작가 일정 겹침</span></div>';
     }
 
     function table() {

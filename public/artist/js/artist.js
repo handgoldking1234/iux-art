@@ -174,12 +174,12 @@
           (p ? '<p class="mine">내 신청 순번 <b>' + order + '번째</b> · ' + p.at.slice(5) + '</p>' : '') + '<div class="jb">' + btn + '</div></article>';
       }).join('') + '</div>' : '<div class="card empty-s"><i data-lucide="inbox"></i>지금 모집 중인 공고가 없어요. 새 공고가 올라오면 알림톡으로 알려드려요.</div>';
     }
-    /* 내 일정 달력: 확정·신청한 행사, 지원할 수 있는 모집 공고, 못 하는 날(불가일) — 날짜를 눌러 불가일 표시 */
+    /* 내 일정 달력: 확정·신청한 행사, 지원할 수 있는 모집 공고 */
     var sView = matchMedia('(max-width:720px)').matches ? 'list' : 'cal', sYm = I.today.slice(0, 7);
     var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
     function schedCal(a) {
       var y = +sYm.slice(0, 4), mo = +sYm.slice(5, 7), first = new Date(y, mo - 1, 1).getDay(), dim = new Date(y, mo, 0).getDate();
-      var J = db().jobs.filter(function (j) { return !j.hidden && j.status !== 'hold' && j.status !== 'cancel'; }), off = a.off || [];
+      var J = db().jobs.filter(function (j) { return !j.hidden && j.status !== 'hold' && j.status !== 'cancel'; }), off = [];
       var mineOf = function (j) { var p = (j.apps || []).filter(function (x) { return x.a === a.id; })[0]; return p && p.s !== 'dropped' ? p.s : ''; };
       var canApply = function (j) { return j.status === 'open' && a.skills.some(function (k) { return I.jobSkills(j).indexOf(k.k) > -1; }); };
       var c = ['일', '월', '화', '수', '목', '금', '토'].map(function (w, i) { return '<div class="sc-w' + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '">' + w + '</div>'; });
@@ -196,7 +196,7 @@
       }
       while (c.length % 7) c.push('<div class="sc-d out" aria-hidden="true"></div>');
       return '<div class="sc-cal" id="sCal">' + c.join('') + '</div>' +
-        '<div class="sc-legend"><span><i class="sw is-confirmed"></i>확정된 내 행사</span><span><i class="sw is-applied"></i>신청한 행사</span><span><i class="sw is-open"></i>지원할 수 있는 공고</span><span><b class="sc-off">못 하는 날</b>빈 날짜를 누르면 표시·해제돼요</span></div>';
+        '<div class="sc-legend"><span><i class="sw is-confirmed"></i>확정된 내 행사</span><span><i class="sw is-applied"></i>신청한 행사</span><span><i class="sw is-open"></i>지원할 수 있는 공고</span></div>';
     }
     function scheduleTab() {
       var a = I.artist(me);
@@ -227,14 +227,6 @@
       if (cal) cal.onclick = function (e) {
         var ev = e.target.closest('[data-sj]');
         if (ev) { var j = I.job(ev.dataset.sj); if (j && j.status === 'open' && !(j.apps || []).some(function (p) { return p.a === a.id; })) { tab = 'jobs'; render(); I.toast('모집 공고에서 ' + j.title + '에 신청할 수 있어요.'); } else if (j) jobInfo(j.id); return; }
-        var day = e.target.closest('[data-day]'); if (!day) return;
-        var ds = day.dataset.day; if (ds < I.today) { I.toast('지난 날짜는 바꿀 수 없어요.'); return; }
-        var busy = I.selectedJobs(a.id).some(function (j) { return (j.status === 'confirmed') && j.start <= ds && ds <= j.end; });
-        if (busy) { I.toast('이미 확정된 행사가 있는 날이에요. 변경은 운영자에게 문의해 주세요.'); return; }
-        a.off = a.off || []; var k = a.off.indexOf(ds);
-        if (k > -1) a.off.splice(k, 1); else a.off.push(ds);
-        a.off.sort(); I.save(); render();
-        I.toast(k > -1 ? I.md(ds) + ' 못 하는 날 표시를 지웠어요.' : I.md(ds) + '을 못 하는 날로 표시했어요. 이 날짜 공고는 운영자가 참고해요.');
       };
     }
     /* 행사 자세히 (작가용): 업체 연락처·금액은 빼고, 선정된 행사에는 운영팀 전달 사항까지 */

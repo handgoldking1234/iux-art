@@ -225,7 +225,7 @@ var IUX = (function () {
     return out;
   };
   var isOff = function (aid, d) { var a = artist(aid); return !!(a && a.off && a.off.indexOf(d) > -1); };
-  var offIn = function (aid, s, e) { var a = artist(aid); return !a || !a.off ? [] : a.off.filter(function (d) { return d >= s && d <= e; }); };
+  var offIn = function () { return []; }; /* 작가 '못 하는 날' 기능은 뺐음 */
   /* 달력 파일(.ics) 만들기 — 구글·아이폰·아웃룩 캘린더로 가져오기 */
   var ics = function (list, fname, calName) {
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
