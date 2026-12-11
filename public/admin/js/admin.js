@@ -256,9 +256,9 @@
 
     /* 확정 뒤 작가 변경: 빠지는 작가 → 다른 등록 작가 또는 명단에 없는 작가(이름·연락처) */
     function crewModal(j) {
-      var cur = I.selOf(j), ks = I.jobSkills(j);
+      var cur = (j.apps || []).filter(function (p) { return p.s === 'selected'; }).map(function (p) { return p.a; }), ks = I.jobSkills(j);
       var cand = db().artists.filter(function (a) { return a.status === 'active' && cur.indexOf(a.id) < 0 && a.skills.some(function (s) { return ks.indexOf(s.k) > -1; }); });
-      var busy = function (a) { return I.offIn && I.offIn(a.id, j.start, j.end).length ? ' <small class="warn-t">못 하는 날</small>' : db().jobs.some(function (k) { return k !== j && (k.status === 'confirmed' || k.status === 'done') && j.start <= k.end && k.start <= j.end && I.selOf(k).indexOf(a.id) > -1; }) ? ' <small class="warn-t">다른 행사</small>' : ''; };
+      var busy = function (a) { return I.offIn && I.offIn(a.id, j.start, j.end).length ? ' <small class="warn-t">못 하는 날</small>' : db().jobs.some(function (k) { return k !== j && (k.status === 'confirmed' || k.status === 'done') && j.start <= k.end && k.start <= j.end && (k.apps || []).some(function (p) { return p.s === 'selected' && p.a === a.id; }); }) ? ' <small class="warn-t">다른 행사</small>' : ''; };
       I.modal('<div class="mh"><h3>작가 변경</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' +
         '<p><b>' + E(j.title) + '</b> <span class="muted">' + I.period(j) + ' ' + E(j.time) + '</span></p>' +
         '<form class="form" id="cg" style="margin-top:12px">' +
