@@ -1360,3 +1360,13 @@ img[width][height]{height:auto}
 .fg-more svg{width:16px;height:16px}
 .fg-guide .fg-more{color:var(--brand)}
 @media (max-width:860px){.fg-grid{grid-template-columns:1fr}.fg-card{padding:32px 20px 24px}.fg-acc .a{padding-left:36px}}
+
+/* 회사소개 — 약속 카드 */
+.promise{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;text-align:left}
+.promise .pm{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:28px 24px}
+.promise .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,200,0,.14);color:#FFC800;margin-bottom:18px}
+.promise .ic [data-lucide]{width:24px;height:24px}
+.promise b{display:block;font-size:19px;font-weight:800;color:#fff;letter-spacing:-.02em}
+.promise p{color:var(--on-dark-2);font-size:14px;line-height:1.6;margin-top:8px}
+@media (max-width:960px){.promise{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.promise{grid-template-columns:1fr;gap:12px;margin-top:36px}.promise .pm{display:grid;grid-template-columns:44px 1fr;column-gap:14px;padding:20px}.promise .ic{width:44px;height:44px;margin:0;grid-row:span 2}.promise p{margin-top:4px}}
