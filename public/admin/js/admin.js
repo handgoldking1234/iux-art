@@ -207,7 +207,7 @@
         '<div class="head"><div><p>' + I.badge(I.JOB_STATE, j.status) + ' <span class="chip">' + I.skill(j.skill).n + '</span> ' + (j.photoOk ? '<span class="badge st-ok">사진 홍보 동의</span>' : '<span class="badge st-done">사진 홍보 미동의</span>') + (I.postsOf(j.id).length ? ' <a class="chip" href="photos.html#' + j.id + '">현장 후기 ' + I.postsOf(j.id).length + '건</a>' : '') + (j.status === 'done' && I.postsOf(j.id).length ? ' <a class="chip" href="reports.html#' + j.id + '">결과 리포트 · ' + I.REPORT_STATE[I.reportOf(j.id).state === 'sent' ? 'sent' : 'draft'][0] + '</a>' : '') + '</p><h2 style="margin-top:8px">' + E(j.title) + '</h2><p class="muted" style="margin-top:2px">' + E(j.client) + ' · 공고 ' + j.posted + '</p></div>' +
         (editable ? '<div class="mode" role="group" aria-label="선정 방식"><button data-mode="fcfs" class="' + (j.mode === 'fcfs' ? 'on' : '') + '">선착순</button><button data-mode="pick" class="' + (j.mode === 'pick' ? 'on' : '') + '">직접 선택</button></div>' : '<span class="chip">' + (j.mode === 'fcfs' ? '선착순' : '직접 선택') + '</span>') + '</div>' +
         '<dl class="dl"><div><dt>행사 기간</dt><dd class="num">' + I.period(j) + ' (' + dd + '일)</dd></div><div><dt>진행 시간</dt><dd>' + j.time + ' · ' + j.hours + '시간</dd></div><div><dt>장소</dt><dd>' + E(j.place) + '</dd></div><div><dt>모집 마감</dt><dd class="num">' + j.deadline + '</dd></div>' +
-        '<div><dt>섭외 작가</dt><dd>' + j.need + '명</dd></div><div><dt>작가 지급 합계</dt><dd class="num">' + (paidSum(j) == null ? '<small class="muted">행사 후 정산에서 입력</small>' : I.won(paidSum(j))) + '</dd></div><div><dt>업체 견적</dt><dd class="num">' + I.won(j.fee) + '</dd></div><div><dt>마진</dt><dd class="num">' + (paidSum(j) == null ? '-' : I.won(j.fee - paidSum(j))) + '</dd></div></dl>' +
+        '<div><dt>섭외 작가</dt><dd>' + j.need + '명</dd></div><div><dt>작가 지급 합계</dt><dd class="num">' + (paidSum(j) == null ? '<small class="muted">행사 후 정산에서 입력</small>' : I.won(paidSum(j))) + '</dd></div><div><dt>업체 견적</dt><dd class="num">' + (j.fee ? I.won(j.fee) : '-') + '</dd></div><div><dt>마진</dt><dd class="num">' + (paidSum(j) == null || !j.fee ? '-' : I.won(j.fee - paidSum(j))) + '</dd></div></dl>' +
         (editable ? '<div class="pickbar"><p class="sum">선택 <b id="pkN">0</b> / ' + j.need + '명</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<button class="btn btn-o btn-s" id="autoPick"><i data-lucide="zap"></i>' + (j.mode === 'fcfs' ? '선착순 자동 선정' : '추천 순 자동 선택') + '</button>' +
           '<button class="btn btn-o btn-s" id="editJob"><i data-lucide="pencil"></i>공고 수정</button>' +
@@ -308,11 +308,10 @@
         '<div class="fld"><label for="nj_d2">종료일</label><input class="inp" id="nj_d2" type="date" value="' + (q ? q.end : '') + '"></div>' +
         '<div class="fld"><label for="nj_tm">진행 시간<i>*</i></label><input class="inp" id="nj_tm" required placeholder="14:00~17:00" value="' + (q ? q.time : '') + '"></div></div>' +
         '<div class="fld"><label for="nj_p">장소<i>*</i></label><input class="inp" id="nj_p" required value="' + (q ? E(q.place) : '') + '"></div>' +
-        '<div class="f3"><div class="fld"><label for="nj_f">업체 견적 금액</label><input class="inp" id="nj_f" type="number" min="0" step="10000" placeholder="원" value="' + (ej && ej.fee ? ej.fee : '') + '"></div>' +
+        '<div class="f2">' +
         '<div class="fld"><label for="nj_dl">모집 마감일<i>*</i></label><input class="inp" id="nj_dl" type="date" required value="' + dls + '"></div>' +
         '<div class="fld"><span class="lb">선정 방식</span><div class="togs"><label class="tog"><input type="radio" name="nj_m" value="fcfs"' + ((ej ? ej.mode : d.settings.defaultMode) === 'fcfs' ? ' checked' : '') + '><span>선착순</span></label><label class="tog"><input type="radio" name="nj_m" value="pick"' + ((ej ? ej.mode : d.settings.defaultMode) === 'pick' ? ' checked' : '') + '><span>직접 선택</span></label></div></div></div>' +
         '<div class="fld" id="nj_cw"><span class="lb">캐리커처 종류</span><div class="togs"><label class="tog"><input type="radio" name="nj_c" value="0"' + (ej && ej.color ? '' : ' checked') + '><span>포인트(흑백)</span></label><label class="tog"><input type="radio" name="nj_c" value="1"' + (ej && ej.color ? ' checked' : '') + '><span>컬러</span></label></div><p class="help">A5·A4 사이즈는 같은 가격이에요.</p></div>' +
-        '<p class="note" id="nj_info"></p>' +
         '<label class="ck"><input type="checkbox" id="nj_ph"' + (q && q.photoOk ? ' checked' : '') + '>고객이 현장 사진 홈페이지·SNS 홍보 활용에 동의함' + (q && !ej ? ' <small class="muted">(견적 문의 때 ' + (q.photoOk ? '동의' : '미동의') + ')</small>' : '') + '</label>' +
         (ej ? '<label class="ck"><input type="checkbox" id="nj_a"' + (ej.apps.length ? ' checked' : ' disabled') + '>신청한 작가에게 변경 내용 알리기 (알림톡·메일)</label>'
           : '<label class="ck"><input type="checkbox" id="nj_a" ' + (d.settings.autoNotice ? 'checked' : '') + '>등록하면 기술·지역이 맞는 작가에게 공고 알림 보내기 (알림톡·메일)</label>') +
@@ -320,15 +319,11 @@
         function (m, close) {
           m.querySelector('.modal-card').classList.add('wide'); I.icons();
           var info = function () {
-            var sk = $('#nj_s', m).value, rg = $('#nj_r', m).value, n = +$('#nj_n', m).value || 1;
-            var t = I.targets({ skill: sk, region: rg }), d1 = $('#nj_d1', m).value, d2 = $('#nj_d2', m).value || d1;
+            var sk = $('#nj_s', m).value, d1 = $('#nj_d1', m).value;
             var tm = ($('#nj_tm', m).value.match(/(\d+):(\d+)\s*~\s*(\d+):(\d+)/) || []);
             var h = tm.length ? ((+tm[3] * 60 + +tm[4]) - (+tm[1] * 60 + +tm[2])) / 60 : 3;
-            var dd = d1 ? I.days(d1, d2) : 1, per = Math.round(I.unitPrice(sk, h) * dd * db().settings.share / 100 / 1000) * 1000;
-            var col = sk === 'caricature' && $('input[name=nj_c]:checked', m).value === '1'; $('#nj_cw', m).hidden = sk !== 'caricature';
-            var fee = +$('#nj_f', m).value || I.quoteFee(sk, h, n, dd, col); $('#nj_f', m).placeholder = I.won(I.quoteFee(sk, h, n, dd, col)) + ' (단가표 기준)';
-            $('#nj_info', m).innerHTML = '알림 대상 작가 <b>' + t.length + '명</b> (' + I.skill(sk).n + ' · ' + rg + ') · 업체 견적 <b>' + I.won(fee) + '</b> · 작가 1인 <b>' + I.won(Math.round(fee / n * db().settings.share / 100 / 1000) * 1000) + '</b> (' + db().settings.share + '%) · 회사 몫 <b>' + I.won(fee - Math.round(fee / n * db().settings.share / 100 / 1000) * 1000 * n) + '</b>';
-            return { h: h, per: per };
+            $('#nj_cw', m).hidden = sk !== 'caricature';
+            return { h: h, per: 0 };
           };
           $$('input,select', m).forEach(function (el) { el.addEventListener('input', info); el.addEventListener('change', info); });
           info();
@@ -341,7 +336,7 @@
               var sk = $('#nj_s', m).value, col = sk === 'caricature' && $('input[name=nj_c]:checked', m).value === '1', nn = +$('#nj_n', m).value || 1;
               ej.title = $('#nj_t', m).value.trim(); ej.client = $('#nj_c', m).value.trim(); ej.skill = sk; ej.start = d1; ej.end = d2; ej.time = $('#nj_tm', m).value.replace(/\s/g, ''); ej.hours = Math.max(1, Math.round(r.h * 10) / 10);
               ej.place = $('#nj_p', m).value.trim(); ej.region = $('#nj_r', m).value; ej.need = nn; ej.mode = $('input[name=nj_m]:checked', m).value; ej.deadline = $('#nj_dl', m).value + ' 18:00';
-              ej.color = col; ej.photoOk = $('#nj_ph', m).checked; ej.fee = +$('#nj_f', m).value || I.quoteFee(sk, r.h, nn, I.days(d1, d2), col);
+              ej.color = col; ej.photoOk = $('#nj_ph', m).checked;
               var told = 0, to = ej.apps.map(function (p) { return p.a; });
               if ($('#nj_a', m).checked && to.length) told = I.send('공고 변경 안내', ej.id, to, db().settings.channels, ej.title + ' · ' + I.period(ej) + ' ' + ej.time).reduce(function (s, x) { return s + x.to.length; }, 0);
               I.save(); close(); sideCounts(); renderTabs(); renderList(); renderDetail();
@@ -350,7 +345,7 @@
             }
             var j = { id: id, title: $('#nj_t', m).value, client: $('#nj_c', m).value, skill: $('#nj_s', m).value, start: d1, end: d2, time: $('#nj_tm', m).value.replace(/\s/g, ''), hours: Math.max(1, Math.round(r.h * 10) / 10),
               place: $('#nj_p', m).value, region: $('#nj_r', m).value, need: +$('#nj_n', m).value || 1, mode: $('input[name=nj_m]:checked', m).value, status: 'open', posted: I.stamp(), deadline: $('#nj_dl', m).value + ' 18:00',
-              color: $('#nj_s', m).value === 'caricature' && $('input[name=nj_c]:checked', m).value === '1', photoOk: $('#nj_ph', m).checked, clientName: q ? q.name || '' : '', clientTel: q ? q.tel || '' : '', clientEmail: q ? q.email || '' : '', memo: q ? q.memo || '' : '', fee: +$('#nj_f', m).value || I.quoteFee($('#nj_s', m).value, r.h, +$('#nj_n', m).value || 1, I.days(d1, d2), $('#nj_s', m).value === 'caricature' && $('input[name=nj_c]:checked', m).value === '1'), apps: [] };
+              color: $('#nj_s', m).value === 'caricature' && $('input[name=nj_c]:checked', m).value === '1', photoOk: $('#nj_ph', m).checked, clientName: q ? q.name || '' : '', clientTel: q ? q.tel || '' : '', clientEmail: q ? q.email || '' : '', memo: q ? q.memo || '' : '', fee: 0, apps: [] };
             db().jobs.push(j);
             if (q) db().quotes = db().quotes.filter(function (x) { return x.id !== q.id; });
             var n = 0;
