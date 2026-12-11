@@ -122,9 +122,13 @@ var IUX = (function () {
     return out;
   }
   /* 공고 알림 대상: 활동 중 + 기술 보유 + 지역 일치 */
+  /* 한 공고에 프로그램 여러 개 가능: j.skills = ['caricature','facepainting'], j.needs = { caricature: 2, ... } (예전 공고는 j.skill 하나) */
+  function jobSkills(j) { return j && j.skills && j.skills.length ? j.skills : j && j.skill ? [j.skill] : []; }
+  function skillsText(j, withN) { var nd = j.needs || {}; return jobSkills(j).map(function (k) { return skill(k).n + (withN && nd[k] ? ' ' + nd[k] + '명' : ''); }).join(' · '); }
   function targets(j) {
+    var ks = jobSkills(j);
     return db.artists.filter(function (a) {
-      return a.status === 'active' && a.skills.some(function (s) { return s.k === j.skill; }) && a.regions.indexOf(j.region) > -1;
+      return a.status === 'active' && a.skills.some(function (s) { return ks.indexOf(s.k) > -1; }) && a.regions.indexOf(j.region) > -1;
     }).map(function (a) { return a.id; });
   }
 
@@ -295,7 +299,7 @@ var IUX = (function () {
   return {
     get db() { return db; }, save: save, reset: reset,
     today: today, stamp: stamp, toDate: toDate, days: days, md: md, period: period, age: age, years: years,
-    skill: skill, unitPrice: unitPrice, quoteFee: quoteFee, artistPay: artistPay, artist: artist, job: job, won: won, man: man, esc: esc,
+    skill: skill, jobSkills: jobSkills, skillsText: skillsText, unitPrice: unitPrice, quoteFee: quoteFee, artistPay: artistPay, artist: artist, job: job, won: won, man: man, esc: esc,
     history: history, selectedJobs: selectedJobs, streak: streak, isRest: isRest, count: count,
     settlements: settlements, send: send, targets: targets, hasTaxInfo: hasTaxInfo, needInfo: needInfo,
     JOB_STATE: JOB_STATE, HIST: HIST, hist: hist, ART_STATE: ART_STATE, PAY_STATE: PAY_STATE, POST_STATE: POST_STATE, REPORT_STATE: REPORT_STATE, reportOf: reportOf, reportJobs: reportJobs, newToken: newToken, src: src, postOf: postOf, postsOf: postsOf, CRIT: CRIT, REHIRE: REHIRE, reviewOf: reviewOf, reviewsOf: reviewsOf, revAvg: revAvg, rating: rating, needReview: needReview, stars: stars, badge: badge, skillChips: skillChips, avatar: avatar,

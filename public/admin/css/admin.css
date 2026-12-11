@@ -634,3 +634,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .kpi-link .kl-go{margin-left:auto;width:16px;height:16px;color:var(--ink-3)}
 .sc-ev .ev-st{font-style:normal;font-size:10px;font-weight:900;background:#121212;color:#FFC800;border-radius:4px;padding:0 4px;margin-right:4px;line-height:15px;display:inline-block;vertical-align:1px}
 .sc-ev .ev-st.dn{background:var(--ink-3);color:#fff}
+
+/* 공고: 프로그램별 인원 */
+.nj-needs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nj-needs .nd{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
+.nj-needs .nd .inp{width:64px;height:34px;text-align:center;padding:0 6px}
+.nj-needs .nd small{color:var(--ink-3);font-weight:600}

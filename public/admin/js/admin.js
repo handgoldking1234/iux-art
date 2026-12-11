@@ -177,7 +177,7 @@
       }).join('') : '') + list.map(function (j) {
         var n = j.apps.length, sel = j.apps.filter(function (p) { return p.s === 'selected'; }).length;
         var pct = Math.min(100, (j.status === 'open' || j.status === 'review' ? n : sel) / j.need * 100);
-        return '<button class="jc' + (cur === j.id ? ' on' : '') + '" data-j="' + j.id + '"><span class="row">' + I.badge(I.JOB_STATE, j.status) + '<small>' + I.skill(j.skill).n + '</small></span><b>' + E(j.title) + '</b><small>' + jobMeta(j) + '</small>' +
+        return '<button class="jc' + (cur === j.id ? ' on' : '') + '" data-j="' + j.id + '"><span class="row">' + I.badge(I.JOB_STATE, j.status) + '<small>' + I.skillsText(j) + '</small></span><b>' + E(j.title) + '</b><small>' + jobMeta(j) + '</small>' +
           '<span class="meter"><i style="width:' + pct + '%"></i></span><small>' + (j.status === 'open' || j.status === 'review' ? '신청 ' + n + '명 / 모집 ' + j.need + '명' : '선정 ' + sel + '명') + '</small></button>';
       }).join('');
     }
@@ -191,13 +191,13 @@
       var dd = I.days(j.start, j.end), per = I.artistPay(j);
       var rows = apps.map(function (p, i) {
         var a = I.artist(p.a); if (!a) return '';
-        var sk = a.skills.filter(function (s) { return s.k === j.skill; })[0];
+        var sk = a.skills.filter(function (s) { return I.jobSkills(j).indexOf(s.k) > -1; })[0];
         var rest = editable && I.isRest(a.id);
         return '<tr class="' + (rest ? 'rest' : '') + '">' +
           '<td class="c">' + (editable ? '<input type="checkbox" class="pk" value="' + a.id + '"' + (p.s === 'selected' ? ' checked' : '') + ' aria-label="' + E(a.name) + ' 선택">' : '') + '</td>' +
           '<td class="c"><span class="rank">' + (i + 1) + '</span></td>' +
           '<td><div class="who">' + I.avatar(a) + '<div><b>' + E(a.name) + '</b><small>만 ' + I.age(a.birth) + '세 · ★ ' + (I.rating(a) || '-') + '</small></div></div></td>' +
-          '<td>' + (sk ? '<span class="chip">' + I.skill(j.skill).n + ' <b>' + I.years(sk.since) + '년차</b></span>' : '-') + '</td>' +
+          '<td>' + (sk ? '<span class="chip">' + I.skill(sk.k).n + ' <b>' + I.years(sk.since) + '년차</b></span>' : '-') + '</td>' +
           '<td>' + a.regions.join(', ') + '</td>' +
           '<td class="r">' + I.count(a.id) + '회</td>' +
           '<td class="r">' + (I.streak(a.id) ? '<span class="' + (rest ? 'warn-t' : '') + '">' + I.streak(a.id) + '회</span>' : '-') + '</td>' +
@@ -205,10 +205,10 @@
           '<td>' + (rest ? '<span class="badge st-rest">휴식 대상</span>' : appState(p, j)) + (j.status === 'done' && p.s === 'selected' ? revCell(j, a) : '') + '</td></tr>';
       }).join('');
       box.innerHTML = '<div class="card jd">' +
-        '<div class="head"><div><p>' + I.badge(I.JOB_STATE, j.status) + ' <span class="chip">' + I.skill(j.skill).n + '</span> ' + (j.photoOk ? '<span class="badge st-ok">사진 홍보 동의</span>' : '<span class="badge st-done">사진 홍보 미동의</span>') + (I.postsOf(j.id).length ? ' <a class="chip" href="photos.html#' + j.id + '">현장 후기 ' + I.postsOf(j.id).length + '건</a>' : '') + (j.status === 'done' && I.postsOf(j.id).length ? ' <a class="chip" href="reports.html#' + j.id + '">결과 리포트 · ' + I.REPORT_STATE[I.reportOf(j.id).state === 'sent' ? 'sent' : 'draft'][0] + '</a>' : '') + '</p><h2 style="margin-top:8px">' + E(j.title) + '</h2><p class="muted" style="margin-top:2px">' + E(j.client) + ' · 공고 ' + j.posted + '</p></div>' +
+        '<div class="head"><div><p>' + I.badge(I.JOB_STATE, j.status) + ' <span class="chip">' + I.skillsText(j) + '</span> ' + (j.photoOk ? '<span class="badge st-ok">사진 홍보 동의</span>' : '<span class="badge st-done">사진 홍보 미동의</span>') + (I.postsOf(j.id).length ? ' <a class="chip" href="photos.html#' + j.id + '">현장 후기 ' + I.postsOf(j.id).length + '건</a>' : '') + (j.status === 'done' && I.postsOf(j.id).length ? ' <a class="chip" href="reports.html#' + j.id + '">결과 리포트 · ' + I.REPORT_STATE[I.reportOf(j.id).state === 'sent' ? 'sent' : 'draft'][0] + '</a>' : '') + '</p><h2 style="margin-top:8px">' + E(j.title) + '</h2><p class="muted" style="margin-top:2px">' + E(j.client) + ' · 공고 ' + j.posted + '</p></div>' +
         (editable ? '<div class="mode" role="group" aria-label="선정 방식"><button data-mode="fcfs" class="' + (j.mode === 'fcfs' ? 'on' : '') + '">선착순</button><button data-mode="pick" class="' + (j.mode === 'pick' ? 'on' : '') + '">직접 선택</button></div>' : '<span class="chip">' + (j.mode === 'fcfs' ? '선착순' : '직접 선택') + '</span>') + '</div>' +
         '<dl class="dl"><div><dt>행사 기간</dt><dd class="num">' + I.period(j) + ' (' + dd + '일)</dd></div><div><dt>진행 시간</dt><dd>' + j.time + ' · ' + j.hours + '시간</dd></div><div><dt>장소</dt><dd>' + E(j.place) + '</dd></div><div><dt>모집 마감</dt><dd class="num">' + j.deadline + '</dd></div>' +
-        '<div><dt>모집 항목</dt><dd><span class="chip" style="font-size:13px">' + I.skill(j.skill).n + (j.skill === 'caricature' ? (j.color ? ' · 컬러' : ' · 흑백') : '') + '</span> ' + j.need + '명</dd></div><div><dt>작가 지급 합계</dt><dd class="num">' + (paidSum(j) == null ? '<small class="muted">행사 후 정산에서 입력</small>' : I.won(paidSum(j))) + '</dd></div><div style="grid-column:span 2"><dt>업체 견적</dt><dd class="num">' + (j.fee ? I.won(j.fee) + ' <small class="muted">부가세 별도</small>' : '<small class="muted">공고 수정에서 입력</small>') + '</dd></div></dl>' +
+        '<div><dt>모집 항목</dt><dd>' + I.jobSkills(j).map(function (k) { return '<span class="chip" style="font-size:13px;margin:0 4px 4px 0">' + I.skill(k).n + (k === 'caricature' ? (j.color ? ' 컬러' : ' 흑백') : '') + (j.needs && j.needs[k] ? ' <b>' + j.needs[k] + '명</b>' : '') + '</span>'; }).join('') + '<br>총 ' + j.need + '명</dd></div><div><dt>작가 지급 합계</dt><dd class="num">' + (paidSum(j) == null ? '<small class="muted">행사 후 정산에서 입력</small>' : I.won(paidSum(j))) + '</dd></div><div style="grid-column:span 2"><dt>업체 견적</dt><dd class="num">' + (j.fee ? I.won(j.fee) + ' <small class="muted">부가세 별도</small>' : '<small class="muted">공고 수정에서 입력</small>') + '</dd></div></dl>' +
         (editable ? '<div class="pickbar"><p class="sum">선택 <b id="pkN">0</b> / ' + j.need + '명</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<button class="btn btn-o btn-s" id="autoPick"><i data-lucide="zap"></i>' + (j.mode === 'fcfs' ? '선착순 자동 선정' : '추천 순 자동 선택') + '</button>' +
           '<button class="btn btn-o btn-s" id="editJob"><i data-lucide="pencil"></i>공고 수정</button>' +
@@ -242,7 +242,7 @@
       $('#noticeAgain').onclick = function () {
         var to = I.targets(j).filter(function (id) { return !j.apps.some(function (p) { return p.a === id; }); });
         if (!to.length) { I.toast('추가로 알릴 작가가 없어요. (기술·지역 일치 작가 모두 신청함)'); return; }
-        I.send('공고 알림', j.id, to, db().settings.channels, I.skill(j.skill).n + ' · ' + j.region);
+        I.send('공고 알림', j.id, to, db().settings.channels, I.skillsText(j) + ' · ' + j.region);
         I.save(); I.toast('아직 신청하지 않은 ' + to.length + '명에게 공고를 다시 보냈어요.');
       };
       $('#confirmPick').onclick = function () {
@@ -292,7 +292,7 @@
     /* 새 공고 (견적 문의 → 공고) */
     function newJob(qid, ej) {
       var d = db(), q = qid ? d.quotes.filter(function (x) { return x.id === qid; })[0] : null;
-      if (ej) q = { client: ej.client, skill: ej.skill, region: ej.region, need: ej.need, start: ej.start, end: ej.end, time: ej.time, place: ej.place, photoOk: ej.photoOk, name: ej.clientName, tel: ej.clientTel, email: ej.clientEmail, memo: ej.memo };
+      if (ej) q = { client: ej.client, skill: ej.skill, skills: I.jobSkills(ej), needs: ej.needs, region: ej.region, need: ej.need, start: ej.start, end: ej.end, time: ej.time, place: ej.place, photoOk: ej.photoOk, name: ej.clientName, tel: ej.clientTel, email: ej.clientEmail, memo: ej.memo };
       var opt = function (arr, v, key, lab) { return arr.map(function (o) { var k = key ? o[key] : o, l = lab ? o[lab] : o; return '<option value="' + E(k) + '"' + (k === v ? ' selected' : '') + '>' + E(l) + '</option>'; }).join(''); };
       var dl = new Date(); dl.setDate(dl.getDate() + 7);
       var dls = dl.getFullYear() + '-' + ('0' + (dl.getMonth() + 1)).slice(-2) + '-' + ('0' + dl.getDate()).slice(-2);
@@ -302,10 +302,11 @@
         '<form class="form" id="nj">' +
         '<div class="f2"><div class="fld"><label for="nj_t">행사명<i>*</i></label><input class="inp" id="nj_t" required value="' + (ej ? E(ej.title) : q ? E(q.client.split(' ')[0] + ' ' + I.skill(q.skill).n + ' 행사') : '') + '"></div>' +
         '<div class="fld"><label for="nj_c">업체<i>*</i></label><input class="inp" id="nj_c" required value="' + (q ? E(q.client) : '') + '"></div></div>' +
-        '<div class="fld"><span class="lb">고객이 원하는 프로그램<i>*</i></span><input type="hidden" id="nj_s" value="' + E(q ? q.skill : 'caricature') + '"><div class="togs">' +
-          d.skills.map(function (k) { return '<label class="tog"><input type="radio" name="nj_sk" value="' + E(k.k) + '"' + (k.k === (q ? q.skill : 'caricature') ? ' checked' : '') + ' onchange="this.form.querySelector(\'#nj_s\').value=this.value"><span>' + E(k.n) + '</span></label>'; }).join('') + '</div></div>' +
+        '<div class="fld"><span class="lb">고객이 원하는 프로그램<i>*</i> <small class="muted">여러 개 고를 수 있어요</small></span><input type="hidden" id="nj_s" value=""><div class="togs" id="nj_sks">' +
+          d.skills.map(function (k) { var on = q ? (q.skills || [q.skill]).indexOf(k.k) > -1 : k.k === 'caricature'; return '<label class="tog"><input type="checkbox" name="nj_sk" value="' + E(k.k) + '"' + (on ? ' checked' : '') + '><span>' + E(k.n) + '</span></label>'; }).join('') + '</div>' +
+          '<div class="nj-needs" id="nj_needs"></div></div>' +
         '<div class="f2"><div class="fld"><label for="nj_r">지역<i>*</i></label><select class="sel" id="nj_r">' + opt(d.regions, q ? q.region : '서울') + '</select></div>' +
-        '<div class="fld"><label for="nj_n">섭외 작가 수<i>*</i></label><input class="inp" id="nj_n" type="number" min="1" required value="' + (q ? q.need : 1) + '"></div></div>' +
+        '<div class="fld"><label for="nj_n">섭외 작가 수 <small class="muted">프로그램별 인원 합계</small></label><input class="inp" id="nj_n" type="number" min="1" readonly value="' + (q ? q.need : 1) + '"></div></div>' +
         '<div class="f3"><div class="fld"><label for="nj_d1">시작일<i>*</i></label><input class="inp" id="nj_d1" type="date" required value="' + (q ? q.start : '') + '"></div>' +
         '<div class="fld"><label for="nj_d2">종료일</label><input class="inp" id="nj_d2" type="date" value="' + (q ? q.end : '') + '"></div>' +
         '<div class="fld"><label for="nj_tm">진행 시간<i>*</i></label><input class="inp" id="nj_tm" required placeholder="14:00~17:00" value="' + (q ? q.time : '') + '"></div></div>' +
@@ -320,8 +321,21 @@
         '<div class="mf" style="margin-top:6px"><button type="button" class="btn btn-o" data-close>취소</button><button class="btn btn-y" type="submit"><i data-lucide="' + (ej ? 'check' : 'megaphone') + '"></i>' + (ej ? '수정 저장' : '공고 등록') + '</button></div></form>',
         function (m, close) {
           m.querySelector('.modal-card').classList.add('wide'); I.icons();
+          var nd0 = q ? (q.needs || (function () { var o = {}; o[q.skill] = q.need; return o; })()) : { caricature: 1 };
+          var syncSk = function () {
+            var ks = $$('input[name=nj_sk]:checked', m).map(function (c) { return c.value; }), box = $('#nj_needs', m);
+            var cur = {}; $$('.nj-nd', box).forEach(function (x) { cur[x.dataset.k] = +x.value || 1; });
+            $('#nj_s', m).value = ks[0] || '';
+            box.innerHTML = ks.length > 1 || (ks.length === 1) ? ks.map(function (k) { var v = cur[k] || nd0[k] || 1; return '<label class="nd"><span>' + E(I.skill(k).n) + '</span><input class="inp nj-nd" type="number" min="1" max="50" data-k="' + E(k) + '" value="' + v + '"><small>명</small></label>'; }).join('') : '<p class="muted">프로그램을 하나 이상 골라 주세요.</p>';
+            var tot = 0; $$('.nj-nd', box).forEach(function (x) { tot += Math.max(1, +x.value || 1); });
+            $('#nj_n', m).value = tot || 1;
+          };
+          $('#nj_sks', m).addEventListener('change', syncSk);
+          $('#nj_needs', m).addEventListener('input', function () { var tot = 0; $$('.nj-nd', m).forEach(function (x) { tot += Math.max(1, +x.value || 1); }); $('#nj_n', m).value = tot || 1; });
+          syncSk();
+          var pickSk = function () { var ks = $$('input[name=nj_sk]:checked', m).map(function (c) { return c.value; }), nd = {}; $$('.nj-nd', m).forEach(function (x) { nd[x.dataset.k] = Math.max(1, +x.value || 1); }); return { ks: ks, nd: nd, n: ks.reduce(function (s, k) { return s + (nd[k] || 1); }, 0) || 1 }; };
           var info = function () {
-            var sk = $('#nj_s', m).value, d1 = $('#nj_d1', m).value;
+            var sk = $$('input[name=nj_sk]:checked', m).some(function (c) { return c.value === 'caricature'; }) ? 'caricature' : '', d1 = $('#nj_d1', m).value;
             var tm = ($('#nj_tm', m).value.match(/(\d+):(\d+)\s*~\s*(\d+):(\d+)/) || []);
             var h = tm.length ? ((+tm[3] * 60 + +tm[4]) - (+tm[1] * 60 + +tm[2])) / 60 : 3;
             $('#nj_cw', m).hidden = sk !== 'caricature';
@@ -334,9 +348,11 @@
             var r = info(), id = 'j' + (Date.now() % 1e6);
             var d1 = $('#nj_d1', m).value, d2 = $('#nj_d2', m).value || d1;
             if (d2 < d1) { I.toast('종료일이 시작일보다 빠릅니다.'); return; }
+            var P = pickSk(); if (!P.ks.length) { I.toast('고객이 원하는 프로그램을 하나 이상 골라 주세요.'); return; }
+            var hasC = P.ks.indexOf('caricature') > -1;
             if (ej) {
-              var sk = $('#nj_s', m).value, col = sk === 'caricature' && $('input[name=nj_c]:checked', m).value === '1', nn = +$('#nj_n', m).value || 1;
-              ej.title = $('#nj_t', m).value.trim(); ej.client = $('#nj_c', m).value.trim(); ej.skill = sk; ej.start = d1; ej.end = d2; ej.time = $('#nj_tm', m).value.replace(/\s/g, ''); ej.hours = Math.max(1, Math.round(r.h * 10) / 10);
+              var sk = P.ks[0], col = hasC && $('input[name=nj_c]:checked', m).value === '1', nn = P.n;
+              ej.title = $('#nj_t', m).value.trim(); ej.client = $('#nj_c', m).value.trim(); ej.skill = sk; ej.skills = P.ks; ej.needs = P.nd; ej.start = d1; ej.end = d2; ej.time = $('#nj_tm', m).value.replace(/\s/g, ''); ej.hours = Math.max(1, Math.round(r.h * 10) / 10);
               ej.place = $('#nj_p', m).value.trim(); ej.region = $('#nj_r', m).value; ej.need = nn; ej.mode = $('input[name=nj_m]:checked', m).value; ej.deadline = $('#nj_dl', m).value + ' 18:00';
               ej.color = col; ej.photoOk = $('#nj_ph', m).checked; ej.fee = Math.max(0, +$('#nj_f', m).value || 0);
               var told = 0, to = ej.apps.map(function (p) { return p.a; });
@@ -345,13 +361,13 @@
               I.toast('공고를 수정했어요.' + (told ? ' 신청 작가 ' + told + '건에 변경 알림을 보냈습니다.' : ''));
               return;
             }
-            var j = { id: id, title: $('#nj_t', m).value, client: $('#nj_c', m).value, skill: $('#nj_s', m).value, start: d1, end: d2, time: $('#nj_tm', m).value.replace(/\s/g, ''), hours: Math.max(1, Math.round(r.h * 10) / 10),
-              place: $('#nj_p', m).value, region: $('#nj_r', m).value, need: +$('#nj_n', m).value || 1, mode: $('input[name=nj_m]:checked', m).value, status: 'open', posted: I.stamp(), deadline: $('#nj_dl', m).value + ' 18:00',
-              color: $('#nj_s', m).value === 'caricature' && $('input[name=nj_c]:checked', m).value === '1', photoOk: $('#nj_ph', m).checked, clientName: q ? q.name || '' : '', clientTel: q ? q.tel || '' : '', clientEmail: q ? q.email || '' : '', memo: q ? q.memo || '' : '', fee: Math.max(0, +$('#nj_f', m).value || 0), apps: [] };
+            var j = { id: id, title: $('#nj_t', m).value, client: $('#nj_c', m).value, skill: P.ks[0], skills: P.ks, needs: P.nd, start: d1, end: d2, time: $('#nj_tm', m).value.replace(/\s/g, ''), hours: Math.max(1, Math.round(r.h * 10) / 10),
+              place: $('#nj_p', m).value, region: $('#nj_r', m).value, need: P.n, mode: $('input[name=nj_m]:checked', m).value, status: 'open', posted: I.stamp(), deadline: $('#nj_dl', m).value + ' 18:00',
+              color: hasC && $('input[name=nj_c]:checked', m).value === '1', photoOk: $('#nj_ph', m).checked, clientName: q ? q.name || '' : '', clientTel: q ? q.tel || '' : '', clientEmail: q ? q.email || '' : '', memo: q ? q.memo || '' : '', fee: Math.max(0, +$('#nj_f', m).value || 0), apps: [] };
             db().jobs.push(j);
             if (q) db().quotes = db().quotes.filter(function (x) { return x.id !== q.id; });
             var n = 0;
-            if ($('#nj_a', m).checked) n = I.send('공고 알림', j.id, I.targets(j), db().settings.channels, I.skill(j.skill).n + ' · ' + j.region).reduce(function (s, x) { return s + x.to.length; }, 0);
+            if ($('#nj_a', m).checked) n = I.send('공고 알림', j.id, I.targets(j), db().settings.channels, I.skillsText(j) + ' · ' + j.region).reduce(function (s, x) { return s + x.to.length; }, 0);
             I.save(); close(); cur = id; filter = 'all'; location.hash = id; sideCounts(); renderTabs(); renderList(); renderDetail();
             I.toast('공고를 등록했어요.' + (n ? ' 작가 알림 ' + n + '건을 보냈습니다.' : ''));
           };
@@ -443,7 +459,7 @@
         (I.hasTaxInfo(a) ? '<p class="num" style="margin-top:4px">' + (a.taxInfo.kind === 'rrn' ? '주민등록번호 <b>' + E(a.taxInfo.masked) + '</b>' + (a.taxInfo.foreign ? ' (외국인 · ' + E(a.taxInfo.visa || '') + ')' : '') : '사업자등록번호 <b>' + E(a.taxInfo.bizNo) + '</b> · ' + E(a.taxInfo.bizName) + ' · 계산서 ' + E(a.taxInfo.invoiceMail)) + ' <span class="muted">· 등록 ' + a.taxInfo.at + '</span></p><p class="note" style="margin-top:4px"><i data-lucide="lock" style="width:12px;height:12px;vertical-align:-1px"></i> 암호화 저장 · 전체 번호는 정산 담당 권한만 열람(열람 기록 남김)' + (window.__IUX_MODE ? ' <button type="button" class="btn btn-o btn-s" data-secret="' + a.id + '">전체 번호 보기</button>' : '') + '</p>'
           : '<p class="demo" style="margin:8px 0 0;background:var(--bad-bg);color:var(--bad)"><i data-lucide="id-card"></i>' + (a.tax === 'business' ? '사업자등록번호' : '주민등록번호') + ' 미등록 · 등록 전까지 지급이 보류됩니다. <button class="btn btn-o btn-s" data-act="askinfo" style="margin-left:auto">등록 요청 보내기</button></p>') +
         revBlock(a) +
-        '<p class="sec-t"><i data-lucide="history"></i>참여 이력</p>' + (hist.length ? '<div class="list">' + hist.map(function (j) { var p = j.apps.filter(function (x) { return x.a === a.id; })[0]; return '<div class="li"><span class="t"><b>' + E(j.title) + '</b><small>' + I.period(j) + ' · ' + I.skill(j.skill).n + '</small></span>' + appState(p, j) + '</div>'; }).join('') + '</div>' : '<p class="muted">아직 신청 이력이 없어요.</p>') +
+        '<p class="sec-t"><i data-lucide="history"></i>참여 이력</p>' + (hist.length ? '<div class="list">' + hist.map(function (j) { var p = j.apps.filter(function (x) { return x.a === a.id; })[0]; return '<div class="li"><span class="t"><b>' + E(j.title) + '</b><small>' + I.period(j) + ' · ' + I.skillsText(j) + '</small></span>' + appState(p, j) + '</div>'; }).join('') + '</div>' : '<p class="muted">아직 신청 이력이 없어요.</p>') +
         '<div class="mf">' + (a.status === 'pending' ? '<button class="btn btn-o" data-act="reject">반려</button><button class="btn btn-y" data-act="approve"><i data-lucide="check"></i>승인하고 알림 보내기</button>'
           : a.status === 'active' ? '<button class="btn btn-o" data-act="pause">활동 중지</button>' + (rest ? '<button class="btn btn-k" data-act="unrest">휴식 해제</button>' : '') + '<button class="btn btn-y" data-close>닫기</button>'
           : '<button class="btn btn-y" data-act="resume">활동 재개</button>') + '</div>',
@@ -654,7 +670,7 @@
       var max = Math.max.apply(null, data.map(function (x) { return x[1]; }).concat([1]));
       return data.map(function (x) { return '<div class="hbar"><span>' + E(x[0]) + '</span><span class="tr"><i style="width:' + (x[1] / max * 100) + '%"></i></span><span class="r">' + (fmt ? fmt(x[1]) : x[1]) + '</span></div>'; }).join('');
     };
-    var bySkill = d.skills.map(function (s) { return [s.n, done.filter(function (j) { return j.skill === s.k; }).length]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var bySkill = d.skills.map(function (s) { return [s.n, done.filter(function (j) { return I.jobSkills(j).indexOf(s.k) > -1; }).length]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; });
     $('#bySkill').innerHTML = hb(bySkill, function (v) { return v + '건'; });
     var byRegion = d.regions.map(function (r) { return [r, done.filter(function (j) { return j.region === r; }).length]; }).filter(function (x) { return x[1]; }).sort(function (a, b) { return b[1] - a[1]; });
     $('#byRegion').innerHTML = hb(byRegion, function (v) { return v + '건'; });
@@ -837,7 +853,7 @@
         '<div class="pv-shots">' + p.photos.map(function (s) { return '<img src="' + I.src(s) + '" alt="">'; }).join('') + '</div>' +
         '<p style="margin-top:14px;line-height:1.7">' + E(p.mood) + '</p>' +
         '<p class="muted" style="margin-top:8px">' + p.tags.map(function (t) { return '#' + E(t); }).join(' ') + ' · 손님 ' + E(p.guests) + ' · 등록 ' + p.at + '</p>' +
-        '<p class="note">홈페이지에는 업체명·정확한 장소·작가 실명 없이 <b>' + I.skill(j.skill).n + ' · ' + E(j.region) + ' · ' + j.start.slice(0, 7).replace('-', '.') + '</b>로 표시됩니다.</p>' +
+        '<p class="note">홈페이지에는 업체명·정확한 장소·작가 실명 없이 <b>' + I.skillsText(j) + ' · ' + E(j.region) + ' · ' + j.start.slice(0, 7).replace('-', '.') + '</b>로 표시됩니다.</p>' +
         '<div class="mf">' + (j.photoOk ? (p.state !== 'hidden' ? '<button class="btn btn-o" data-st="hidden">' + (p.state === 'published' ? '게시 내리기' : '게시 안 함') + '</button>' : '') + (p.state !== 'published' ? '<button class="btn btn-y" data-st="published"><i data-lucide="globe"></i>후기 게시</button>' : '') : '<p class="lock"><i data-lucide="lock"></i>고객 미동의 · 내부 보관</p>') + '</div>',
         function (m, close) { m.querySelector('.modal-card').classList.add('wide'); I.icons(); $$('[data-st]', m).forEach(function (b) { b.onclick = function () { close(); setState(id, b.dataset.st); }; }); });
     }
@@ -917,7 +933,7 @@
       $('#rpBody').innerHTML = V.length ? V.map(function (x) {
         var j = x.job, st = x.state === 'sent' ? 'sent' : x.missing.length ? 'wait' : 'draft';
         var act = x.state === 'sent' ? '<button class="btn btn-o btn-s" data-rp="' + j.id + '">보기</button>' : '<button class="btn btn-' + (x.missing.length ? 'o' : 'y') + ' btn-s" data-rp="' + j.id + '"><i data-lucide="file-text"></i>' + (x.missing.length ? '미리 만들기' : '리포트 보내기') + '</button>';
-        return '<tr' + (location.hash === '#' + j.id ? ' class="hl-row"' : '') + '><td><b>' + E(j.title) + '</b><br><small class="muted">' + E(j.client) + ' · ' + I.skill(j.skill).n + '</small></td><td class="num">' + I.period(j) + '</td>' +
+        return '<tr' + (location.hash === '#' + j.id ? ' class="hl-row"' : '') + '><td><b>' + E(j.title) + '</b><br><small class="muted">' + E(j.client) + ' · ' + I.skillsText(j) + '</small></td><td class="num">' + I.period(j) + '</td>' +
           '<td class="c">' + (I.postOf(j.id, 'staff') ? '<span class="badge st-ok">운영팀 기록</span>' : (x.artists.length - x.missing.length) + ' / ' + x.artists.length) + '</td><td class="r">' + (x.total ? x.total.toLocaleString() + '명' : '-') + '</td><td class="r">' + x.photos.length + '장</td>' +
           '<td>' + I.badge(I.REPORT_STATE, st) + (x.state === 'sent' ? '<br><small class="muted">' + x.rep.sentAt.slice(5, 16) + (x.rep.openedAt ? ' · 열람' : ' · 미열람') + '</small>' : '') + '</td>' +
           '<td class="c">' + (x.rep && x.rep.rating ? I.stars(x.rep.rating) : '-') + '</td><td class="r">' + act + '</td></tr>';
@@ -1020,7 +1036,7 @@
           var r = rec(j);
           return '<tr' + (j.start <= I.today && I.today <= j.end ? ' class="hl-row"' : '') + '><td class="num"><b>' + I.md(j.start) + ' (' + dow(j.start) + ')</b>' + (j.end !== j.start ? ' ~ ' + I.md(j.end) : '') + '<br><small class="muted">' + E(j.time) + '</small></td>' +
             '<td><button type="button" class="lnk" data-j="' + j.id + '"><b>' + E(j.title) + '</b></button><br><small class="muted">' + E(j.client) + '</small>' + (lastH(j) ? '<br><small class="sc-last"><i data-lucide="' + I.HIST[lastH(j).k][1] + '"></i>' + E(lastH(j).at.slice(5)) + ' · ' + E(lastH(j).t.length > 34 ? lastH(j).t.slice(0, 34) + '…' : lastH(j).t) + '</small>' : '') + '</td>' +
-            '<td>' + I.skill(j.skill).n + '<br><small>' + crew(j) + '</small>' + (I.clashes(j).length ? '<br><span class="badge st-review"><i data-lucide="triangle-alert"></i> 작가 일정 겹침</span>' : '') + '</td><td>' + E(j.place) + '</td><td>' + I.badge(I.JOB_STATE, j.status) + '</td><td>' + I.badge(REC, r) + '</td>' +
+            '<td>' + I.skillsText(j) + '<br><small>' + crew(j) + '</small>' + (I.clashes(j).length ? '<br><span class="badge st-review"><i data-lucide="triangle-alert"></i> 작가 일정 겹침</span>' : '') + '</td><td>' + E(j.place) + '</td><td>' + I.badge(I.JOB_STATE, j.status) + '</td><td>' + I.badge(REC, r) + '</td>' +
             '<td class="r">' + (live(j) && j.start <= addDays(I.today, 1) ? '<button class="btn btn-' + (r === 'need' ? 'y' : 'o') + ' btn-s" data-rec="' + j.id + '"><i data-lucide="camera"></i>' + (r === 'ok' ? '기록 보기' : '현장 기록') + '</button>' : '<button class="btn btn-o btn-s" data-j="' + j.id + '">보기</button>') + '</td></tr>';
         }).join('') : '<tr><td colspan="7"><div class="empty-s">이 달에는 일정이 없어요.</div></td></tr>') + '</tbody></table></div>';
     }
@@ -1211,7 +1227,7 @@
         (isHold(j) ? '<div class="sc-holdbar"><i data-lucide="hourglass"></i><span><b>컨펌 대기 중</b> · 날짜만 잡아 둔 일정이라 작가에게는 아직 보이지 않아요. 업체가 컨펌하면 <b>확정하기</b>를 눌러 주세요.</span></div>' : '') +
         (j.status === 'cancel' ? '<div class="sc-holdbar bad"><i data-lucide="circle-x"></i><span><b>취소된 일정</b> · 달력에서는 빠지고 진행 기록과 함께 남아 있어요.</span></div>' : '') +
         '<p style="margin-bottom:12px">' + I.badge(I.JOB_STATE, j.status) + (rec(j) !== 'none' ? ' ' + I.badge(REC, rec(j)) : '') + (r ? ' ' + I.badge(I.REPORT_STATE, r.state) : '') + '</p>' +
-        '<dl class="sc-dl">' + row('고객사', E(j.client)) + row('담당자', E([j.clientName, j.clientTel, j.clientEmail].filter(Boolean).join(' · '))) + row('프로그램', I.skill(j.skill).n + ' · 하루 ' + j.hours + '시간' + (I.days(j.start, j.end) > 1 ? ' × ' + I.days(j.start, j.end) + '일' : '')) +
+        '<dl class="sc-dl">' + row('고객사', E(j.client)) + row('담당자', E([j.clientName, j.clientTel, j.clientEmail].filter(Boolean).join(' · '))) + row('프로그램', I.skillsText(j) + ' · 하루 ' + j.hours + '시간' + (I.days(j.start, j.end) > 1 ? ' × ' + I.days(j.start, j.end) + '일' : '')) +
         row('작가', crew(j)) + row('업체 견적', j.fee ? I.won(j.fee) + ' <small class="muted">부가세 별도</small>' : '') + row('홍보 동의', j.photoOk ? '동의' : '미동의 (리포트에만 사용)') + row('메모', E(j.memo || '').replace(/\n/g, '<br>')) + '</dl>' +
         '<h4 class="sc-h">진행 기록 <small class="muted">운영팀만 봐요</small></h4>' +
         '<div class="sc-hadd"><select class="sel" id="hK" aria-label="연락 경로">' + ['call', 'msg', 'mail', 'meet', 'memo'].map(function (k) { return '<option value="' + k + '">' + I.HIST[k][0] + '</option>'; }).join('') + '</select><input class="inp" id="hT" maxlength="500" placeholder="오간 내용 (예: 담당자 통화, 예산 확인 중 · 금요일까지 답 주기로 함)" aria-label="진행 기록 내용"><button type="button" class="btn btn-k btn-s" id="hAdd"><i data-lucide="plus"></i>기록</button></div>' +
@@ -1332,7 +1348,7 @@
       if (!L.length) { I.toast('내보낼 일정이 없어요.'); return; }
       I.ics(L.map(function (j) {
         var names = I.selOf(j).map(function (a) { var x = I.artist(a); return x ? x.name : ''; }).filter(Boolean).join(', ');
-        return { uid: 'job-' + j.id, title: (isHold(j) ? '[협의 중] ' : '[IUX ART] ') + j.title, start: j.start, end: j.end, time: j.time, place: j.place, desc: [j.client, I.skill(j.skill).n + ' · 작가 ' + j.need + '명' + (names ? ' (' + names + ')' : ''), j.clientName, j.clientTel, j.memo].filter(Boolean).join('\n') };
+        return { uid: 'job-' + j.id, title: (isHold(j) ? '[협의 중] ' : '[IUX ART] ') + j.title, start: j.start, end: j.end, time: j.time, place: j.place, desc: [j.client, I.skillsText(j) + ' · 작가 ' + j.need + '명' + (names ? ' (' + names + ')' : ''), j.clientName, j.clientTel, j.memo].filter(Boolean).join('\n') };
       }), 'iuxart-schedule.ics', 'IUX ART 행사 일정');
       I.toast('캘린더 파일을 받았어요. 구글 캘린더 → 설정 → 가져오기, 또는 아이폰에서 파일을 눌러 추가하세요.');
     };
@@ -1342,7 +1358,7 @@
     $('#scBody').addEventListener('mouseover', function (e) {
       var b = e.target.closest('.sc-ev'); if (!b || !matchMedia('(hover:hover)').matches) return;
       var j = I.job(b.dataset.j); if (!j) return;
-      pop.innerHTML = '<p class="sp-st">' + I.badge(I.JOB_STATE, j.status) + ' <span class="chip">' + I.skill(j.skill).n + '</span></p><b class="sp-t">' + E(j.title) + '</b>' +
+      pop.innerHTML = '<p class="sp-st">' + I.badge(I.JOB_STATE, j.status) + ' <span class="chip">' + I.skillsText(j) + '</span></p><b class="sp-t">' + E(j.title) + '</b>' +
         '<dl>' + popRow('업체', E(j.client)) + popRow('일정', I.period(j) + ' (' + dow(j.start) + ')') + popRow('시간', E(j.time) + (j.hours ? ' · ' + j.hours + '시간' : '')) + popRow('장소', E(j.place)) +
         popRow('작가', crew(j)) + popRow('담당자', E([j.clientName, j.clientTel].filter(Boolean).join(' · '))) + popRow('메모', E(j.memo || '').replace(/\n/g, '<br>')) + '</dl><p class="sp-h">클릭하면 자세히 볼 수 있어요</p>';
       pop.hidden = false;

@@ -143,7 +143,7 @@ export async function syncArtist(me: string, incoming: State) {
       const mine = (j.apps ||= []).find((p: any) => p.a === me);
       const want = (ij.apps || []).find((p: any) => p.a === me);
       if (j.status !== 'open') continue;
-      if (want && !mine && a.status === 'active' && a.skills?.some((k: any) => k.k === j.skill)) j.apps.push({ a: me, at: String(want.at || '').slice(0, 16), s: 'applied' });
+      if (want && !mine && a.status === 'active' && a.skills?.some((k: any) => (j.skills?.length ? j.skills : [j.skill]).includes(k.k))) j.apps.push({ a: me, at: String(want.at || '').slice(0, 16), s: 'applied' });
       if (!want && mine && mine.s === 'applied') j.apps = j.apps.filter((p: any) => p.a !== me);
     }
 
