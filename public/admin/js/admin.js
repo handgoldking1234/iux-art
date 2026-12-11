@@ -174,11 +174,11 @@
       var list = d.jobs.filter(function (j) { return !j.hidden && j.status !== 'hold' && j.status !== 'cancel' && (filter === 'all' || j.status === filter); })
         .sort(function (a, b) { return order[a.status] - order[b.status] || (a.status === 'done' ? (a.start < b.start ? 1 : -1) : (a.start < b.start ? -1 : 1)); });
       $('#jobList').innerHTML = (d.quotes.length && (filter === 'all' || filter === 'open') ? d.quotes.map(function (q) {
-        return '<button class="jc" data-q="' + q.id + '" style="border-style:dashed"><span class="row"><span class="badge st-review">견적 문의</span><small>' + q.at.slice(5) + '</small></span><b>' + E(q.client) + '</b><small>' + I.skill(q.skill).n + ' · ' + (q.start === q.end ? q.start : q.start + ' ~ ' + q.end) + ' · ' + q.need + '명</small></button>';
+        return '<button class="jc" data-q="' + q.id + '" style="border-style:dashed">' + '<span class="jc-x" role="button" tabindex="0" aria-label="삭제" title="삭제" data-del="q:' + q.id + '">&times;</span>' + '<span class="row"><span class="badge st-review">견적 문의</span><small>' + q.at.slice(5) + '</small></span><b>' + E(q.client) + '</b><small>' + I.skill(q.skill).n + ' · ' + (q.start === q.end ? q.start : q.start + ' ~ ' + q.end) + ' · ' + q.need + '명</small></button>';
       }).join('') : '') + list.map(function (j) {
         var n = j.apps.length, sel = j.apps.filter(function (p) { return p.s === 'selected'; }).length;
         var pct = Math.min(100, (j.status === 'open' || j.status === 'review' ? n : sel) / j.need * 100);
-        return '<button class="jc' + (cur === j.id ? ' on' : '') + '" data-j="' + j.id + '"><span class="row">' + I.badge(I.JOB_STATE, j.status) + '<small>' + I.skillsText(j) + '</small></span><b>' + E(j.title) + '</b><small>' + jobMeta(j) + '</small>' +
+        return '<button class="jc' + (cur === j.id ? ' on' : '') + '" data-j="' + j.id + '">' + '<span class="jc-x" role="button" tabindex="0" aria-label="삭제" title="삭제" data-del="j:' + j.id + '">&times;</span>' + '<span class="row">' + I.badge(I.JOB_STATE, j.status) + '<small>' + I.skillsText(j) + '</small></span><b>' + E(j.title) + '</b><small>' + jobMeta(j) + '</small>' +
           '<span class="meter"><i style="width:' + pct + '%"></i></span><small>' + (j.status === 'open' || j.status === 'review' ? '신청 ' + n + '명 / 모집 ' + j.need + '명' : '선정 ' + sel + '명') + '</small></button>';
       }).join('');
     }
@@ -426,7 +426,31 @@
       renderList(); renderDetail();
     }
     $('#jobTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; renderTabs(); renderList(); });
+    /* 필요 없는 공고·견적 문의 삭제 */
+    function delItem(key) {
+      var t = key.slice(0, 1), id = key.slice(2), d = db();
+      if (t === 'q') {
+        var q = d.quotes.filter(function (x) { return x.id === id; })[0]; if (!q) return;
+        I.modal('<div class="mh"><h3>견적 문의 삭제</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div><p><b>' + E(q.client) + '</b> 견적 문의를 지울까요? 지우면 되돌릴 수 없어요.</p><div class="mf"><button class="btn btn-o" data-close>취소</button><button class="btn btn-k" id="doDel"><i data-lucide="trash-2"></i>삭제</button></div>', function (m, close) {
+          I.icons(); $('#doDel', m).onclick = function () { db().quotes = db().quotes.filter(function (x) { return x.id !== id; }); I.save(); close(); sideCounts(); renderTabs(); renderList(); I.toast('견적 문의를 지웠어요.'); };
+        });
+        return;
+      }
+      var j = I.job(id); if (!j) return;
+      var keep = j.status === 'confirmed' || j.status === 'done';
+      I.modal('<div class="mh"><h3>공고 삭제</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div><p><b>' + E(j.title) + '</b> 공고를 지울까요?</p>' +
+        (keep ? '<p class="note">확정·완료된 행사라 정산 기록은 남겨 두고 목록·달력에서만 숨겨요.</p>' : j.apps.length ? '<p class="note">신청한 작가 ' + j.apps.length + '명의 신청도 함께 사라져요. 지우면 되돌릴 수 없어요.</p>' : '<p class="note">지우면 되돌릴 수 없어요.</p>') +
+        '<div class="mf"><button class="btn btn-o" data-close>취소</button><button class="btn btn-k" id="doDel"><i data-lucide="trash-2"></i>삭제</button></div>', function (m, close) {
+        I.icons(); $('#doDel', m).onclick = function () {
+          if (keep) { j.hidden = true; j.deleted = I.stamp(); } else db().jobs = db().jobs.filter(function (x) { return x.id !== id; });
+          if (cur === id) { cur = null; history.replaceState(null, '', location.pathname); }
+          I.save(); close(); sideCounts(); renderTabs(); renderList(); renderDetail(); I.toast('공고를 지웠어요.');
+        };
+      });
+    }
+    $('#jobList').addEventListener('keydown', function (e) { var x = e.target.closest('[data-del]'); if (x && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); delItem(x.dataset.del); } });
     $('#jobList').addEventListener('click', function (e) {
+      var x = e.target.closest('[data-del]'); if (x) { e.preventDefault(); e.stopPropagation(); delItem(x.dataset.del); return; }
       var b = e.target.closest('[data-j]'), q = e.target.closest('[data-q]');
       if (q) { newJob(q.dataset.q); return; }
       if (!b) return; cur = b.dataset.j; history.replaceState(null, '', '#' + cur); renderList(); renderDetail();
