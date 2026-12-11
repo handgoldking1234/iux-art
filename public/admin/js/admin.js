@@ -198,10 +198,11 @@
           '<td><div class="who">' + I.avatar(a) + '<div><b>' + E(a.name) + '</b><small>만 ' + I.age(a.birth) + '세 · ★ ' + (I.rating(a) || '-') + '</small></div></div></td>' +
           '<td>' + (sk ? '<span class="chip">' + I.skill(sk.k).n + ' <b>' + I.years(sk.since) + '년차</b></span>' : '-') + '</td>' +
           '<td>' + a.regions.join(', ') + '</td>' +
+          '<td>' + (rest ? '<span class="badge st-rest">휴식 대상</span>' : appState(p, j)) + (j.status === 'done' && p.s === 'selected' ? revCell(j, a) : '') + '</td>' +
+
           '<td class="r">' + I.count(a.id) + '회</td>' +
           '<td class="r">' + (I.streak(a.id) ? '<span class="' + (rest ? 'warn-t' : '') + '">' + I.streak(a.id) + '회</span>' : '-') + '</td>' +
-          '<td class="num">' + p.at.slice(5) + '</td>' +
-          '<td>' + (rest ? '<span class="badge st-rest">휴식 대상</span>' : appState(p, j)) + (j.status === 'done' && p.s === 'selected' ? revCell(j, a) : '') + '</td></tr>';
+          '<td class="num">' + p.at.slice(5) + '</td>' + '</tr>';
       }).join('');
       box.innerHTML = '<div class="card jd">' +
         '<div class="head"><div><p>' + I.badge(I.JOB_STATE, j.status) + ' <span class="chip">' + I.skillsText(j) + '</span> ' + (j.photoOk ? '<span class="badge st-ok">사진 홍보 동의</span>' : '<span class="badge st-done">사진 홍보 미동의</span>') + (I.postsOf(j.id).length ? ' <a class="chip" href="photos.html#' + j.id + '">현장 후기 ' + I.postsOf(j.id).length + '건</a>' : '') + (j.status === 'done' && I.postsOf(j.id).length ? ' <a class="chip" href="reports.html#' + j.id + '">결과 리포트 · ' + I.REPORT_STATE[I.reportOf(j.id).state === 'sent' ? 'sent' : 'draft'][0] + '</a>' : '') + '</p><h2 style="margin-top:8px">' + E(j.title) + '</h2><p class="muted" style="margin-top:2px">' + E(j.client) + ' · 공고 ' + j.posted + '</p></div>' +
@@ -214,7 +215,7 @@
           '<button class="btn btn-o btn-s" id="editJob"><i data-lucide="pencil"></i>공고 수정</button>' +
           '<button class="btn btn-o btn-s" id="noticeAgain"><i data-lucide="megaphone"></i>공고 다시 알리기</button>' +
           '<button class="btn btn-y btn-s" id="confirmPick"><i data-lucide="send"></i>확정하고 알림 보내기</button></div></div>' : '<p class="sec-t">신청·선정 작가</p>') +
-        (apps.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="c" style="width:40px"></th><th class="c">순번</th><th>작가</th><th>기술·연차</th><th>지역</th><th class="r">총 참여</th><th class="r">연속</th><th>신청 시각</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        (apps.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="c" style="width:40px"></th><th class="c">순번</th><th>작가</th><th>기술·연차</th><th>지역</th><th>상태</th><th class="r">총 참여</th><th class="r">연속</th><th>신청 시각</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
           : '<div class="empty-s card" style="border-style:dashed"><i data-lucide="inbox"></i>아직 신청한 작가가 없어요.</div>') +
         ((j.extra || []).length ? '<p class="sec-t">명단에 없는 작가 (운영팀만 봐요)</p><div class="list">' + j.extra.map(function (x) { return '<div class="li"><span class="t"><b>' + E(x.name) + '</b><small>' + E(x.tel || '연락처 없음') + (x.at ? ' · ' + E(x.at) + ' 추가' : '') + '</small></span>' + (x.tel ? '<a class="btn btn-o btn-s" href="tel:' + E(String(x.tel).replace(/[^0-9+]/g, '')) + '"><i data-lucide="phone"></i>전화</a>' : '') + '</div>'; }).join('') + '</div>' : '') +
         (editable ? '<p class="note">· 순번은 신청 시각 순서입니다. 선착순은 순번대로 모집 인원만큼 자동 선택합니다.<br>· 최근 ' + db().settings.restWindow + '일 안에 연속 ' + db().settings.restCount + '회 이상 확정된 작가는 <b>휴식 대상</b>으로 표시되고 자동 선정에서 빠집니다. 직접 체크하면 확인 후 선정할 수 있어요.</p>' : '') +
