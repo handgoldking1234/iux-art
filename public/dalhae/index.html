@@ -542,5 +542,6 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',(
   els.forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*.92)return;const k=Math.max(0,[...el.parentElement.children].indexOf(el));el.style.setProperty('--d',(k%4)*90+'ms');el.classList.add('rv','pre');io.observe(el);});
 })();
 </script>
+<script src="/js/track.js" defer></script>
 </body>
 </html>

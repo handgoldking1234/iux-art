@@ -1,4 +1,7 @@
 /* IUX ART 관리자 — 페이지별 화면 (시안용 간단 스크립트) */
+
+/* 관리자 화면을 연 브라우저는 홈페이지 방문 집계(유입 분석)에서 뺌 */
+try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
 (function () {
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
@@ -1792,7 +1795,103 @@
     render();
   }
 
-  var PAGES = { estimates: estimates, inquiries: inquiries, schedule: schedule, reports: reports, photos: photos, dashboard: dashboard, jobs: jobs, artists: artists, notify: notify, settlement: settlement, stats: stats, settings: settings };
+
+  /* =========================================================
+     유입 분석: 홈페이지 방문 (유입 경로·기기·지역·페이지)
+     ========================================================= */
+  function visits() {
+    var server = window.__IUX_MODE === 'admin', days = 30, cache = {};
+    var P = [[1, '오늘'], [7, '최근 7일'], [30, '최근 30일'], [90, '최근 90일']];
+    var DEV = { mobile: ['smartphone', '모바일'], tablet: ['tablet', '태블릿'], pc: ['monitor', 'PC'] };
+    var SRC_IC = { '네이버 검색': 'search', '네이버 광고': 'badge-dollar-sign', '네이버 블로그': 'pen-line', '네이버 카페': 'coffee', '구글': 'search', '카카오톡': 'message-circle', '인스타그램': 'instagram', '직접 방문': 'mouse-pointer-click', '페이스북': 'facebook', '유튜브': 'youtube' };
+    var PG = { '/': '메인', '/index.html': '메인', '/quote.html': '견적 문의', '/faq.html': '자주 묻는 질문', '/about.html': '회사 소개', '/artists.html': '작가 소개', '/event.html': '프로그램', '/review.html': '후기' };
+    var pct = function (n, t) { return t ? Math.round(n / t * 100) : 0; };
+    var mmss = function (ms) { var s = Math.round(ms / 1000); return s < 60 ? s + '초' : Math.floor(s / 60) + '분 ' + (s % 60) + '초'; };
+    var pname = function (p, t) { return PG[p] || (t ? String(t).split(/[|—·-]/)[0].trim() : '') || p; };
+
+    function sample(dn) {
+      var rnd = (function () { var x = 7; return function () { x = (x * 16807) % 2147483647; return x / 2147483647; }; })();
+      var daily = [], t = new Date(); for (var i = dn - 1; i >= 0; i--) { var d = new Date(t.getTime() - i * 86400e3), v = 8 + Math.round(rnd() * 22); daily.push([d.toISOString().slice(0, 10), v, v + Math.round(rnd() * 5), v * 2 + Math.round(rnd() * 10)]); }
+      var tv = daily.reduce(function (a, x) { return a + x[1]; }, 0), ts = daily.reduce(function (a, x) { return a + x[2]; }, 0), tp = daily.reduce(function (a, x) { return a + x[3]; }, 0);
+      var sp = function (arr) { var w = arr.reduce(function (a, x) { return a + x[1]; }, 0); return arr.map(function (x) { return [x[0], Math.round(ts * x[1] / w)]; }); };
+      return { demo: true, days: dn, kpi: { visitors: tv, sessions: ts, views: tp, avgDur: 74000, bounce: 58, inquiries: Math.max(1, Math.round(ts / 60)), inquiriesAll: Math.max(1, Math.round(ts / 50)) }, daily: daily,
+        source: sp([['네이버 검색', 38], ['직접 방문', 22], ['네이버 블로그', 14], ['카카오톡', 11], ['네이버 광고', 6], ['구글', 4], ['인스타그램', 3], ['기타 사이트', 2]]),
+        device: sp([['mobile', 62], ['pc', 34], ['tablet', 4]]), os: sp([['Android', 40], ['Windows', 32], ['iOS', 24], ['macOS', 4]]), browser: sp([['네이버 앱', 30], ['Chrome', 28], ['카카오톡', 14], ['Safari', 12], ['Samsung Internet', 8], ['Whale', 5], ['Edge', 3]]),
+        region: sp([['경기', 34], ['서울', 30], ['인천', 8], ['부산', 5], ['대구', 4], ['충남', 4], ['경북', 3], ['대전', 3], ['경남', 3], ['전남', 2]]), city: sp([['서울', 30], ['성남', 6], ['수원', 5], ['인천', 8], ['과천', 3], ['고양', 4], ['용인', 4]]), geoSessions: ts,
+        pages: [['/', '메인', Math.round(tp * .35)], ['/quote.html', '견적 문의', Math.round(tp * .12)], ['/event-caricature.html', '캐리커처 출장 이벤트', Math.round(tp * .1)], ['/faq.html', '자주 묻는 질문', Math.round(tp * .07)], ['/event-facepainting.html', '페이스페인팅 출장 이벤트', Math.round(tp * .06)]],
+        landing: [['/', '메인', Math.round(ts * .55)], ['/event-caricature.html', '캐리커처 출장 이벤트', Math.round(ts * .15)], ['/news-story-01.html', '현장 이야기', Math.round(ts * .08)]],
+        refs: [['m.search.naver.com', Math.round(ts * .26)], ['search.naver.com', Math.round(ts * .12)], ['blog.naver.com', Math.round(ts * .1)], ['m.blog.naver.com', Math.round(ts * .05)], ['google.com', Math.round(ts * .04)]],
+        keywords: [], utm: [], hours: [0, 0, 0, 0, 0, 1, 2, 4, 8, 14, 16, 15, 11, 13, 15, 14, 12, 9, 7, 8, 9, 7, 4, 2],
+        recent: [{ at: new Date().toISOString(), source: '네이버 검색', ref: 'm.search.naver.com', device: 'mobile', os: 'Android', browser: '네이버 앱', region: '경기', city: '성남', land: '/', pages: 4, dur: 182000 }, { at: new Date(Date.now() - 3600e3).toISOString(), source: '카카오톡', ref: '', device: 'mobile', os: 'iOS', browser: '카카오톡', region: '서울', city: '서울', land: '/quote.html', pages: 2, dur: 64000 }] };
+    }
+    function load() {
+      if (cache[days]) return Promise.resolve(cache[days]);
+      if (!server) return Promise.resolve(cache[days] = sample(days));
+      return fetch('/api/admin/visits?days=' + days, { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (o) { if (o.error) throw new Error(o.error); return (cache[days] = o); });
+    }
+    var hb = function (arr, total, name) {
+      var max = Math.max.apply(null, arr.map(function (x) { return x[1]; }).concat([1]));
+      return arr.length ? arr.map(function (x) { return '<div class="hbar vs-hb"><span title="' + E(x[0]) + '">' + (name ? name(x[0]) : E(x[0])) + '</span><span class="tr"><i style="width:' + (x[1] / max * 100) + '%"></i></span><span class="r">' + x[1] + '<small> · ' + pct(x[1], total) + '%</small></span></div>'; }).join('') : '<p class="muted" style="padding:8px 0">아직 기록이 없어요.</p>';
+    };
+    function render(o) {
+      var K = o.kpi, T = K.sessions;
+      var srcIc = function (n) { return '<i data-lucide="' + (SRC_IC[n] || 'globe') + '" class="vs-ic"></i>' + E(n); };
+      var maxD = Math.max.apply(null, o.daily.map(function (x) { return x[1]; }).concat([1]));
+      var showLbl = o.daily.length <= 31 ? (o.daily.length > 14 ? 5 : 1) : 15;
+      var dev = ['mobile', 'tablet', 'pc'].map(function (k) { var x = o.device.filter(function (d) { return d[0] === k; })[0]; return [k, x ? x[1] : 0]; });
+      var dT = dev.reduce(function (a, x) { return a + x[1]; }, 0);
+      var maxH = Math.max.apply(null, o.hours.concat([1]));
+      var top3 = o.source.slice(0, 3).map(function (x) { return E(x[0]) + ' ' + pct(x[1], T) + '%'; }).join(' · ');
+      $('#vsBody').innerHTML =
+        (o.demo ? '<p class="demo"><i data-lucide="info"></i><span>미리보기라 <b>예시 숫자</b>예요. 운영 사이트(art.iux.kr/admin)에서는 실제 방문 기록이 보여요.</span></p>' : '') +
+        '<div class="grid g4">' +
+          '<div class="card kpi"><p class="k"><i data-lucide="users"></i>방문자</p><p class="v">' + K.visitors.toLocaleString() + '<small>명</small></p><p class="s">같은 기기는 한 명으로 셈</p></div>' +
+          '<div class="card kpi"><p class="k"><i data-lucide="log-in"></i>방문 수</p><p class="v">' + K.sessions.toLocaleString() + '<small>회</small></p><p class="s">페이지뷰 ' + K.views.toLocaleString() + ' · 1회 평균 ' + (T ? (K.views / T).toFixed(1) : 0) + '쪽</p></div>' +
+          '<div class="card kpi"><p class="k"><i data-lucide="timer"></i>평균 머문 시간</p><p class="v" style="font-size:24px">' + mmss(K.avgDur) + '</p><p class="s">한 쪽만 보고 나감 ' + K.bounce + '%</p></div>' +
+          '<div class="card kpi"><p class="k"><i data-lucide="inbox"></i>견적 문의</p><p class="v">' + K.inquiries + '<small>건</small></p><p class="s">방문 100회당 ' + (T ? (K.inquiries / T * 100).toFixed(1) : 0) + '건' + (K.inquiriesAll > K.inquiries ? ' · 다른 문의 ' + (K.inquiriesAll - K.inquiries) + '건' : '') + '</p></div>' +
+        '</div>' +
+        '<div class="card" style="margin-top:16px"><div class="vs-h"><h2><i data-lucide="bar-chart-3"></i>날짜별 방문자</h2><small class="muted">' + E(o.daily.length ? o.daily[0][0] + ' ~ ' + o.daily[o.daily.length - 1][0] : '') + (top3 ? ' · 많이 들어온 곳: ' + top3 : '') + '</small></div>' +
+          '<div class="vs-days">' + o.daily.map(function (x, i) { return '<div class="vs-day" title="' + x[0] + ' · 방문자 ' + x[1] + '명 · 방문 ' + x[2] + '회 · 페이지뷰 ' + x[3] + '"><b>' + (x[1] || '') + '</b><i style="height:' + Math.max(2, x[1] / maxD * 100) + '%"></i><small>' + (i % showLbl === 0 || i === o.daily.length - 1 ? x[0].slice(5).replace('-', '/') : '') + '</small></div>'; }).join('') + '</div></div>' +
+        '<div class="grid g21" style="margin-top:16px">' +
+          '<div class="card"><h2><i data-lucide="route"></i>유입 경로 <small class="muted">방문 수 기준</small></h2><div style="margin-top:10px">' + hb(o.source, T, srcIc) + '</div></div>' +
+          '<div class="card"><h2><i data-lucide="monitor-smartphone"></i>기기</h2>' +
+            '<div class="vs-dev">' + dev.map(function (x) { return '<div><i data-lucide="' + DEV[x[0]][0] + '"></i><b>' + pct(x[1], dT) + '%</b><small>' + DEV[x[0]][1] + ' ' + x[1] + '회</small></div>'; }).join('') + '</div>' +
+            '<div class="vs-stack">' + dev.map(function (x) { return x[1] ? '<i class="d-' + x[0] + '" style="width:' + pct(x[1], dT) + '%"></i>' : ''; }).join('') + '</div>' +
+            '<p class="sec-t" style="margin:16px 0 4px">브라우저·앱</p>' + hb(o.browser.slice(0, 6), T) +
+            '<p class="sec-t" style="margin:12px 0 4px">운영체제</p>' + hb(o.os.slice(0, 5), T) + '</div>' +
+        '</div>' +
+        '<div class="grid g2" style="margin-top:16px">' +
+          '<div class="card"><h2><i data-lucide="map-pin"></i>지역 (시·도)</h2>' + (o.geoSessions < T ? '<p class="muted" style="font-size:12px;margin-top:4px">지역은 ' + E(o.regionFrom || '') + '부터 기록해요. 그 전 방문 ' + (T - o.geoSessions) + '회는 빠져 있어요. 휴대폰은 통신사 위치라 실제와 다를 수 있어요.</p>' : '<p class="muted" style="font-size:12px;margin-top:4px">접속 위치 기준이라 대략이에요. 휴대폰은 통신사 위치로 잡힐 수 있어요.</p>') + '<div style="margin-top:8px">' + hb(o.region, o.geoSessions) + '</div></div>' +
+          '<div class="card"><h2><i data-lucide="building-2"></i>도시</h2><div style="margin-top:10px">' + hb(o.city.slice(0, 10), o.geoSessions) + '</div></div>' +
+        '</div>' +
+        '<div class="grid g2" style="margin-top:16px">' +
+          '<div class="card"><h2><i data-lucide="file-text"></i>많이 본 페이지</h2><div style="margin-top:10px">' + hb(o.pages.map(function (x) { return [pname(x[0], x[1]) + '|' + x[0], x[2]]; }), K.views, function (k) { var a = k.split('|'); return '<a href="' + E(a[1]) + '" target="_blank" rel="noopener">' + E(a[0]) + '</a>'; }) + '</div></div>' +
+          '<div class="card"><h2><i data-lucide="door-open"></i>처음 들어온 페이지</h2><div style="margin-top:10px">' + hb(o.landing.map(function (x) { return [pname(x[0], x[1]) + '|' + x[0], x[2]]; }), T, function (k) { var a = k.split('|'); return '<a href="' + E(a[1]) + '" target="_blank" rel="noopener">' + E(a[0]) + '</a>'; }) + '</div></div>' +
+        '</div>' +
+        '<div class="grid g2" style="margin-top:16px">' +
+          '<div class="card"><h2><i data-lucide="link"></i>들어온 사이트 주소</h2><div style="margin-top:10px">' + hb(o.refs, T) + '</div>' +
+            (o.keywords.length ? '<p class="sec-t" style="margin:12px 0 4px">검색어</p>' + hb(o.keywords, T) : '<p class="muted" style="font-size:12px;margin-top:8px">검색어는 네이버·구글이 대부분 넘겨주지 않아요. 네이버 서치어드바이저에서 볼 수 있어요.</p>') +
+            (o.utm.length ? '<p class="sec-t" style="margin:12px 0 4px">홍보 링크(UTM)</p>' + hb(o.utm, T) : '') + '</div>' +
+          '<div class="card"><h2><i data-lucide="clock"></i>시간대 <small class="muted">방문 수</small></h2><div class="vs-hrs">' + o.hours.map(function (n, h) { return '<div title="' + h + '시 · ' + n + '회"><i style="height:' + Math.max(2, n / maxH * 100) + '%"></i><small>' + (h % 3 === 0 ? h : '') + '</small></div>'; }).join('') + '</div>' +
+            '<p class="muted" style="font-size:12px;margin-top:8px">가장 많은 시간: ' + (function () { var m = o.hours.indexOf(Math.max.apply(null, o.hours)); return Math.max.apply(null, o.hours) ? m + '시~' + (m + 1) + '시' : '-'; })() + '</p></div>' +
+        '</div>' +
+        '<h2 style="font-size:16px;margin:28px 0 12px">최근 방문</h2>' +
+        '<div class="tbl-wrap"><table class="tbl" style="min-width:720px"><thead><tr><th>시각</th><th>유입 경로</th><th>기기</th><th>지역</th><th>처음 본 페이지</th><th class="r">본 쪽수</th><th class="r">머문 시간</th></tr></thead><tbody>' +
+          (o.recent.length ? o.recent.map(function (x) { var t = new Date(x.at), tt = ('0' + (t.getMonth() + 1)).slice(-2) + '/' + ('0' + t.getDate()).slice(-2) + ' ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+            return '<tr><td class="num">' + tt + '</td><td><b>' + E(x.source) + '</b>' + (x.ref ? '<br><small class="muted">' + E(x.ref) + '</small>' : '') + '</td><td>' + (DEV[x.device] || ['', x.device])[1] + '<br><small class="muted">' + E([x.os, x.browser].filter(Boolean).join(' · ')) + '</small></td><td>' + E([x.region, x.city && x.city !== x.region ? x.city : ''].filter(Boolean).join(' ') || '-') + '</td><td>' + E(pname(x.land, '')) + '<br><small class="muted">' + E(x.land) + '</small></td><td class="r">' + x.pages + '</td><td class="r">' + (x.dur ? mmss(x.dur) : '-') + '</td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">아직 기록이 없어요.</td></tr>') +
+        '</tbody></table></div>' +
+        '<p class="note">· 방문자는 같은 휴대폰·컴퓨터 브라우저를 한 명으로 세요. 30분 넘게 쉬었다 다시 오면 새 방문으로 세요.<br>· 관리자 화면을 연 브라우저는 집계에서 빠져요 (내 방문 제외).' + (o.legacy ? '<br>· ' + E(o.regionFrom || '') + ' 전 기록은 studio(IUX Cloud) 방문 통계에서 가져왔어요. 이때는 내 방문도 섞여 있을 수 있어요.' : '') + '</p>';
+      I.icons();
+    }
+    function draw() {
+      $('#vsTabs').innerHTML = P.map(function (p) { return '<button class="tab' + (days === p[0] ? ' on' : '') + '" data-d="' + p[0] + '">' + p[1] + '</button>'; }).join('');
+      load().then(render).catch(function (e) { $('#vsBody').innerHTML = '<div class="card empty-s"><i data-lucide="alert-triangle"></i>불러오지 못했어요. ' + E(e.message || '') + '</div>'; I.icons(); });
+    }
+    $('#vsTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (!b) return; days = +b.dataset.d; draw(); });
+    draw();
+  }
+
+  var PAGES = { visits: visits, estimates: estimates, inquiries: inquiries, schedule: schedule, reports: reports, photos: photos, dashboard: dashboard, jobs: jobs, artists: artists, notify: notify, settlement: settlement, stats: stats, settings: settings };
   if (PAGES[page]) PAGES[page]();
   sideCounts();
   I.icons();

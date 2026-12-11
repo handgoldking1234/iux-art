@@ -63,3 +63,27 @@ create table if not exists iuxart.pw_resets (  -- 비밀번호 재설정 링크 
   used_at     timestamptz
 );
 alter table iuxart.pw_resets enable row level security;
+
+create table if not exists iuxart.visits (    -- 홈페이지 방문 기록 (유입 분석). IP는 저장하지 않음
+  id          bigserial primary key,
+  at          timestamptz not null default now(),
+  vid         text,                   -- 브라우저별 임의 번호 (개인 식별 정보 아님)
+  sid         text,                   -- 방문(세션) 번호
+  path        text,
+  title       text,
+  landing     boolean not null default false,  -- 이 방문의 첫 페이지
+  source      text,                   -- 유입 경로 (네이버 검색·네이버 블로그·구글·카카오톡·직접 방문 …)
+  ref_host    text,
+  keyword     text,
+  utm         text,
+  device      text,                   -- mobile · tablet · pc
+  os          text,
+  browser     text,
+  screen      text,
+  country     text,
+  region      text,                   -- 시·도 (접속 IP 기준 대략)
+  city        text,
+  dur         integer                 -- 머문 시간(ms)
+);
+create index if not exists visits_at_idx on iuxart.visits (at);
+alter table iuxart.visits enable row level security;
