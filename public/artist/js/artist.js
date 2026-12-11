@@ -503,7 +503,7 @@
         if (window.__IUX_MODE === 'artist') {
           var x = new XMLHttpRequest(); x.open('POST', '/api/artist/tax', false); x.setRequestHeader('Content-Type', 'application/json');
           x.send(JSON.stringify(biz ? { kind: 'biz', bizNo: $('#tB').value.replace(/\D/g, ''), bank: bank, account: acc, holder: hold } : { kind: 'rrn', rrn: $('#tR1').value + $('#tR2').value, bank: bank, account: acc, holder: hold }));
-          if (x.status !== 200) { I.toast('정산 정보를 저장하지 못했어요. 다시 시도해 주세요.'); return; }
+          if (x.status !== 200) { var why = ''; try { why = JSON.parse(x.responseText).error || ''; } catch (er) {} I.toast(why ? '정산 정보를 저장하지 못했어요: ' + why : '정산 정보를 저장하지 못했어요. 다시 시도해 주세요.'); return; }
         }
         if (!biz) $('#tR2').value = '';
         I.save(); render(); I.toast('정산 정보를 저장했어요. 보류된 정산이 지급 대기로 바뀝니다.');
