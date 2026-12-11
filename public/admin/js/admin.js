@@ -1195,7 +1195,9 @@
             var t = j || { id: 'j' + (Date.now() % 1e6), mode: 'direct', posted: I.stamp(), deadline: '', apps: [], src: 'schedule' };
             var before = j ? I.selOf(j) : [], old = j ? { d: I.period(j), tm: j.time, p: j.place, n: j.need, f: j.fee } : null;
             t.title = $('#sc_t', m).value.trim(); t.client = $('#sc_c', m).value.trim(); t.clientName = $('#sc_cn', m).value.trim(); t.clientTel = $('#sc_ct', m).value.trim(); t.clientEmail = $('#sc_ce', m).value.trim();
-            t.skill = $('#sc_s', m).value; t.region = $('#sc_r', m).value; t.need = n; t.start = d1; t.end = d2; t.time = tm; t.hours = Math.round(h * 10) / 10;
+            t.skill = $('#sc_s', m).value;
+            if (!(t.skills && t.skills.length > 1 && t.skills.indexOf(t.skill) > -1)) { t.skills = [t.skill]; t.needs = {}; t.needs[t.skill] = n; }
+            t.region = $('#sc_r', m).value; t.need = n; t.start = d1; t.end = d2; t.time = tm; t.hours = Math.round(h * 10) / 10;
             t.artistNames = names.join(', '); t.place = $('#sc_p', m).value.trim(); t.memo = $('#sc_m', m).value.trim(); t.photoOk = $('#sc_ph', m).checked;
             t.fee = +$('#sc_f', m).value || I.quoteFee(t.skill, h, n, I.days(d1, d2));
             /* 배정: 고른 작가는 확정, 빠진 작가는 직접 등록이면 지우고 공고였으면 미선정으로 */
@@ -1309,7 +1311,7 @@
           (shots.length ? '<div class="pv-shots" style="margin-top:10px">' + shots.slice(0, 8).map(function (s) { return '<img src="' + I.src(s) + '" alt="">'; }).join('') + '</div>' : '')
           : '<p class="muted">' + (canRec ? '아직 현장 기록이 없어요. 행사 중이나 끝난 뒤 사진과 후기를 올려 주세요.' : live(j) ? '행사 전날부터 현장 기록을 올릴 수 있어요.' : '작가 모집이 끝나 확정되면 현장 기록을 올릴 수 있어요.') + '</p>') +
         '<div class="mf">' + (!P.length && j.mode === 'direct' ? '<button type="button" class="btn btn-o" id="scDel">삭제</button>' : '') +
-        (j.mode === 'direct' ? '<button type="button" class="btn btn-o" id="scEdit"><i data-lucide="pencil"></i>수정</button>' : '<a class="btn btn-o" href="jobs.html#' + j.id + '"><i data-lucide="megaphone"></i>공고 보기</a>') +
+        '<button type="button" class="btn btn-o" id="scEdit"><i data-lucide="pencil"></i>내용 수정</button>' + (j.mode === 'direct' ? '' : '<a class="btn btn-o" href="jobs.html#' + j.id + '"><i data-lucide="megaphone"></i>공고 보기</a>') +
         (isHold(j) || j.status === 'confirmed' ? '<button type="button" class="btn btn-o" id="scCancel"><i data-lucide="circle-x"></i>취소 처리</button>' : '') +
         (j.status === 'cancel' ? '<button type="button" class="btn btn-o" id="scReopen"><i data-lucide="rotate-ccw"></i>다시 협의 중으로</button>' : '') +
         (isHold(j) ? '<button type="button" class="btn btn-y" id="scConfirm"><i data-lucide="calendar-check"></i>확정하기</button>' : '') +
