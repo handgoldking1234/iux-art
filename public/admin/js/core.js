@@ -46,7 +46,7 @@ var IUX = (function () {
   var unitPrice = function (k, h, color) { var s = skill(k), a = color && s.pc4 ? s.pc4 : s.p4, b = color && s.pc6 ? s.pc6 : s.p6; if (h <= 4) return a; if (h <= 6) return b; return b + Math.ceil(h - 6) * Math.round((b - a) / 2); };
   var quoteFee = function (k, h, need, d, color) { return unitPrice(k, h, color) * (need || 1) * (d || 1); };
   /* 작가 1명 몫 = 업체 견적 ÷ 인원 × 배분 비율(기본 70%) */
-  var artistPay = function (j) { return Math.round(j.fee / Math.max(1, j.need) * (db.settings.share || 70) / 100 / 1000) * 1000; };
+  var artistPay = function (j) { if (j.fee == null && j.pay != null) return j.pay; return Math.round(j.fee / Math.max(1, j.need) * (db.settings.share || 70) / 100 / 1000) * 1000; };
   /* 'staff' = 운영자가 직접 올린 현장 기록 (스케줄 메뉴). 작가 목록에는 들어가지 않음 */
   var STAFF = { id: 'staff', name: '운영팀', staff: true, skills: [], regions: [], status: 'staff', portfolio: [] };
   var artist = function (id) { if (id === 'staff') return STAFF; for (var i = 0; i < db.artists.length; i++) if (db.artists[i].id === id) return db.artists[i]; return null; };
@@ -94,7 +94,7 @@ var IUX = (function () {
       j.apps.forEach(function (p) {
         if (p.s !== 'selected') return;
         var a = artist(p.a); if (!a) return;
-        var d = days(j.start, j.end), rate = Math.round(j.fee / Math.max(1, j.need));
+        var d = days(j.start, j.end), rate = j.fee == null ? 0 : Math.round(j.fee / Math.max(1, j.need));
         var pay = artistPay(j), tr = transport(j) * d, gross = pay + tr;
         var tax = a.tax === 'freelancer' ? Math.floor(gross * db.settings.taxRate / 100 / 10) * 10 : 0;
         var key = j.id + ':' + a.id, paidAt = db.paid[key];
