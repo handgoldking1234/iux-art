@@ -300,8 +300,9 @@
         '<form class="form" id="nj">' +
         '<div class="f2"><div class="fld"><label for="nj_t">행사명<i>*</i></label><input class="inp" id="nj_t" required value="' + (ej ? E(ej.title) : q ? E(q.client.split(' ')[0] + ' ' + I.skill(q.skill).n + ' 행사') : '') + '"></div>' +
         '<div class="fld"><label for="nj_c">업체<i>*</i></label><input class="inp" id="nj_c" required value="' + (q ? E(q.client) : '') + '"></div></div>' +
-        '<div class="f3"><div class="fld"><label for="nj_s">모집 항목 (프로그램)<i>*</i></label><select class="sel" id="nj_s">' + opt(d.skills, q ? q.skill : 'caricature', 'k', 'n') + '</select></div>' +
-        '<div class="fld"><label for="nj_r">지역<i>*</i></label><select class="sel" id="nj_r">' + opt(d.regions, q ? q.region : '서울') + '</select></div>' +
+        '<div class="fld"><span class="lb">고객이 원하는 프로그램<i>*</i></span><input type="hidden" id="nj_s" value="' + E(q ? q.skill : 'caricature') + '"><div class="togs">' +
+          d.skills.map(function (k) { return '<label class="tog"><input type="radio" name="nj_sk" value="' + E(k.k) + '"' + (k.k === (q ? q.skill : 'caricature') ? ' checked' : '') + ' onchange="this.form.querySelector(\'#nj_s\').value=this.value"><span>' + E(k.n) + '</span></label>'; }).join('') + '</div></div>' +
+        '<div class="f2"><div class="fld"><label for="nj_r">지역<i>*</i></label><select class="sel" id="nj_r">' + opt(d.regions, q ? q.region : '서울') + '</select></div>' +
         '<div class="fld"><label for="nj_n">섭외 작가 수<i>*</i></label><input class="inp" id="nj_n" type="number" min="1" required value="' + (q ? q.need : 1) + '"></div></div>' +
         '<div class="f3"><div class="fld"><label for="nj_d1">시작일<i>*</i></label><input class="inp" id="nj_d1" type="date" required value="' + (q ? q.start : '') + '"></div>' +
         '<div class="fld"><label for="nj_d2">종료일</label><input class="inp" id="nj_d2" type="date" value="' + (q ? q.end : '') + '"></div>' +
