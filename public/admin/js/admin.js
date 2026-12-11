@@ -1177,9 +1177,9 @@
           var info = function () {
             var sk = $('#sc_s', m).value, n = +$('#sc_n', m).value || 1, d1 = $('#sc_d1', m).value, d2 = $('#sc_d2', m).value || d1, h = hoursOf($('#sc_tm', m).value) || 4;
             var dd = d1 && d2 >= d1 ? I.days(d1, d2) : 1, auto = I.quoteFee(sk, h, n, dd);
-            $('#sc_f', m).placeholder = I.won(auto) + ' (단가표 기준)';
+            $('#sc_f', m).placeholder = '원 (입력하지 않으면 비워 둬요)';
             var fee = +$('#sc_f', m).value || auto, picked = $$('#sc_a input:checked', m).length + nameList($('#sc_an', m).value).length;
-            $('#sc_info', m).innerHTML = '하루 ' + h + '시간 × ' + dd + '일 · 작가 ' + n + '명' + (picked ? ' (배정 ' + picked + '명)' : '') + ' · 업체 견적 <b>' + I.won(fee) + '</b>';
+            $('#sc_info', m).innerHTML = '하루 ' + h + '시간 × ' + dd + '일 · 작가 ' + n + '명' + (picked ? ' (배정 ' + picked + '명)' : '') + (+$('#sc_f', m).value ? ' · 업체 견적 <b>' + I.won(fee) + '</b>' : '');
           };
           arts(); info();
           $$('input[name=sc_st]', m).forEach(function (r) { r.addEventListener('change', stH); });
@@ -1201,7 +1201,7 @@
             if (!(t.skills && t.skills.length > 1 && t.skills.indexOf(t.skill) > -1)) { t.skills = [t.skill]; t.needs = {}; t.needs[t.skill] = n; }
             t.region = $('#sc_r', m).value; t.need = n; t.start = d1; t.end = d2; t.time = tm; t.hours = Math.round(h * 10) / 10;
             t.artistNames = names.join(', '); t.place = $('#sc_p', m).value.trim(); t.memo = $('#sc_m', m).value.trim(); t.photoOk = $('#sc_ph', m).checked;
-            t.fee = +$('#sc_f', m).value || I.quoteFee(t.skill, h, n, I.days(d1, d2));
+            t.fee = Math.max(0, +$('#sc_f', m).value || 0);
             /* 배정: 고른 작가는 확정, 빠진 작가는 직접 등록이면 지우고 공고였으면 미선정으로 */
             t.apps = t.apps.filter(function (p) { return pick.indexOf(p.a) > -1 || p.s !== 'selected' || t.mode !== 'direct'; }).map(function (p) { if (p.s === 'selected' && pick.indexOf(p.a) < 0) p.s = 'rejected'; return p; });
             pick.forEach(function (a) { var p = t.apps.filter(function (x) { return x.a === a; })[0]; if (p) p.s = 'selected'; else t.apps.push({ a: a, at: I.stamp(), s: 'selected' }); });
