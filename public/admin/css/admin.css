@@ -640,3 +640,4 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .nj-needs .nd{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
 .nj-needs .nd .inp{width:64px;height:34px;text-align:center;padding:0 6px}
 .nj-needs .nd small{color:var(--ink-3);font-weight:600}
+#nj_n[readonly]{background:var(--soft);font-weight:800;cursor:default}
