@@ -92,12 +92,15 @@ var IUX = (function () {
       j.apps.forEach(function (p) {
         if (p.s !== 'selected') return;
         var a = artist(p.a); if (!a) return;
-        var d = days(j.start, j.end), rate = j.fee == null ? 0 : Math.round(j.fee / Math.max(1, j.need));
-        var pay = artistPay(j), tr = transport(j) * d, gross = pay + tr;
-        var tax = a.tax === 'freelancer' ? Math.floor(gross * db.settings.taxRate / 100 / 10) * 10 : 0;
+        /* 작가 지급액은 자동 계산하지 않고, 관리자가 행사 후 입력한 금액(j.pays[작가])만 쓴다 */
+        var d = days(j.start, j.end), rate = 0;
         var key = j.id + ':' + a.id, paidAt = db.paid[key];
-        var st = paidAt ? 'paid' : (j.status === 'done' ? (hasTaxInfo(a) ? 'due' : 'needinfo') : 'scheduled');
-        rows.push({ key: key, job: j, artist: a, days: d, hours: j.hours, rate: rate, pay: pay, transport: tr, gross: gross, tax: tax, net: gross - tax,
+        var set = j.pays && j.pays[a.id] != null && j.pays[a.id] !== '', pay = set ? +j.pays[a.id] || 0 : 0, tr = 0;
+        if (!set && paidAt && j.fee != null) { pay = artistPay(j) + transport(j) * d; set = true; } /* 예전에 이미 지급한 건은 그때 금액 유지 */
+        var gross = pay;
+        var tax = a.tax === 'freelancer' ? Math.floor(gross * db.settings.taxRate / 100 / 10) * 10 : 0;
+        var st = paidAt ? 'paid' : !set ? (j.status === 'done' ? 'needpay' : 'scheduled') : (hasTaxInfo(a) ? 'due' : 'needinfo');
+        rows.push({ key: key, job: j, artist: a, days: d, hours: j.hours, rate: rate, pay: pay, set: set, transport: tr, gross: gross, tax: tax, net: gross - tax,
           state: st, paidAt: paidAt || '', infoOk: hasTaxInfo(a) });
       });
     });
@@ -164,7 +167,7 @@ var IUX = (function () {
     return out;
   };
   var stars = function (v) { var n = Math.round(v); return '<span class="stars-v" aria-label="' + v + '점">' + '★★★★★'.slice(0, n) + '<i>' + '★★★★★'.slice(n) + '</i></span>'; };
-  var PAY_STATE = { paid: ['지급 완료', 'st-ok'], due: ['지급 대기', 'st-review'], needinfo: ['정산 정보 미등록', 'st-bad'], scheduled: ['행사 후 정산', 'st-done'] };
+  var PAY_STATE = { paid: ['지급 완료', 'st-ok'], due: ['지급 대기', 'st-review'], needinfo: ['정산 정보 미등록', 'st-bad'], scheduled: ['행사 후 정산', 'st-done'], needpay: ['금액 입력 전', 'st-done'] };
   var badge = function (map, k) { var v = map[k] || [k, '']; return '<span class="badge ' + v[1] + '">' + v[0] + '</span>'; };
   var skillChips = function (a) {
     return a.skills.map(function (s) { return '<span class="chip">' + esc(skill(s.k).n) + ' <b>' + years(s.since) + '년차</b></span>'; }).join('');

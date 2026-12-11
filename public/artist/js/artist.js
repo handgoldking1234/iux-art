@@ -115,7 +115,7 @@
     function header() {
       var a = I.artist(me), rest = a.status === 'active' && I.isRest(a.id);
       var S = I.settlements().filter(function (r) { return r.artist.id === a.id; });
-      var due = S.filter(function (r) { return r.state !== 'paid'; }).reduce(function (s, r) { return s + r.net; }, 0);
+      var due = S.filter(function (r) { return r.state !== 'paid'; }).reduce(function (s, r) { return s + r.gross; }, 0);
       var up = I.selectedJobs(a.id).filter(function (j) { return j.status === 'confirmed'; }).length;
       $('#meCard').innerHTML = '<div class="prof">' + I.avatar(a, 'lg') + '<div><h2 style="font-size:20px">' + E(a.name) + ' 작가님 ' + (rest ? '<span class="badge st-rest">휴식 기간</span>' : I.badge(I.ART_STATE, a.status)) + '</h2><div class="chips" style="margin-top:6px">' + I.skillChips(a) + '</div></div></div>' +
         '<div class="mstat"><div><span>총 참여</span><b>' + I.count(a.id) + '회</b></div><div><span>예정 행사</span><b>' + up + '건</b></div><div><span>받을 정산</span><b>' + I.won(due) + '</b></div></div>';
@@ -141,7 +141,6 @@
       open.sort(function (x, y) { return fit(y) - fit(x); });
       return open.length ? '<div class="jobs">' + open.map(function (j) {
         var p = j.apps.filter(function (x) { return x.a === a.id; })[0], ok = fit(j);
-        var per = I.artistPay(j);
         var near = a.regions.indexOf(j.region) > -1;
         var btn;
         if (a.status !== 'active') btn = '<button class="btn btn-o" disabled>승인 후 신청 가능</button>';
@@ -150,7 +149,7 @@
         else btn = '<button class="btn btn-y" data-apply="' + j.id + '"><i data-lucide="hand"></i>참석 신청</button>';
         var order = p ? j.apps.slice().sort(function (x, y) { return x.at < y.at ? -1 : 1; }).map(function (x) { return x.a; }).indexOf(a.id) + 1 : 0;
         return '<article class="job' + (ok ? '' : ' dim') + '"><div class="jt"><span class="chip">' + I.skill(j.skill).n + '</span><span class="badge ' + (j.mode === 'fcfs' ? 'st-open">선착순' : 'st-review">운영자 선정') + '</span>' + (near ? '<span class="badge st-ok">내 활동 지역</span>' : '') + '</div>' +
-          '<h3>' + E(j.title) + '</h3><dl><dt>일정</dt><dd class="num">' + I.period(j) + ' · ' + j.time + '</dd><dt>장소</dt><dd>' + E(j.place) + '</dd><dt>모집</dt><dd>' + j.need + '명 · 현재 신청 ' + j.apps.length + '명</dd><dt>지급</dt><dd><b>' + I.won(per) + '</b> <small class="muted">세전 · 1인</small></dd><dt>마감</dt><dd class="num">' + j.deadline + '</dd></dl>' +
+          '<h3>' + E(j.title) + '</h3><dl><dt>일정</dt><dd class="num">' + I.period(j) + ' · ' + j.time + '</dd><dt>장소</dt><dd>' + E(j.place) + '</dd><dt>모집</dt><dd>' + j.need + '명 · 현재 신청 ' + j.apps.length + '명</dd><dt>마감</dt><dd class="num">' + j.deadline + '</dd></dl>' +
           (p ? '<p class="mine">내 신청 순번 <b>' + order + '번째</b> · ' + p.at.slice(5) + '</p>' : '') + '<div class="jb">' + btn + '</div></article>';
       }).join('') + '</div>' : '<div class="card empty-s"><i data-lucide="inbox"></i>지금 모집 중인 공고가 없어요. 새 공고가 올라오면 알림톡으로 알려드려요.</div>';
     }
@@ -254,12 +253,13 @@
         });
     }
     function payTab() {
+      /* 작가에게는 언제 일했는지와 관리자가 입력한 지급액만 보여 준다 */
       var a = I.artist(me), R = I.settlements().filter(function (r) { return r.artist.id === a.id; });
-      var sum = function (k, f) { return R.filter(f || function () { return true; }).reduce(function (s, r) { return s + r[k]; }, 0); };
-      return '<div class="grid g3" style="margin-bottom:14px"><div class="card kpi"><p class="k">지급 완료</p><p class="v">' + I.man(sum('net', function (r) { return r.state === 'paid'; })) + '<small>원</small></p></div><div class="card kpi"><p class="k">지급 대기</p><p class="v">' + I.man(sum('net', function (r) { return r.state === 'due' || r.state === 'needinfo'; })) + '<small>원</small></p></div><div class="card kpi"><p class="k">행사 후 정산</p><p class="v">' + I.man(sum('net', function (r) { return r.state === 'scheduled'; })) + '<small>원</small></p></div></div>' +
-        (R.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>행사</th><th class="r">근무</th><th class="r">지급 총액</th><th class="r">' + (a.tax === 'freelancer' ? '원천징수 3.3%' : '세금계산서') + '</th><th class="r">실지급액</th><th>상태</th></tr></thead><tbody>' + R.map(function (r) {
-          return '<tr><td><b>' + E(r.job.title) + '</b><br><small class="muted num">' + I.period(r.job) + '</small></td><td class="r">' + r.days + '일 × ' + r.hours + 'h</td><td class="r">' + I.won(r.gross) + '</td><td class="r">' + (r.tax ? '-' + I.won(r.tax) : '발행 필요') + '</td><td class="r"><b>' + I.won(r.net) + '</b></td><td>' + I.badge(I.PAY_STATE, r.state) + (r.paidAt ? '<br><small class="muted num">' + r.paidAt + '</small>' : '') + '</td></tr>';
-        }).join('') + '</tbody></table></div><p class="note">입금 계좌: ' + E(a.bank + ' ' + a.account) + ' · 계좌 변경은 고객센터로 문의해 주세요.</p>' : '<div class="card empty-s"><i data-lucide="wallet"></i>정산 내역이 없어요.</div>');
+      var sum = function (f) { return R.filter(f).reduce(function (s, r) { return s + r.gross; }, 0); };
+      return '<div class="grid g2" style="margin-bottom:14px"><div class="card kpi"><p class="k">지급 완료</p><p class="v">' + I.man(sum(function (r) { return r.state === 'paid'; })) + '<small>원</small></p></div><div class="card kpi"><p class="k">지급 예정</p><p class="v">' + I.man(sum(function (r) { return r.state !== 'paid'; })) + '<small>원</small></p></div></div>' +
+        (R.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>일한 날</th><th>행사</th><th class="r">지급액</th><th>상태</th></tr></thead><tbody>' + R.map(function (r) {
+          return '<tr><td class="num">' + I.period(r.job) + '</td><td><b>' + E(r.job.title) + '</b></td><td class="r">' + (r.set ? '<b>' + I.won(r.gross) + '</b>' : '<small class="muted">행사 후 안내</small>') + '</td><td>' + I.badge(I.PAY_STATE, r.state === 'needpay' ? 'scheduled' : r.state) + (r.paidAt ? '<br><small class="muted num">' + r.paidAt + '</small>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div><p class="note">지급액은 세전 금액이에요.' + (a.tax === 'freelancer' ? ' 프리랜서는 3.3% 원천징수 후 입금됩니다.' : ' 개인사업자는 세금계산서 발행 후 입금됩니다.') + '<br>입금 계좌: ' + E(a.bank + ' ' + a.account) + ' · 계좌 변경은 고객센터로 문의해 주세요.</p>' : '<div class="card empty-s"><i data-lucide="wallet"></i>정산 내역이 없어요.</div>');
     }
     var editing = false, pfDraft = null;
     var pfSrc = function (p) { return /^(data:|https?:|\/)/.test(p) ? p : '../images/' + p + '.jpg'; };
