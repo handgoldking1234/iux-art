@@ -233,7 +233,7 @@ var IUX = (function () {
     var now = new Date(), stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + '00Z';
     var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IUX ART//Schedule//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + esc2(calName || 'IUX ART 일정'), 'X-WR-TIMEZONE:Asia/Seoul'];
     list.forEach(function (ev) {
-      var m = String(ev.time || '').match(/(\d+):(\d+)\s*~\s*(\d+):(\d+)/), d = toDate(ev.start), last = toDate(ev.end || ev.start), n = 0;
+      var m = String(ev.time || '').match(/(\d+):(\d+)\s*[~\-–—〜～]\s*(\d+):(\d+)/), d = toDate(ev.start), last = toDate(ev.end || ev.start), n = 0;
       while (d <= last && n < 60) {
         var day = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
         L.push('BEGIN:VEVENT', 'UID:' + ev.uid + '-' + day + '@art.iux.kr', 'DTSTAMP:' + stamp);
