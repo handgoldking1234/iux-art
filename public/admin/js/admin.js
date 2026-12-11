@@ -1493,7 +1493,55 @@
     var h = location.hash.slice(1); if (h && I.job(h)) { ym = I.job(h).start.slice(0, 7); render(); detail(h); }
   }
 
-  var PAGES = { schedule: schedule, reports: reports, photos: photos, dashboard: dashboard, jobs: jobs, artists: artists, notify: notify, settlement: settlement, stats: stats, settings: settings };
+  /* =========================================================
+     견적 문의함
+     ========================================================= */
+  function inquiries() {
+    var ST = { new: ['새 문의', 'st-review'], talk: ['상담 중', 'st-open'], won: ['고객 확정', 'st-ok'], lost: ['무산', 'st-done'] };
+    var items = [], filter = 'all';
+    var server = window.__IUX_MODE === 'admin';
+    function load() {
+      if (server) {
+        return fetch('/api/admin/inquiries', { cache: 'no-store', credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (o) { items = o.items || []; });
+      }
+      var st = db().inqState || {};
+      items = (db().quotes || []).map(function (q) { return { id: q.id, at: q.at, kind: '행사 견적 문의', data: { org: q.client, name: q.name, tel: q.tel, mail: q.email, date: q.start, date_end: q.end, time: q.time, place: q.place, people: q.need, prog: q.progs || [I.skill(q.skill).n], msg: q.memo }, state: st[q.id] || 'new' }; });
+      return Promise.resolve();
+    }
+    function jobOf(d) { return db().jobs.filter(function (j) { return !j.hidden && (j.client || '') === (d.org || d.name || '') && j.start === d.date; })[0]; }
+    function quoteOf(d) { return (db().quotes || []).filter(function (q) { return q.client === (d.org || d.name) && q.start === d.date; })[0]; }
+    function render() {
+      var cnt = { all: items.length }; Object.keys(ST).forEach(function (k) { cnt[k] = items.filter(function (x) { return x.state === k; }).length; });
+      $('#iqTabs').innerHTML = [['all', '전체']].concat(Object.keys(ST).map(function (k) { return [k, ST[k][0]]; })).map(function (t) { return '<button class="tab' + (filter === t[0] ? ' on' : '') + '" data-f="' + t[0] + '">' + t[1] + '<span class="n">' + (cnt[t[0]] || 0) + '</span></button>'; }).join('');
+      var L = items.filter(function (x) { return filter === 'all' || x.state === filter; });
+      $('#iqList').innerHTML = L.length ? L.map(function (x) {
+        var d = x.data || {}, j = jobOf(d), q = quoteOf(d), at = String(x.at || '').replace('T', ' ').slice(0, 16);
+        if (server && /Z$|\+/.test(String(x.at))) { var t = new Date(x.at); at = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2) + ' ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2); }
+        var progs = [].concat(d.prog || []).join(', ');
+        var row = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + v + '</dd>' : ''; };
+        return '<div class="card iq"><div class="iq-h"><div><span class="badge ' + ST[x.state][1] + '">' + ST[x.state][0] + '</span> <b>' + E(d.org || d.name || '이름 없음') + '</b><small class="muted"> · ' + E(x.kind) + ' · 접수 ' + E(at) + '</small></div>' +
+          '<select class="sel" data-st="' + E(x.id) + '" style="width:auto;height:34px">' + Object.keys(ST).map(function (k) { return '<option value="' + k + '"' + (x.state === k ? ' selected' : '') + '>' + ST[k][0] + '</option>'; }).join('') + '</select></div>' +
+          '<dl class="sc-dl">' + row('프로그램', E(progs)) + row('행사일', E((d.date || '') + (d.date_end && d.date_end !== d.date ? ' ~ ' + d.date_end : '') + (d.time ? ' · ' + d.time : ''))) + row('장소', E(d.place || '')) + row('인원', d.people ? E(d.people) + '명' : '') +
+          row('담당자', E([d.name, d.tel, d.mail].filter(Boolean).join(' · '))) + row('행사 종류', E(d.evtype || '')) + row('내용', E(d.msg || '').replace(/\n/g, '<br>')) + '</dl>' +
+          '<div class="iq-f">' + (j ? '<a class="btn btn-o btn-s" href="jobs.html#' + j.id + '"><i data-lucide="megaphone"></i>올린 공고 보기 · ' + I.badge(I.JOB_STATE, j.status) + '</a>' : q ? '<a class="btn btn-y btn-s" href="jobs.html#new-' + q.id + '"><i data-lucide="megaphone"></i>공고로 올리기</a>' : '<span class="muted" style="font-size:13px">공고로 올리지 않았어요</span>') + '</div></div>';
+      }).join('') : '<div class="card empty-s"><i data-lucide="inbox"></i>문의가 없어요.</div>';
+      I.icons();
+      var nb = $('[data-cnt="inq"]'); if (nb) { nb.textContent = cnt.new || 0; nb.hidden = !cnt.new; }
+    }
+    $('#iqTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
+    $('#iqList').addEventListener('change', function (e) {
+      var s = e.target.closest('[data-st]'); if (!s) return;
+      var id = s.dataset.st, v = s.value, x = items.filter(function (y) { return y.id === id; })[0]; if (!x) return;
+      x.state = v;
+      if (server) fetch('/api/admin/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ id: id, state: v }) }).then(function (r) { if (!r.ok) I.toast('상태를 저장하지 못했어요.'); });
+      else { db().inqState = db().inqState || {}; db().inqState[id] = v; I.save(); }
+      render(); I.toast('상태를 ' + ST[v][0] + '(으)로 바꿨어요.');
+    });
+    $('#iqList').innerHTML = '<div class="card empty-s">불러오는 중…</div>';
+    load().then(render).catch(function () { $('#iqList').innerHTML = '<div class="card empty-s">문의를 불러오지 못했어요. 새로고침해 주세요.</div>'; });
+  }
+
+  var PAGES = { inquiries: inquiries, schedule: schedule, reports: reports, photos: photos, dashboard: dashboard, jobs: jobs, artists: artists, notify: notify, settlement: settlement, stats: stats, settings: settings };
   if (PAGES[page]) PAGES[page]();
   sideCounts();
   I.icons();

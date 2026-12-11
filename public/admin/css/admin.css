@@ -665,3 +665,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .jc-x:hover{background:var(--soft);color:var(--bad,#d33)}
 .jc-x{font-size:20px;line-height:1;font-weight:400}
 .sc-ev .ev-st.cr{background:#E5484D;color:#fff}
+
+/* 견적 문의함 */
+.iq{padding:18px 20px;margin-bottom:12px}
+.iq-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.iq-h b{font-size:16px}
+.iq-f{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
