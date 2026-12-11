@@ -3,7 +3,7 @@ import { q, tx, Tx } from './db';
 import { uploadAll } from './storage';
 
 export const VERSION = 9;
-const LISTS = ['artists', 'jobs', 'quotes', 'posts', 'reviews'] as const;
+const LISTS = ['artists', 'jobs', 'quotes', 'posts', 'reviews', 'estimates'] as const;
 const MAX_LOGS = 1000;
 
 export type State = Record<string, any>;
@@ -16,7 +16,7 @@ const idOf = (coll: string, x: any) => (coll === 'reviews' ? reviewId(x) : Strin
 export async function loadState(t?: Tx): Promise<State> {
   const run: Tx['q'] = t ? (s, p) => t.q(s, p) : q;
   const rows = await run<{ coll: string; id: string; data: any }>('select coll, id, data from iuxart.docs');
-  const s: State = { version: VERSION, skills: [], regions: [], settings: {}, artists: [], jobs: [], quotes: [], posts: [], reviews: [], logs: [], paid: {}, reports: {}, rev: 0 };
+  const s: State = { version: VERSION, skills: [], regions: [], settings: {}, artists: [], jobs: [], quotes: [], posts: [], reviews: [], estimates: [], logs: [], paid: {}, reports: {}, rev: 0 };
   const ord: Record<string, Map<any, number>> = {};
   for (const r of rows) {
     const d = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
@@ -47,7 +47,8 @@ export async function writeState(t: Tx, s: State, opts: { keepArtists?: boolean 
   for (const k of ['skills', 'regions', 'settings']) if (s[k] !== undefined) await put(t, 'meta', k, s[k]);
   await put(t, 'meta', 'logs', (s.logs || []).slice(0, MAX_LOGS));
   for (const c of LISTS) {
-    const items: any[] = s[c] || [];
+    if (!Array.isArray(s[c])) continue; /* 화면이 모르는 목록(예: 예전 화면)은 건드리지 않음 */
+    const items: any[] = s[c];
     const ids = items.map((x) => idOf(c, x));
     for (let i = 0; i < items.length; i++) await put(t, c, ids[i], { ...items[i], _o: i });
     if (!(c === 'artists' && opts.keepArtists)) await t.q('delete from iuxart.docs where coll = $1 and not (id = any($2::text[]))', [c, ids]);

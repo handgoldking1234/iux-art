@@ -1590,7 +1590,89 @@
     load().then(render).catch(function () { $('#iqList').innerHTML = '<div class="card empty-s">문의를 불러오지 못했어요. 새로고침해 주세요.</div>'; });
   }
 
-  var PAGES = { inquiries: inquiries, schedule: schedule, reports: reports, photos: photos, dashboard: dashboard, jobs: jobs, artists: artists, notify: notify, settlement: settlement, stats: stats, settings: settings };
+  /* =========================================================
+     견적서 보관함
+     ========================================================= */
+  var EST_SEED = [
+    { id: 'e-sup1218', no: 'IUX-20261201-01', at: '2026-12-01', to: '주식회사 숲플랜컴퍼니', ref: '여인호 예술감독님', tel: '', mail: '', title: '페이스페인팅 출장 이벤트',
+      start: '2026-12-18', end: '2026-12-18', time: '15:00 스탠바이 (작가 14:00 도착) · 15:00~20:00', place: '연회장 앞 로비', vat: 'sep',
+      items: [{ n: '페이스페인팅 출장 운영', d: '작가 2명 · 5시간 운영 · 재료·도구 포함', q: 2, u: '명', p: 225000 }],
+      notes: '15:00 체크인부터 참석자가 몰릴 것을 고려해 스탠바이 시간에 맞춰 바로 운영\n대상: 행사 참석자 (주로 어린이) · 예상 참여 약 240명 이상 · 어린이용 순한 물감\n행사 전체 시간이 확정되면 다시 견적 (시간 연장: 작가 1명·1시간당 +75,000원)\n추가 옵션(부가세 별도): 글리터 타투 +120,000원 / 응원 도안 +50,000원 / 헤나 타투 +200,000원\n수도권 기준 금액, 지방 출장 시 교통비 추가\n현장 준비: 테이블 2개(또는 긴 테이블 1개), 의자 4개, 조명 어두우면 콘센트 1구\n견적일로부터 14일간 유효' },
+    { id: 'e-nul0226', no: 'IUX-20261208-01', at: '2026-12-08', to: '늘봄기획대행사', ref: '임서정 님', tel: '', mail: '', title: '울진 후포항 지역 축제 캐리커처·페이스페인팅',
+      start: '2027-02-26', end: '2027-03-01', time: '매일 11:00~20:00 (4일간)', place: '울진 후포항 왕돌초광장', vat: 'sep',
+      items: [{ n: '포인트 캐리커처 (타로카드 서비스)', d: '작가 2명 × 4일 · 재료·도구 포함', q: 8, u: '명·일', p: 400000 }, { n: '페이스페인팅', d: '작가 2명 × 4일 · 재료·도구 포함', q: 8, u: '명·일', p: 400000 }],
+      notes: '작가 1인 일당 400,000원 기준 (1인 × 4일 = 1,600,000원)\n포인트 캐리커처 2명(타로카드 서비스 포함) / 페이스페인팅 2명 — 총 4명 운영\n지방 출장(울진) 일정으로 작가 교통비·숙박비는 별도 협의\n현장에 부스별 테이블·의자, 전원(콘센트) 준비, 야외 운영 시 천막 필요\n행사 일정·운영 시간이 바뀌면 다시 견적\n견적일로부터 14일간 유효' }
+  ];
+  function estimates() {
+    var d = db();
+    if (!d.estimates) d.estimates = [];
+    if (!d.settings.estSeeded) { EST_SEED.forEach(function (e) { if (!d.estimates.some(function (x) { return x.id === e.id; })) d.estimates.push(JSON.parse(JSON.stringify(e))); }); d.settings.estSeeded = true; I.save(); }
+    var sumOf = function (e) { return (e.items || []).reduce(function (s, it) { return s + (+it.q || 0) * (+it.p || 0); }, 0); };
+    var period = function (e) { return e.start === e.end || !e.end ? e.start : e.start + ' ~ ' + e.end; };
+    var jobOf = function (e) { return db().jobs.filter(function (j) { return !j.hidden && j.client === e.to && j.start === e.start; })[0]; };
+    function render() {
+      var L = db().estimates.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+      $('#esList').innerHTML = L.length ? L.map(function (e) {
+        var sum = sumOf(e), j = jobOf(e);
+        return '<div class="card iq"><div class="iq-h"><div><b>' + E(e.to) + '</b><small class="muted"> · ' + E(e.no || '') + ' · 견적일 ' + E(e.at) + '</small></div><b class="num" style="font-size:18px">' + I.won(sum) + ' <small class="muted" style="font-size:12px">' + (e.vat === 'inc' ? '부가세 포함' : '부가세 별도') + '</small></b></div>' +
+          '<dl class="sc-dl"><dt>행사</dt><dd>' + E(e.title || '') + '</dd><dt>일정</dt><dd>' + E(period(e)) + (e.time ? ' · ' + E(e.time) : '') + '</dd><dt>장소</dt><dd>' + E(e.place || '') + '</dd>' + (e.ref ? '<dt>참조</dt><dd>' + E(e.ref) + '</dd>' : '') +
+          '<dt>내역</dt><dd>' + (e.items || []).map(function (it) { return E(it.n) + ' · ' + E(it.d || '') + ' · ' + it.q + (it.u || '') + ' × ' + I.won(+it.p) + ' = <b>' + I.won(it.q * it.p) + '</b>'; }).join('<br>') + '</dd></dl>' +
+          '<div class="iq-f"><button class="btn btn-o btn-s" data-ev="' + e.id + '"><i data-lucide="eye"></i>견적서 보기·인쇄</button><button class="btn btn-o btn-s" data-ee="' + e.id + '"><i data-lucide="pencil"></i>수정</button>' + (j ? '<a class="btn btn-o btn-s" href="jobs.html#' + j.id + '"><i data-lucide="megaphone"></i>연결된 행사 · ' + I.badge(I.JOB_STATE, j.status) + '</a>' : '') + '<button class="btn btn-o btn-s" data-ed="' + e.id + '" style="margin-left:auto;color:#d33">삭제</button></div></div>';
+      }).join('') : '<div class="card empty-s"><i data-lucide="file-text"></i>저장한 견적서가 없어요.</div>';
+      I.icons();
+    }
+    function view(e) {
+      var sum = sumOf(e), vat = e.vat === 'inc' ? 0 : Math.round(sum * 0.1);
+      var html = '<div class="es-doc"><p class="es-no">No : ' + E(e.no || '') + '</p><h1>견 적 서</h1>' +
+        '<div class="es-top"><div><p>' + E(e.at.replace(/-/g, '. ')) + '</p><p class="es-to"><b>' + E(e.to) + '</b> 귀하</p>' + (e.ref ? '<p>참조 : ' + E(e.ref) + '</p>' : '') + '<p style="margin-top:10px">아래와 같이 견적합니다.</p></div>' +
+        '<table class="es-sup"><tr><th>상호</th><td>다마유 (IUX ART)</td></tr><tr><th>대표</th><td>손금왕</td></tr><tr><th>사업자번호</th><td>424-41-01509</td></tr><tr><th>연락처</th><td>010-9033-1491 · art@iux.kr</td></tr></table></div>' +
+        '<p class="es-total">합계 금액 : <b>' + I.won(sum) + '</b> (' + (e.vat === 'inc' ? '부가세 포함' : '부가세 별도') + ')</p>' +
+        '<table class="es-items"><thead><tr><th>품목</th><th>내용</th><th>수량</th><th>단가</th><th>금액</th></tr></thead><tbody>' + (e.items || []).map(function (it) { return '<tr><td>' + E(it.n) + '</td><td>' + E(it.d || '') + '</td><td class="c">' + it.q + ' ' + E(it.u || '') + '</td><td class="r">' + I.won(+it.p) + '</td><td class="r">' + I.won(it.q * it.p) + '</td></tr>'; }).join('') + '</tbody>' +
+        '<tfoot><tr><th colspan="4">공급가액</th><td class="r">' + I.won(sum) + '</td></tr>' + (e.vat === 'inc' ? '' : '<tr><th colspan="4">부가세 (10%, 별도)</th><td class="r">' + I.won(vat) + '</td></tr><tr><th colspan="4">부가세 포함 시</th><td class="r">' + I.won(sum + vat) + '</td></tr>') + '</tfoot></table>' +
+        '<table class="es-ev"><tr><th>행사명</th><td>' + E(e.title || '') + '</td></tr><tr><th>행사일</th><td>' + E(period(e)) + '</td></tr><tr><th>시간</th><td>' + E(e.time || '') + '</td></tr><tr><th>장소</th><td>' + E(e.place || '') + '</td></tr></table>' +
+        (e.notes ? '<div class="es-notes"><b>특기사항</b>' + String(e.notes).split('\n').filter(Boolean).map(function (x) { return '<p>※ ' + E(x) + '</p>'; }).join('') + '</div>' : '') + '</div>';
+      I.modal('<div class="mh"><h3>견적서</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' + html +
+        '<div class="mf"><button class="btn btn-o" data-close>닫기</button><button class="btn btn-y" id="esPrint"><i data-lucide="printer"></i>인쇄·PDF</button></div>', function (m) {
+        m.querySelector('.modal-card').classList.add('wide'); I.icons();
+        $('#esPrint', m).onclick = function () { var w = window.open('', '_blank'); if (!w) { I.toast('팝업이 막혀 있어요. 팝업을 허용해 주세요.'); return; } w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>견적서 ' + E(e.to) + '</title><link rel="stylesheet" href="' + location.href.replace(/[^/]*$/, '') + 'css/admin.css"></head><body style="background:#fff;padding:24px">' + html + '<script>setTimeout(function(){print()},400)<\/script></body></html>'); w.document.close(); };
+      });
+    }
+    function edit(e) {
+      var isNew = !e; e = e || { id: 'e' + Date.now().toString(36), no: 'IUX-' + I.today.replace(/-/g, '') + '-01', at: I.today, to: '', ref: '', title: '', start: '', end: '', time: '', place: '', vat: 'sep', items: [{ n: '', d: '', q: 1, u: '명', p: 0 }], notes: '' };
+      var row = function (it, i) { return '<div class="es-row" data-i="' + i + '"><input class="inp" data-k="n" placeholder="품목" value="' + E(it.n) + '"><input class="inp" data-k="d" placeholder="내용 (예: 작가 2명 · 5시간)" value="' + E(it.d || '') + '"><input class="inp" data-k="q" type="number" min="0" value="' + it.q + '"><input class="inp" data-k="u" placeholder="단위" value="' + E(it.u || '') + '"><input class="inp" data-k="p" type="number" min="0" step="1000" value="' + it.p + '"><button type="button" class="x" data-rm="' + i + '" aria-label="줄 삭제">×</button></div>'; };
+      I.modal('<div class="mh"><h3>' + (isNew ? '견적서 추가' : '견적서 수정') + '</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div><form class="form" id="esF">' +
+        '<div class="f3"><div class="fld"><label>수신 (고객사)<i>*</i></label><input class="inp" id="es_to" required value="' + E(e.to) + '"></div><div class="fld"><label>참조</label><input class="inp" id="es_ref" value="' + E(e.ref || '') + '"></div><div class="fld"><label>견적일</label><input class="inp" id="es_at" type="date" value="' + E(e.at) + '"></div></div>' +
+        '<div class="f2"><div class="fld"><label>행사명</label><input class="inp" id="es_t" value="' + E(e.title || '') + '"></div><div class="fld"><label>견적 번호</label><input class="inp" id="es_no" value="' + E(e.no || '') + '"></div></div>' +
+        '<div class="f3"><div class="fld"><label>행사 시작일</label><input class="inp" id="es_d1" type="date" value="' + E(e.start || '') + '"></div><div class="fld"><label>종료일</label><input class="inp" id="es_d2" type="date" value="' + E(e.end || '') + '"></div><div class="fld"><label>시간</label><input class="inp" id="es_tm" value="' + E(e.time || '') + '"></div></div>' +
+        '<div class="fld"><label>장소</label><input class="inp" id="es_p" value="' + E(e.place || '') + '"></div>' +
+        '<div class="fld"><span class="lb">견적 내역 <small class="muted">품목 · 내용 · 수량 · 단위 · 단가</small></span><div id="esRows">' + e.items.map(row).join('') + '</div><button type="button" class="btn btn-o btn-s" id="esAdd" style="margin-top:6px">+ 줄 추가</button></div>' +
+        '<div class="fld"><span class="lb">부가세</span><div class="togs"><label class="tog"><input type="radio" name="es_v" value="sep"' + (e.vat !== 'inc' ? ' checked' : '') + '><span>별도</span></label><label class="tog"><input type="radio" name="es_v" value="inc"' + (e.vat === 'inc' ? ' checked' : '') + '><span>포함</span></label></div></div>' +
+        '<div class="fld"><label>특기사항 <small class="muted">한 줄에 하나씩</small></label><textarea class="inp" id="es_n" rows="5">' + E(e.notes || '') + '</textarea></div>' +
+        '<div class="mf"><button type="button" class="btn btn-o" data-close>취소</button><button class="btn btn-y" type="submit"><i data-lucide="check"></i>저장</button></div></form>', function (m, close) {
+        m.querySelector('.modal-card').classList.add('wide'); I.icons();
+        var read = function () { return $$('.es-row', m).map(function (r) { var g = function (k) { return r.querySelector('[data-k=' + k + ']').value; }; return { n: g('n').trim(), d: g('d').trim(), q: +g('q') || 0, u: g('u').trim(), p: +g('p') || 0 }; }); };
+        $('#esAdd', m).onclick = function () { var it = read(); it.push({ n: '', d: '', q: 1, u: '명', p: 0 }); $('#esRows', m).innerHTML = it.map(row).join(''); };
+        $('#esRows', m).addEventListener('click', function (ev) { var b = ev.target.closest('[data-rm]'); if (!b) return; var it = read(); it.splice(+b.dataset.rm, 1); if (!it.length) it.push({ n: '', d: '', q: 1, u: '명', p: 0 }); $('#esRows', m).innerHTML = it.map(row).join(''); });
+        $('#esF', m).onsubmit = function (ev) {
+          ev.preventDefault();
+          e.to = $('#es_to', m).value.trim(); e.ref = $('#es_ref', m).value.trim(); e.at = $('#es_at', m).value || I.today; e.title = $('#es_t', m).value.trim(); e.no = $('#es_no', m).value.trim();
+          e.start = $('#es_d1', m).value; e.end = $('#es_d2', m).value || e.start; e.time = $('#es_tm', m).value.trim(); e.place = $('#es_p', m).value.trim();
+          e.items = read().filter(function (x) { return x.n || x.p; }); e.vat = $('input[name=es_v]:checked', m).value; e.notes = $('#es_n', m).value;
+          if (isNew) db().estimates.push(e);
+          I.save(); close(); render(); I.toast('견적서를 저장했어요.');
+        };
+      });
+    }
+    $('#esNew').onclick = function () { edit(null); };
+    $('#esList').addEventListener('click', function (ev) {
+      var v = ev.target.closest('[data-ev]'), ed = ev.target.closest('[data-ee]'), dl = ev.target.closest('[data-ed]'), f = function (id) { return db().estimates.filter(function (x) { return x.id === id; })[0]; };
+      if (v) view(f(v.dataset.ev)); if (ed) edit(f(ed.dataset.ee));
+      if (dl) { var e = f(dl.dataset.ed); I.modal('<div class="mh"><h3>견적서를 지울까요?</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div><p><b>' + E(e.to) + '</b> · ' + E(e.no || '') + '</p><div class="mf"><button class="btn btn-y" data-close>아니요</button><button class="btn btn-o" id="esDel" style="color:#d33">삭제</button></div>', function (m, close) { $('#esDel', m).onclick = function () { db().estimates = db().estimates.filter(function (x) { return x !== e; }); I.save(); close(); render(); I.toast('견적서를 지웠어요.'); }; }); }
+    });
+    render();
+  }
+
+  var PAGES = { estimates: estimates, inquiries: inquiries, schedule: schedule, reports: reports, photos: photos, dashboard: dashboard, jobs: jobs, artists: artists, notify: notify, settlement: settlement, stats: stats, settings: settings };
   if (PAGES[page]) PAGES[page]();
   sideCounts();
   I.icons();

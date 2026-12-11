@@ -673,3 +673,21 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .iq-f{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
 .sc-cal .sc-d[data-day]{cursor:pointer}
 .sc-cal .sc-d[data-day]:hover{background:#FFFBEA}
+
+/* 견적서 */
+.es-row{display:grid;grid-template-columns:1.3fr 2fr 70px 70px 110px 28px;gap:6px;margin-bottom:6px;align-items:center}
+.es-row .inp{height:36px;padding:0 8px;font-size:13px}
+@media (max-width:720px){.es-row{grid-template-columns:1fr 1fr}.es-row [data-k=d]{grid-column:1/-1}}
+.es-doc{font-size:13px;color:#121212;background:#fff}
+.es-doc h1{text-align:center;font-size:26px;letter-spacing:.4em;text-decoration:underline double;margin:4px 0 18px}
+.es-no{font-size:11px;color:#666}
+.es-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.es-to{font-size:16px;margin-top:6px}
+.es-doc table{border-collapse:collapse;width:100%}
+.es-doc th,.es-doc td{border:1px solid #999;padding:6px 8px;text-align:left}
+.es-doc th{background:#f2f2f2;font-weight:700;white-space:nowrap}
+.es-sup{width:auto!important;max-width:340px}
+.es-total{margin:16px 0 8px;font-size:15px}
+.es-items{margin-bottom:12px}.es-items .r{text-align:right}.es-items .c{text-align:center}.es-items tfoot th{text-align:right}
+.es-ev{margin-bottom:12px}.es-ev th{width:90px}
+.es-notes p{margin:3px 0;font-size:12.5px}
