@@ -116,7 +116,7 @@
     var todo = [];
     d.jobs.forEach(function (j) { if (j.hidden) return; (j.apps || []).forEach(function (p) { if (p.s === 'selected' && p.cancelReq) { var ar = I.artist(p.a); todo.push(['r', 'calendar-x', '작가 확정 취소 요청', (ar ? ar.name : '') + ' · ' + j.title + ' · ' + I.period(j), 'jobs.html#' + j.id]); } }); });
     d.quotes.forEach(function (q) { todo.push(['y', 'inbox', '견적 문의 → 공고 전환', q.client + ' · ' + I.skill(q.skill).n + ' ' + q.need + '명', 'jobs.html#new-' + q.id]); });
-    d.jobs.filter(function (j) { return j.status === 'hold' && j.end >= I.today; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }).forEach(function (j) { var l = (j.hist || []).slice(-1)[0]; todo.push(['y', 'hourglass', '컨펌 대기', j.title + ' · ' + I.period(j) + (l ? ' · 최근 연락 ' + l.at.slice(5, 10) : ''), 'schedule.html#' + j.id]); });
+    d.jobs.filter(function (j) { return j.status === 'hold' && j.end >= I.today; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }).forEach(function (j) { var l = (j.hist || []).slice(-1)[0]; todo.push(['y', 'hourglass', '예정', j.title + ' · ' + I.period(j) + (l ? ' · 최근 연락 ' + l.at.slice(5, 10) : ''), 'schedule.html#' + j.id]); });
     review.forEach(function (j) { todo.push(['y', 'user-check', '작가 선정 필요', j.title + ' · 신청 ' + j.apps.length + '명 / 모집 ' + j.need + '명', 'jobs.html#' + j.id]); });
     I.needReview().forEach(function (x) { todo.push(['b', 'star', '작가 평가', x.a.name + ' · ' + x.j.title, 'jobs.html#' + x.j.id]); });
     pend.forEach(function (a) { todo.push(['b', 'user-plus', '작가 등록 승인', a.name + ' · ' + a.skills.map(function (s) { return I.skill(s.k).n; }).join(', '), 'artists.html#' + a.id]); });
@@ -157,17 +157,20 @@
   /* =========================================================
      공고·섭외
      ========================================================= */
-  /* 잘못 확정했을 때: 확정 → 예정. 선정됐던 작가는 '신청' 상태로 남겨 둠 */
+  /* 잘못 확정했을 때: 확정 전 단계로. 공고로 뽑은 행사는 공고(선정 대기/모집 중)로, 공고 없이 바로 확정한 일정은 예정으로 */
   function backToHold(j, done) {
-    I.modal('<div class="mh"><h3>예정으로 되돌릴까요?</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' +
+    var toJob = !(j.mode === 'direct' && j.src === 'schedule');
+    var nm = toJob ? '공고(' + ((j.apps || []).length ? '선정 대기' : '모집 중') + ')' : '예정';
+    I.modal('<div class="mh"><h3>확정을 취소할까요?</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' +
       '<p><b>' + E(j.title) + '</b><br><span class="muted">' + I.period(j) + ' · ' + E(j.time) + '</span></p>' +
-      '<p class="note" style="margin-top:10px">확정을 풀고 <b>예정</b>(고객 확정 전)으로 바꿔요. 작가 포털에서 이 일정이 빠지고, 선정됐던 작가는 신청 상태로 남아요.</p>' +
-      '<div class="mf"><button type="button" class="btn btn-o" data-close>그대로 두기</button><button type="button" class="btn btn-y" id="bhYes"><i data-lucide="undo-2"></i>예정으로 되돌리기</button></div>', function (m, close) {
+      '<p class="note" style="margin-top:10px">확정을 풀고 <b>' + nm + '</b>로 되돌려요. 작가 포털에서 이 일정이 빠지고, 선정됐던 작가는 신청 상태로 남아 다시 고를 수 있어요.</p>' +
+      '<div class="mf"><button type="button" class="btn btn-o" data-close>그대로 두기</button><button type="button" class="btn btn-y" id="bhYes"><i data-lucide="undo-2"></i>' + nm + '로 되돌리기</button></div>', function (m, close) {
       I.icons();
       $('#bhYes', m).onclick = function () {
         (j.apps || []).forEach(function (p) { if (p.s === 'selected') { p.s = 'applied'; delete p.cancelReq; } });
-        j.status = 'hold'; I.hist(j, 'state', '확정 취소 → 예정으로 되돌림');
-        I.save(); close(); sideCounts(); if (done) done(); I.toast('예정으로 되돌렸어요.');
+        j.status = toJob ? ((j.apps || []).some(function (p) { return p.s === 'applied'; }) ? 'review' : 'open') : 'hold';
+        I.hist(j, 'state', '확정 취소 → ' + nm + '로 되돌림');
+        I.save(); close(); sideCounts(); if (done) done(j); I.toast(nm + '로 되돌렸어요.');
       };
     });
   }
@@ -227,7 +230,7 @@
         (editable ? '<div class="mode" role="group" aria-label="선정 방식"><button data-mode="fcfs" class="' + (j.mode === 'fcfs' ? 'on' : '') + '">선착순</button><button data-mode="pick" class="' + (j.mode === 'pick' ? 'on' : '') + '">직접 선택</button></div>' : '<span class="chip">' + (j.mode === 'fcfs' ? '선착순' : '직접 선택') + '</span>') + '</div>' +
         '<dl class="dl"><div><dt>행사 기간</dt><dd class="num">' + I.period(j) + ' (' + dd + '일)</dd></div><div><dt>진행 시간</dt><dd>' + j.time + ' · ' + j.hours + '시간</dd></div><div><dt>장소</dt><dd>' + E(j.place) + '</dd></div><div><dt>모집 마감</dt><dd class="num">' + j.deadline + '</dd></div>' +
         '<div><dt>모집 항목</dt><dd>' + I.jobSkills(j).map(function (k) { return '<span class="chip" style="font-size:13px;margin:0 4px 4px 0">' + I.skill(k).n + (k === 'caricature' ? (j.color ? ' 컬러' : ' 흑백') : '') + (j.needs && j.needs[k] ? ' <b>' + j.needs[k] + '명</b>' : '') + '</span>'; }).join('') + '<br>총 ' + j.need + '명</dd></div><div><dt>작가 지급 합계</dt><dd class="num">' + (paidSum(j) == null ? '<small class="muted">행사 후 정산에서 입력</small>' : I.won(paidSum(j))) + '</dd></div><div style="grid-column:span 2"><dt>업체 견적</dt><dd class="num">' + (j.fee ? I.won(j.fee) + ' <small class="muted">부가세 별도</small>' : '<small class="muted">공고 수정에서 입력</small>') + '</dd></div></dl>' +
-        (j.status === 'confirmed' || j.status === 'done' ? '<div class="chg-bar">' + (j.status === 'confirmed' ? '<button class="btn btn-o btn-s" id="backHold"><i data-lucide="undo-2"></i>예정으로 되돌리기</button>' : '') + '<button class="btn btn-o btn-s" id="editJob2"><i data-lucide="pencil"></i>공고 수정</button>' + (j.status === 'confirmed' ? '<button class="btn btn-o btn-s" id="chgCrew"><i data-lucide="user-round-pen"></i>작가 변경</button>' : '') + '</div>' : '') +
+        (j.status === 'confirmed' || j.status === 'done' ? '<div class="chg-bar">' + (j.status === 'confirmed' ? '<button class="btn btn-o btn-s" id="backHold"><i data-lucide="undo-2"></i>확정 취소 · 이전으로</button>' : '') + '<button class="btn btn-o btn-s" id="editJob2"><i data-lucide="pencil"></i>공고 수정</button>' + (j.status === 'confirmed' ? '<button class="btn btn-o btn-s" id="chgCrew"><i data-lucide="user-round-pen"></i>작가 변경</button>' : '') + '</div>' : '') +
         (editable ? '<div class="pickbar"><p class="sum">선택 <b id="pkN">0</b> / ' + j.need + '명</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
           (j.mode === 'fcfs' ? '<button class="btn btn-o btn-s" id="autoPick"><i data-lucide="zap"></i>선착순 자동 선정</button>' : '') +
           '<button class="btn btn-o btn-s" id="editJob"><i data-lucide="pencil"></i>공고 수정</button>' +
@@ -261,7 +264,7 @@
         };
       });
       if ($('#editJob2')) $('#editJob2').onclick = function () { newJob(null, j); };
-      if ($('#backHold')) $('#backHold').onclick = function () { backToHold(j, function () { cur = null; renderTabs(); renderList(); renderDetail(); }); };
+      if ($('#backHold')) $('#backHold').onclick = function () { backToHold(j, function (x) { if (x.status === 'hold') cur = null; renderTabs(); renderList(); renderDetail(); }); };
       if (!editable) return;
 
       var upd = function () { $('#pkN').textContent = $$('.pk:checked', box).length; };
@@ -1104,7 +1107,7 @@
       var H = holds(), Q = db().quotes || [];
       var cards = [
         ['calendar-check', '오늘 행사', today.length, today.length ? today.map(function (j) { return E(j.title); }).join(', ') : '오늘은 일정이 없어요', '', today.length],
-        ['hourglass', '컨펌 대기', H.length, H.length ? '가장 가까운 날 ' + I.md(H[0].start) + ' · 눌러서 모아 보기' : Q.length ? '새 견적 문의 ' + Q.length + '건이 있어요' : '예정인 일정이 없어요', H.length ? 'hold' : '', H.length],
+        ['hourglass', '예정', H.length, H.length ? '가장 가까운 날 ' + I.md(H[0].start) + ' · 눌러서 모아 보기' : Q.length ? '새 견적 문의 ' + Q.length + '건이 있어요' : '예정인 일정이 없어요', H.length ? 'hold' : '', H.length],
         ['camera', '현장 기록 필요', need.length, '사진·후기를 올려 주세요', '', need.length],
         clash.length ? ['triangle-alert', '작가 일정 겹침', clash.length, '같은 작가가 겹치는 날 두 행사에 확정', 'clash', 1] : ['calendar-clock', '7일 안 행사', soon.length, '다가오는 확정 일정', '', 0]
       ];
@@ -1138,7 +1141,7 @@
       }
       while (c.length % 7) c.push('<div class="sc-d out" aria-hidden="true"></div>');
       return '<div class="sc-cal">' + c.join('') + '</div>' +
-        '<div class="sc-legend"><span><i class="sw is-hold"></i>예정 (컨펌 대기)</span><span><i class="sw is-confirmed"></i>확정</span><span><i class="sw is-done"></i>행사 완료</span><span><i class="sw is-open"></i>모집 중 공고</span><span><i class="sw need"></i>현장 기록 필요</span><span><i class="sw clash"></i>작가 일정 겹침</span></div>';
+        '<div class="sc-legend"><span><i class="sw is-hold"></i>예정 (고객 확정 전)</span><span><i class="sw is-confirmed"></i>확정</span><span><i class="sw is-done"></i>행사 완료</span><span><i class="sw is-open"></i>모집 중 공고</span><span><i class="sw need"></i>현장 기록 필요</span><span><i class="sw clash"></i>작가 일정 겹침</span></div>';
     }
 
     function table() {
@@ -1250,7 +1253,7 @@
               t.hist = [];
               if (q) I.hist(t, 'web', '홈페이지 견적 문의 접수 (' + q.at + ')' + (q.qmemo ? ' · ' + q.qmemo : ''));
               var ht = $('#sc_ht', m).value.trim(); if (ht && !(q && ht === q.qmemo)) I.hist(t, $('#sc_hk', m).value, ht);
-              I.hist(t, 'state', t.status === 'hold' ? '예정으로 등록 · 컨펌 대기' : '확정으로 등록');
+              I.hist(t, 'state', t.status === 'hold' ? '예정으로 등록' : '확정으로 등록');
               db().jobs.push(t);
               if (q) db().quotes = db().quotes.filter(function (x) { return x.id !== q.id; });
             } else {
@@ -1377,7 +1380,7 @@
           I.selOf(j).forEach(function (aid) { var o = I.offIn(aid, j.start, j.end), a = I.artist(aid); if (o.length && a) w.push('<li><b>' + E(a.name) + '</b> 작가가 ' + o.map(I.md).join(', ') + '을(를) 못 하는 날로 표시했어요.</li>'); });
           return w.length ? '<div class="sc-warn"><i data-lucide="triangle-alert"></i><ul>' + w.join('') + '</ul></div>' : '';
         })() +
-        (isHold(j) ? '<div class="sc-holdbar"><i data-lucide="hourglass"></i><span><b>컨펌 대기 중</b> · 날짜만 잡아 둔 일정이라 작가에게는 아직 보이지 않아요. 업체가 컨펌하면 <b>확정하기</b>를 눌러 주세요.</span></div>' : '') +
+        (isHold(j) ? '<div class="sc-holdbar"><i data-lucide="hourglass"></i><span><b>고객 확정 전</b> · 날짜만 잡아 둔 일정이라 작가에게는 아직 보이지 않아요. 업체가 컨펌하면 <b>확정하기</b>를 눌러 주세요.</span></div>' : '') +
         (j.status === 'cancel' ? '<div class="sc-holdbar bad"><i data-lucide="circle-x"></i><span><b>취소된 일정</b> · 달력에서는 빠지고 진행 기록과 함께 남아 있어요.</span></div>' : '') +
         '<p style="margin-bottom:12px">' + I.badge(I.JOB_STATE, j.status) + (rec(j) !== 'none' ? ' ' + I.badge(REC, rec(j)) : '') + (r ? ' ' + I.badge(I.REPORT_STATE, r.state) : '') + '</p>' +
         '<dl class="sc-dl">' + row('고객사', E(j.client)) + row('담당자', E([j.clientName, j.clientTel, j.clientEmail].filter(Boolean).join(' · '))) + row('프로그램', I.skillsText(j) + ' · 하루 ' + j.hours + '시간' + (I.days(j.start, j.end) > 1 ? ' × ' + I.days(j.start, j.end) + '일' : '')) +
@@ -1394,7 +1397,7 @@
         (isHold(j) || j.status === 'confirmed' ? '<button type="button" class="btn btn-o" id="scCancel" style="margin-right:auto;color:#d33;border-color:#e8b4b4"><i data-lucide="circle-x"></i>행사 취소</button>' : '') +
         (j.status === 'cancel' ? '<button type="button" class="btn btn-o" id="scReopen"><i data-lucide="rotate-ccw"></i>다시 예정으로</button>' : '') +
         (isHold(j) ? '<button type="button" class="btn btn-y" id="scRecruit"><i data-lucide="megaphone"></i>고객 확정 · 작가 모집</button><button type="button" class="btn btn-o" id="scConfirm" title="작가를 이미 정했으면 바로 확정"><i data-lucide="calendar-check"></i>작가 정해서 바로 확정</button>' : '') +
-        (j.status === 'confirmed' ? '<button type="button" class="btn btn-o" id="scBack"><i data-lucide="undo-2"></i>예정으로 되돌리기</button>' : '') +
+        (j.status === 'confirmed' ? '<button type="button" class="btn btn-o" id="scBack"><i data-lucide="undo-2"></i>확정 취소 · 이전으로</button>' : '') +
         (live(j) && j.status !== 'done' && j.start <= I.today ? '<button type="button" class="btn btn-o" id="scDone"><i data-lucide="flag"></i>행사 완료</button>' : '') +
         (canRec ? '<button type="button" class="btn btn-' + (P.length ? 'o' : 'y') + '" id="scRec"><i data-lucide="camera"></i>' + (I.postOf(id, 'staff') ? '현장 기록 수정' : '현장 기록 올리기') + '</button>' : '') +
         (j.status === 'done' && P.length ? '<a class="btn btn-y" href="reports.html#' + j.id + '"><i data-lucide="file-text"></i>' + (r && r.state === 'sent' ? '리포트 보기' : '결과 리포트 만들기') + '</a>' : '') + '</div>',
@@ -1408,7 +1411,7 @@
           b('#scRecruit', function () { recruit(id); });
           b('#scBack', function () { backToHold(j, function () { render(); detail(id); }); });
           b('#scCancel', function () { cancelJob(id); });
-          b('#scReopen', function () { j.status = 'hold'; I.hist(j, 'state', '다시 예정으로 · 컨펌 대기'); I.save(); render(); detail(id); I.toast('다시 예정으로 바꿨어요.'); });
+          b('#scReopen', function () { j.status = 'hold'; I.hist(j, 'state', '다시 예정으로'); I.save(); render(); detail(id); I.toast('다시 예정으로 바꿨어요.'); });
           $('#hAdd', m).onclick = function () {
             var t = $('#hT', m).value.trim();
             if (!t) { $('#hT', m).focus(); I.toast('남길 내용을 적어 주세요.'); return; }
