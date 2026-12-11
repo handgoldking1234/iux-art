@@ -472,3 +472,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .jc-x [data-lucide],.jc-x svg{width:16px;height:16px}
 .jc-x:hover{background:var(--soft);color:var(--bad,#d33)}
 .jc-x{font-size:20px;line-height:1;font-weight:400}
+.sc-dl{display:grid;grid-template-columns:96px 1fr;gap:8px 14px;margin:0 0 6px}
+.sc-dl dt{color:var(--ink-3);font-size:13px}
+.sc-dl dd{margin:0}

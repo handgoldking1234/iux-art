@@ -149,3 +149,5 @@
 
 /* 작가 공고: 내 기술과 맞는 모집 항목 강조 */
 .job .chip.on{background:var(--brand);color:#121212}
+
+.lnk{background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
