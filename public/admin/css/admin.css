@@ -671,3 +671,5 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .iq-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .iq-h b{font-size:16px}
 .iq-f{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.sc-cal .sc-d[data-day]{cursor:pointer}
+.sc-cal .sc-d[data-day]:hover{background:#FFFBEA}

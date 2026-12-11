@@ -1114,7 +1114,7 @@
       for (var d = 1; d <= dim; d++) {
         var ds = ym + '-' + pad(d), ev = L.filter(function (j) { return j.start <= ds && ds <= j.end; });
         var off = [];
-        c.push('<div class="sc-d' + (ds === I.today ? ' today' : '') + (ds < I.today ? ' past' : '') + (F.ar && off.length ? ' off' : '') + '"><span class="n">' + d + '</span>' +
+        c.push('<div class="sc-d' + (ds === I.today ? ' today' : '') + (ds < I.today ? ' past' : '') + (F.ar && off.length ? ' off' : '') + '" data-day="' + ds + '" title="빈 곳을 누르면 이 날짜로 일정 추가"><span class="n">' + d + '</span>' +
           (off.length ? '<span class="sc-off" title="못 하는 날: ' + E(off.map(function (a) { return a.name; }).join(', ')) + '">' + (F.ar ? '불가' : '불가 ' + off.length) + '</span>' : '') + ev.map(function (j) {
           var r = rec(j), cl = I.clashes(j).length;
           var cls = live(j) ? 'is-' + j.status : isHold(j) ? 'is-hold' : j.status === 'cancel' ? 'is-cancel' : 'is-open';
@@ -1450,7 +1450,11 @@
     $('#scNext').onclick = function () { var t = I.toDate(ym + '-01'); t.setMonth(t.getMonth() + 1); ym = t.getFullYear() + '-' + pad(t.getMonth() + 1); render(); };
     $('#scToday').onclick = function () { ym = I.today.slice(0, 7); render(); };
     $('#scView').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; render(); } });
-    $('#scNew').onclick = function () { form(null); };
+    /* 전화 문의 등 직접 입력: 위 [스케줄 등록]·필터 옆 [일정 추가]·달력의 빈 날짜 누르기 */
+    var addOn = function (ds) { form(null); setTimeout(function () { var d1 = document.getElementById('sc_d1'); if (d1 && ds) { d1.value = ds; d1.dispatchEvent(new Event('change', { bubbles: true })); } var t = document.getElementById('sc_t'); if (t) t.focus(); }, 30); };
+    $('#scNew').onclick = function () { addOn(''); };
+    if ($('#scAdd')) $('#scAdd').onclick = function () { addOn(''); };
+    $('#scBody').addEventListener('click', function (e) { if (e.target.closest('.sc-ev,button,a')) return; var d = e.target.closest('[data-day]'); if (d) addOn(d.dataset.day); });
     $('#scSk').innerHTML += db().skills.map(function (s) { return '<option value="' + s.k + '">' + E(s.n) + '</option>'; }).join('');
     $('#scAr').innerHTML += db().artists.filter(function (a) { return a.status === 'active'; }).map(function (a) { return '<option value="' + a.id + '">' + E(a.name) + '</option>'; }).join('');
     [['#scSk', 'sk'], ['#scAr', 'ar'], ['#scSt', 'st']].forEach(function (x) { $(x[0]).onchange = function () { F[x[1]] = this.value; render(); }; });
