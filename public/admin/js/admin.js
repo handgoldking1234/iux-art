@@ -291,7 +291,7 @@
         '<div class="fld"><label for="cg_why">사유 <small class="muted">선택</small></label><input class="inp" id="cg_why" placeholder="예) 개인 사정으로 불참"></div>' +
         '<div class="fld"><span class="lb">대신할 작가 (등록 작가)</span><div class="togs">' + (cand.length ? cand.map(function (a) { return '<label class="tog"><input type="checkbox" name="cg_in" value="' + a.id + '"><span>' + E(a.name) + ' <small class="muted">' + E(a.regions[0] || '') + '</small>' + busy(a) + '</span></label>'; }).join('') : '<p class="muted">이 프로그램을 하는 다른 활동 작가가 없어요.</p>') + '</div></div>' +
         '<div class="fld"><span class="lb">명단에 없는 작가</span><div class="f2"><input class="inp" id="cg_xn" placeholder="이름"><input class="inp" id="cg_xt" type="tel" placeholder="연락처 010-0000-0000"></div><p class="help">등록하지 않은 작가는 이름과 연락처만 남겨요. 운영팀만 보고, 작가 포털·정산에는 나오지 않아요.</p></div>' +
-        '<label class="ck"><input type="checkbox" id="cg_n" checked>빠지는 작가와 새 작가에게 알림 보내기 (등록 작가만 · 알림톡·메일)</label>' +
+        '<label class="ck"><input type="checkbox" id="cg_n" checked>빠지는 작가와 새 작가에게 알림 보내기 (등록 작가만 · 알림톡)</label>' +
         '<div class="mf"><button type="button" class="btn btn-o" data-close>취소</button><button class="btn btn-y" type="submit"><i data-lucide="check"></i>변경 저장</button></div></form>',
         function (m, close) {
           I.icons();
@@ -329,7 +329,7 @@
         '<p><b>' + E(j.title) + '</b></p><p class="muted">선정 ' + picked.length + '명: ' + picked.map(function (id) { return I.artist(id).name; }).join(', ') + (others.length ? ' · 미선정 ' + others.length + '명' : '') + '</p>' + over + restW +
         '<div class="grid g2" style="margin-top:16px"><div><p class="sec-t" style="margin-top:0">카카오 알림톡 미리보기</p><div class="kakao"><p class="from">IUX ART</p><div class="bub"><p class="bt">알림톡 도착</p><p class="bb">' + E(msg) + '</p><span class="bl">일정 확인하기</span></div></div></div>' +
         '<div><p class="sec-t" style="margin-top:0">보낼 알림</p><div class="form">' +
-        '<label class="ck"><input type="checkbox" id="cK" checked>카카오 알림톡</label><label class="ck"><input type="checkbox" id="cE" checked>메일</label>' +
+        '<label class="ck"><input type="checkbox" id="cK" checked>카카오 알림톡</label><input type="checkbox" id="cE" hidden>' +
         '<label class="ck"><input type="checkbox" id="cR" ' + (others.length ? 'checked' : 'disabled') + '>미선정 작가에게도 결과 안내</label>' +
         '<label class="ck"><input type="checkbox" id="cD" checked>행사 전날 리마인드 예약</label></div>' +
         '<p class="note">확정하면 공고가 <b>확정</b> 상태로 바뀌고, 선정 작가의 정산이 <b>행사 후 정산</b>으로 자동 생성됩니다.' + (picked.some(function (id) { return !I.hasTaxInfo(I.artist(id)); }) ? '<br>정산 정보를 아직 등록하지 않은 작가(' + picked.filter(function (id) { return !I.hasTaxInfo(I.artist(id)); }).map(function (id) { return I.artist(id).name; }).join(', ') + ')에게는 <b>정산 정보 요청</b>도 함께 보냅니다.' : '') + '</p></div></div>' +
@@ -381,8 +381,8 @@
         '<div class="fld"><span class="lb">선정 방식</span><div class="togs"><label class="tog"><input type="radio" name="nj_m" value="fcfs"' + ((ej ? ej.mode : d.settings.defaultMode) === 'fcfs' ? ' checked' : '') + '><span>선착순</span></label><label class="tog"><input type="radio" name="nj_m" value="pick"' + ((ej ? ej.mode : d.settings.defaultMode) === 'pick' ? ' checked' : '') + '><span>직접 선택</span></label></div></div></div>' +
         '<div class="fld" id="nj_cw"><span class="lb">캐리커처 종류</span><div class="togs"><label class="tog"><input type="radio" name="nj_c" value="0"' + (ej && ej.color ? '' : ' checked') + '><span>포인트(흑백)</span></label><label class="tog"><input type="radio" name="nj_c" value="1"' + (ej && ej.color ? ' checked' : '') + '><span>컬러</span></label></div><p class="help">A5·A4 사이즈는 같은 가격이에요.</p></div>' +
         '<label class="ck"><input type="checkbox" id="nj_ph"' + (q && q.photoOk ? ' checked' : '') + '>고객이 현장 사진 홈페이지·SNS 홍보 활용에 동의함' + (q && !ej ? ' <small class="muted">(견적 문의 때 ' + (q.photoOk ? '동의' : '미동의') + ')</small>' : '') + '</label>' +
-        (ej ? '<label class="ck"><input type="checkbox" id="nj_a"' + (!ej.apps.length ? ' disabled' : ej.status === 'open' || ej.status === 'review' ? ' checked' : '') + '>' + (ej.status === 'open' || ej.status === 'review' ? '신청한' : '선정된') + ' 작가에게 변경 내용 알리기 (알림톡·메일)</label>'
-          : '<label class="ck"><input type="checkbox" id="nj_a" ' + (d.settings.autoNotice ? 'checked' : '') + '>등록하면 기술·지역이 맞는 작가에게 공고 알림 보내기 (알림톡·메일)</label>') +
+        (ej ? '<label class="ck"><input type="checkbox" id="nj_a"' + (!ej.apps.length ? ' disabled' : ej.status === 'open' || ej.status === 'review' ? ' checked' : '') + '>' + (ej.status === 'open' || ej.status === 'review' ? '신청한' : '선정된') + ' 작가에게 변경 내용 알리기 (알림톡)</label>'
+          : '<label class="ck"><input type="checkbox" id="nj_a" ' + (d.settings.autoNotice ? 'checked' : '') + '>등록하면 기술·지역이 맞는 작가에게 공고 알림 보내기 (알림톡)</label>') +
         '<div class="mf" style="margin-top:6px"><button type="button" class="btn btn-o" data-close>취소</button><button class="btn btn-y" type="submit"><i data-lucide="' + (ej ? 'check' : 'megaphone') + '"></i>' + (ej ? '수정 저장' : '공고 등록') + '</button></div></form>',
         function (m, close) {
           m.querySelector('.modal-card').classList.add('wide'); I.icons();
@@ -722,7 +722,7 @@
       I.modal('<div class="mh"><h3>지급 완료 처리</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' +
         '<p>' + R.length + '건 · 실지급액 <b>' + I.won(R.reduce(function (s, r) { return s + r.net; }, 0)) + '</b>을 지급 완료로 바꿉니다.</p>' +
         '<div class="list" style="margin-top:10px">' + R.map(function (r) { return '<div class="li"><span class="t"><b>' + E(r.artist.name) + ' · ' + E(r.job.title) + '</b><small>' + E(r.artist.bank + ' ' + r.artist.account) + '</small></span><b class="num">' + I.won(r.net) + '</b></div>'; }).join('') + '</div>' +
-        '<label class="ck" style="margin-top:14px"><input type="checkbox" id="pn" checked>작가에게 정산 완료 알림 보내기 (알림톡·메일)</label>' +
+        '<label class="ck" style="margin-top:14px"><input type="checkbox" id="pn" checked>작가에게 정산 완료 알림 보내기 (알림톡)</label>' +
         '<p class="note">실제 이체는 은행 대량이체(CMS) 또는 펌뱅킹 연동으로 처리하고, 원천징수 내역은 다음 달 10일까지 신고합니다.</p>' +
         '<div class="mf"><button class="btn btn-o" data-close>취소</button><button class="btn btn-y" id="doPay"><i data-lucide="check"></i>지급 완료</button></div>',
         function (m, close) {
