@@ -68,8 +68,8 @@
         </div>
       </div>
     </header>
-    <div class="top"><div><h1>스케줄</h1><p>업체 연락이 오면 <b>예정</b>으로 날짜를 잡아 두고, 컨펌되면 <b>확정</b>해서 작가에게 알려요. 연락한 내용은 진행 기록으로 남고, 행사 당일 현장 사진은 결과 리포트로 보냅니다.</p></div><div class="act"><button type="button" class="btn btn-y" id="scNew"><i data-lucide="calendar-plus"></i>스케줄 등록</button></div></div>
-    <div class="sc-terms" id="scTerms"><button type="button" class="sc-terms-t" aria-expanded="false"><i data-lucide="book-open"></i>용어 안내 · 일정은 이렇게 흘러가요<i data-lucide="chevron-down" class="cv"></i></button><div class="sc-flow"><div><span class="badge st-review">견적 문의</span><p>홈페이지로 들어온 문의. 아직 아무것도 정하지 않은 상태</p></div><i data-lucide="arrow-right"></i><div><span class="badge st-hold">예정</span><p>업체와 연락하며 <b>컨펌을 기다리는</b> 일정. 날짜만 잡아 두는 가예약이라 작가에게는 보이지 않아요</p></div><i data-lucide="arrow-right"></i><div><span class="badge st-ok">확정</span><p>업체가 컨펌한 행사. 배정한 작가에게 알림이 가고 작가 포털 달력에 보여요</p></div><i data-lucide="arrow-right"></i><div><span class="badge st-done">행사 완료</span><p>현장 기록을 올리면 결과 리포트를 보낼 수 있어요</p></div><div class="alt"><span class="badge st-bad">취소</span><p>업체가 진행하지 않기로 한 일정. 지우지 않고 진행 기록과 함께 남겨 둬요</p></div><div class="alt"><span class="badge st-open">모집 중</span><p>공고·섭외에서 작가를 뽑는 중인 행사</p></div><div class="alt wide"><b>진행 기록</b><p>전화·카톡·메일·미팅으로 오간 내용과 상태가 바뀐 때를 행사마다 시간순으로 남겨요. 운영팀만 보고, 작가에게는 공유되지 않아요.</p></div></div></div>
+    <div class="top"><div><h1>스케줄</h1><p>업체 연락이 오면 <b>대기</b>으로 날짜를 잡아 두고, 컨펌되면 <b>확정</b>해서 작가에게 알려요. 연락한 내용은 진행 기록으로 남고, 행사 당일 현장 사진은 결과 리포트로 보냅니다.</p></div><div class="act"><button type="button" class="btn btn-y" id="scNew"><i data-lucide="calendar-plus"></i>스케줄 등록</button></div></div>
+    <div class="sc-terms" id="scTerms"><button type="button" class="sc-terms-t" aria-expanded="false"><i data-lucide="book-open"></i>용어 안내 · 일정은 이렇게 흘러가요<i data-lucide="chevron-down" class="cv"></i></button><div class="sc-flow"><div><span class="badge st-review">견적 문의</span><p>홈페이지로 들어온 문의. 아직 아무것도 정하지 않은 상태</p></div><i data-lucide="arrow-right"></i><div><span class="badge st-hold">대기</span><p>업체와 연락하며 <b>컨펌을 기다리는</b> 일정. 날짜만 잡아 두는 가예약이라 작가에게는 보이지 않아요</p></div><i data-lucide="arrow-right"></i><div><span class="badge st-ok">확정</span><p>업체가 컨펌한 행사. 배정한 작가에게 알림이 가고 작가 포털 달력에 보여요</p></div><i data-lucide="arrow-right"></i><div><span class="badge st-done">행사 완료</span><p>현장 기록을 올리면 결과 리포트를 보낼 수 있어요</p></div><div class="alt"><span class="badge st-bad">취소</span><p>업체가 진행하지 않기로 한 일정. 지우지 않고 진행 기록과 함께 남겨 둬요</p></div><div class="alt"><span class="badge st-open">모집 중</span><p>공고·섭외에서 작가를 뽑는 중인 행사</p></div><div class="alt wide"><b>진행 기록</b><p>전화·카톡·메일·미팅으로 오간 내용과 상태가 바뀐 때를 행사마다 시간순으로 남겨요. 운영팀만 보고, 작가에게는 공유되지 않아요.</p></div></div></div>
 
     <div class="grid g4" id="scKpi"></div>
     <div id="scUp"></div>
@@ -79,13 +79,13 @@
       <div class="sc-flt">
         <select class="sel" id="scSk" aria-label="프로그램으로 거르기"><option value="">모든 프로그램</option></select>
         <select class="sel" id="scAr" aria-label="작가로 거르기"><option value="">모든 작가</option></select>
-        <select class="sel" id="scSt" aria-label="상태로 거르기"><option value="">모든 일정 (취소 빼고)</option><option value="hold">예정만</option><option value="live">확정·완료만</option><option value="open">모집 중 공고만</option><option value="need">현장 기록 필요</option><option value="clash">겹침 경고</option><option value="cancel">취소된 일정</option></select>
+        <select class="sel" id="scSt" aria-label="상태로 거르기"><option value="">모든 일정 (취소 빼고)</option><option value="hold">대기만</option><option value="live">확정·완료만</option><option value="open">모집 중 공고만</option><option value="need">현장 기록 필요</option><option value="clash">겹침 경고</option><option value="cancel">취소된 일정</option></select>
         <button type="button" class="btn btn-y btn-s" id="scAdd"><i data-lucide="plus"></i>일정 추가</button>
       </div>
       <div class="tabs" id="scView"><button type="button" class="tab" data-v="cal"><i data-lucide="calendar"></i> 달력</button><button type="button" class="tab" data-v="list"><i data-lucide="list"></i> 목록</button></div>
     </div>
     <div id="scBody"></div>
-    <p class="note">· <b>스케줄 등록</b>은 업체 행사를 공고 없이 바로 올리는 곳이에요. 연락만 온 단계면 <b>예정</b>으로, 계약이 됐으면 <b>확정</b>으로 등록하세요. 공고·섭외에서 확정된 행사도 여기 함께 보여요.<br>· 일정을 누르면 <b>진행 기록</b>을 보고 새 연락 내용을 남길 수 있어요. 예정 일정은 <b>확정하기</b>나 <b>취소 처리</b>로 마무리해요.<br>· 행사 전날부터 <b>현장 기록</b>을 올릴 수 있어요. 사진·참여 인원·현장 분위기·담당자 한마디가 결과 리포트에 그대로 들어갑니다.<br>· 현장 기록이 있으면 작가 후기를 기다리지 않고 바로 리포트를 보낼 수 있어요.</p>
+    <p class="note">· <b>스케줄 등록</b>은 업체 행사를 공고 없이 바로 올리는 곳이에요. 연락만 온 단계면 <b>대기</b>으로, 계약이 됐으면 <b>확정</b>으로 등록하세요. 공고·섭외에서 확정된 행사도 여기 함께 보여요.<br>· 일정을 누르면 <b>진행 기록</b>을 보고 새 연락 내용을 남길 수 있어요. 대기 일정은 <b>확정하기</b>나 <b>취소 처리</b>로 마무리해요.<br>· 행사 전날부터 <b>현장 기록</b>을 올릴 수 있어요. 사진·참여 인원·현장 분위기·담당자 한마디가 결과 리포트에 그대로 들어갑니다.<br>· 현장 기록이 있으면 작가 후기를 기다리지 않고 바로 리포트를 보낼 수 있어요.</p>
   </main>
 </div>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>

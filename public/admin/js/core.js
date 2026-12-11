@@ -134,7 +134,7 @@ var IUX = (function () {
   }
 
   /* ---------- 상태 라벨 ---------- */
-  var JOB_STATE = { hold: ['예정', 'st-hold'], open: ['모집 중', 'st-open'], review: ['선정 대기', 'st-review'], confirmed: ['확정', 'st-ok'], done: ['행사 완료', 'st-done'], cancel: ['취소', 'st-bad'] };
+  var JOB_STATE = { hold: ['대기', 'st-hold'], open: ['모집 중', 'st-open'], review: ['선정 대기', 'st-review'], confirmed: ['확정', 'st-ok'], done: ['행사 완료', 'st-done'], cancel: ['취소', 'st-bad'] };
   /* 진행 기록(히스토리): 업체와 연락한 내용과 상태가 바뀐 때를 행사마다 쌓아 둠. 작가에게는 보내지 않음 */
   var HIST = { call: ['전화', 'phone'], msg: ['카톡·문자', 'message-circle'], mail: ['메일', 'mail'], web: ['홈페이지 문의', 'globe'], meet: ['미팅', 'users'], memo: ['메모', 'notebook-pen'], state: ['상태 변경', 'git-commit-horizontal'] };
   function hist(j, k, t) { (j.hist = j.hist || []).push({ at: stamp(), k: HIST[k] ? k : 'memo', t: String(t || '').slice(0, 500) }); }

@@ -41,7 +41,7 @@ export const POST = handler(null, async (req) => {
       color: progs.some((p) => /컬러/.test(p)), progs, evtype: s1(d.evtype, 40), name: s1(d.name, 30), tel: s1(d.tel, 20), email: s1(d.mail, 120),
       memo: [progs.length > 1 ? '프로그램: ' + progs.join(', ') : '', s1(d.evtype, 40), s1(d.msg, 1000)].filter(Boolean).join(' · '),
     };
-    /* 견적 문의는 바로 스케줄에 '예정'(고객 확정 전)으로 올림. 고객이 확정하면 관리자가 [고객 확정 · 작가 모집]으로 공고를 올림 */
+    /* 견적 문의는 바로 스케줄에 '대기'(고객 확정 전)으로 올림. 고객이 확정하면 관리자가 [고객 확정 · 작가 모집]으로 공고를 올림 */
     const skills = Array.from(new Set(progs.map((p) => PROG.find(([re]) => re.test(p))?.[1]).filter(Boolean))) as string[];
     const tm = String(quote.time).replace(/\s/g, '').replace(/[\-–—〜～]/g, '~'), mm = tm.match(/(\d+):(\d+)~(\d+):(\d+)/);
     const hours = mm ? Math.max(0.5, Math.round(((+mm[3] * 60 + +mm[4]) - (+mm[1] * 60 + +mm[2])) / 6) / 10) : 0;
@@ -50,7 +50,7 @@ export const POST = handler(null, async (req) => {
       skill: skills[0] || skill, skills: skills.length ? skills : [skill], need: quote.need, start: quote.start || kst().slice(0, 10), end: quote.end || quote.start || kst().slice(0, 10),
       time: tm, hours, place: quote.place, region: quote.region, memo: quote.memo, photoOk: quote.photoOk, color: quote.color,
       status: 'hold', mode: 'pick', posted: quote.at, deadline: '', apps: [], fee: 0, src: 'inquiry', quoteId,
-      hist: [{ at: quote.at, k: 'state', t: '홈페이지 견적 문의 접수 · 예정' }],
+      hist: [{ at: quote.at, k: 'state', t: '홈페이지 견적 문의 접수 · 대기' }],
     };
     await tx(async (t) => { const s = await loadState(t); s.jobs.push(job); await writeState(t, s); });
   }
