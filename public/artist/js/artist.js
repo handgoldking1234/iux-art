@@ -207,7 +207,7 @@
       return bar + (list.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>행사</th><th>일정</th><th>장소</th><th>결과</th><th>현장 후기</th></tr></thead><tbody>' + list.filter(function (j) { return !j.hidden; }).map(function (j) {
         var p = j.apps.filter(function (x) { return x.a === a.id; })[0];
         var st = p.s === 'selected' ? (j.status === 'done' ? '<span class="badge st-done">참여 완료</span>' : '<span class="badge st-ok">선정 · 예정</span>') : p.s === 'rejected' ? '<span class="badge st-done">미선정</span>' : p.s === 'rest' ? '<span class="badge st-rest">휴식 제외</span>' : '<span class="badge st-open">결과 대기</span>';
-        return '<tr><td><b>' + E(j.title) + '</b><br><small class="muted">' + I.skillsText(j) + '</small></td><td class="num">' + I.period(j) + '<br><small class="muted">' + j.time + '</small></td><td>' + E(j.place) + '</td><td>' + st + '</td><td>' + photoCell(j, p) + '</td></tr>';
+        return '<tr><td><button type="button" class="lnk" data-sjd="' + j.id + '"><b>' + E(j.title) + '</b></button><br><small class="muted">' + I.skillsText(j) + '</small></td><td class="num">' + I.period(j) + '<br><small class="muted">' + j.time + '</small></td><td>' + E(j.place) + '</td><td>' + st + '</td><td>' + photoCell(j, p) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="card empty-s"><i data-lucide="calendar"></i>신청한 행사가 없어요.</div>');
     }
     function bindSched() {
@@ -225,7 +225,7 @@
       var cal = $('#sCal');
       if (cal) cal.onclick = function (e) {
         var ev = e.target.closest('[data-sj]');
-        if (ev) { var j = I.job(ev.dataset.sj); if (j && j.status === 'open' && !(j.apps || []).some(function (p) { return p.a === a.id; })) { tab = 'jobs'; render(); I.toast('모집 공고에서 ' + j.title + '에 신청할 수 있어요.'); } return; }
+        if (ev) { var j = I.job(ev.dataset.sj); if (j && j.status === 'open' && !(j.apps || []).some(function (p) { return p.a === a.id; })) { tab = 'jobs'; render(); I.toast('모집 공고에서 ' + j.title + '에 신청할 수 있어요.'); } else if (j) jobInfo(j.id); return; }
         var day = e.target.closest('[data-day]'); if (!day) return;
         var ds = day.dataset.day; if (ds < I.today) { I.toast('지난 날짜는 바꿀 수 없어요.'); return; }
         var busy = I.selectedJobs(a.id).some(function (j) { return (j.status === 'confirmed') && j.start <= ds && ds <= j.end; });
@@ -236,6 +236,25 @@
         I.toast(k > -1 ? I.md(ds) + ' 못 하는 날 표시를 지웠어요.' : I.md(ds) + '을 못 하는 날로 표시했어요. 이 날짜 공고는 운영자가 참고해요.');
       };
     }
+    /* 행사 자세히 (작가용): 업체 연락처·금액은 빼고, 선정된 행사에는 운영팀 전달 사항까지 */
+    function jobInfo(id) {
+      var j = I.job(id); if (!j) return;
+      var p = (j.apps || []).filter(function (x) { return x.a === me; })[0], sel = p && p.s === 'selected';
+      var dw = '일월화수목금토'[I.toDate(j.start).getDay()];
+      var crew = (j.apps || []).filter(function (x) { return x.s === 'selected'; }).map(function (x) { var w = I.artist(x.a); return x.a === me ? '<b>나</b>' : E(w ? w.name : '작가'); });
+      var note = sel ? (j.note != null ? j.note : j.memo) : '';
+      var row = function (k, v) { return v ? '<dt>' + k + '</dt><dd>' + v + '</dd>' : ''; };
+      var st = sel ? (j.status === 'done' ? '<span class="badge st-done">참여 완료</span>' : '<span class="badge st-ok">확정</span>') : p ? (p.s === 'rejected' ? '<span class="badge st-done">미선정</span>' : p.s === 'dropped' ? '<span class="badge st-bad">배정 취소</span>' : '<span class="badge st-open">결과 대기</span>') : '<span class="badge st-open">모집 중</span>';
+      I.modal('<div class="mh"><div><h3>' + E(j.title) + '</h3><p class="muted">' + I.period(j) + ' (' + dw + ') · ' + E(j.time) + ' · ' + E(j.place) + '</p></div><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' +
+        '<p style="margin-bottom:12px">' + st + '</p>' +
+        '<dl class="sc-dl">' + row('일정', I.period(j) + ' (' + dw + ')') + row('시간', E(j.time) + (j.hours ? ' · ' + j.hours + '시간' : '')) + row('장소', E(j.place)) +
+        row('프로그램', I.jobSkills(j).map(function (k) { return I.skill(k).n + (k === 'caricature' ? (j.color ? ' 컬러' : ' 흑백') : '') + (j.needs && j.needs[k] ? ' ' + j.needs[k] + '명' : ''); }).join(' · ')) +
+        row('함께하는 작가', sel && crew.length ? crew.join(', ') : '') + row('전달 사항', note ? E(note).replace(/\n/g, '<br>') : '') + '</dl>' +
+        (sel ? '<p class="note">행사 시작 30분 전까지 도착해 주세요. 현장 문의와 변경은 운영팀(010-9033-1491)으로 연락해 주세요.</p>' : '') +
+        '<div class="mf"><button class="btn btn-o" data-close>닫기</button></div>', function () { I.icons(); });
+    }
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-sjd]'); if (b) { e.preventDefault(); jobInfo(b.dataset.sjd); } });
+
     function photoCell(j, p) {
       if (p.s !== 'selected') return '<small class="muted">-</small>';
       if (j.start > I.today) return '<small class="muted">행사 당일부터</small>';
