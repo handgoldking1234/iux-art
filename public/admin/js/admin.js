@@ -619,7 +619,7 @@
       var rows = db().logs.filter(function (l) { return !chf || l.ch === chf; });
       $('#logBody').innerHTML = rows.map(function (l) {
         var names = l.to.map(function (id) { var a = I.artist(id); return a ? a.name : id; });
-        return '<tr><td class="num">' + l.at + '</td><td>' + chTag(l.ch) + '</td><td><b>' + E(l.type) + '</b></td><td>' + E(l.note) + '</td><td>' + E(names.slice(0, 4).join(', ')) + (names.length > 4 ? ' 외 ' + (names.length - 4) + '명' : '') + '</td><td class="r">' + l.to.length + '명</td><td><span class="badge ' + (/예약/.test(l.type) ? 'st-open">예약' : l.test ? 'st-done">테스트 · 안 보냄' : 'st-ok">발송 완료') + '</span></td></tr>';
+        return '<tr><td class="num">' + l.at + '</td><td>' + chTag(l.ch) + '</td><td><b>' + E(l.type) + '</b></td><td>' + E(l.note) + '</td><td>' + E(names.slice(0, 4).join(', ')) + (names.length > 4 ? ' 외 ' + (names.length - 4) + '명' : '') + '</td><td class="r">' + l.to.length + '명</td><td><span class="badge ' + (/예약/.test(l.type) ? 'st-open">예약' : l.test || (l.test == null && l.ch === 'kakao') ? 'st-done">' + (l.test ? '테스트 · 안 보냄' : '기록만 · 안 보냄') : 'st-ok">발송 완료') + '</span></td></tr>';
       }).join('');
       var k = db().logs.filter(function (l) { return l.ch === 'kakao'; }).reduce(function (s, l) { return s + l.to.length; }, 0);
       var e = db().logs.filter(function (l) { return l.ch === 'email'; }).reduce(function (s, l) { return s + l.to.length; }, 0);
