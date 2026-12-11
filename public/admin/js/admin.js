@@ -41,6 +41,7 @@
     if (p.s === 'selected') return '<span class="badge st-ok">선정</span>';
     if (p.s === 'rejected') return '<span class="badge st-done">미선정</span>';
     if (p.s === 'rest') return '<span class="badge st-rest">휴식 제외</span>';
+    if (p.s === 'dropped') return '<span class="badge st-bad">변경으로 빠짐</span>' + (p.why ? '<br><small class="muted">' + E(p.why) + '</small>' : '');
     return '<span class="badge st-open">신청</span>';
   }
   function revCell(j, a) {
@@ -207,6 +208,7 @@
         (editable ? '<div class="mode" role="group" aria-label="선정 방식"><button data-mode="fcfs" class="' + (j.mode === 'fcfs' ? 'on' : '') + '">선착순</button><button data-mode="pick" class="' + (j.mode === 'pick' ? 'on' : '') + '">직접 선택</button></div>' : '<span class="chip">' + (j.mode === 'fcfs' ? '선착순' : '직접 선택') + '</span>') + '</div>' +
         '<dl class="dl"><div><dt>행사 기간</dt><dd class="num">' + I.period(j) + ' (' + dd + '일)</dd></div><div><dt>진행 시간</dt><dd>' + j.time + ' · ' + j.hours + '시간</dd></div><div><dt>장소</dt><dd>' + E(j.place) + '</dd></div><div><dt>모집 마감</dt><dd class="num">' + j.deadline + '</dd></div>' +
         '<div><dt>모집 항목</dt><dd>' + I.jobSkills(j).map(function (k) { return '<span class="chip" style="font-size:13px;margin:0 4px 4px 0">' + I.skill(k).n + (k === 'caricature' ? (j.color ? ' 컬러' : ' 흑백') : '') + (j.needs && j.needs[k] ? ' <b>' + j.needs[k] + '명</b>' : '') + '</span>'; }).join('') + '<br>총 ' + j.need + '명</dd></div><div><dt>작가 지급 합계</dt><dd class="num">' + (paidSum(j) == null ? '<small class="muted">행사 후 정산에서 입력</small>' : I.won(paidSum(j))) + '</dd></div><div style="grid-column:span 2"><dt>업체 견적</dt><dd class="num">' + (j.fee ? I.won(j.fee) + ' <small class="muted">부가세 별도</small>' : '<small class="muted">공고 수정에서 입력</small>') + '</dd></div></dl>' +
+        (j.status === 'confirmed' ? '<div class="chg-bar"><span class="muted">작가가 못 오게 됐나요?</span><button class="btn btn-o btn-s" id="chgCrew"><i data-lucide="user-round-pen"></i>작가 변경</button></div>' : '') +
         (editable ? '<div class="pickbar"><p class="sum">선택 <b id="pkN">0</b> / ' + j.need + '명</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
           (j.mode === 'fcfs' ? '<button class="btn btn-o btn-s" id="autoPick"><i data-lucide="zap"></i>선착순 자동 선정</button>' : '') +
           '<button class="btn btn-o btn-s" id="editJob"><i data-lucide="pencil"></i>공고 수정</button>' +
@@ -214,9 +216,11 @@
           '<button class="btn btn-y btn-s" id="confirmPick"><i data-lucide="send"></i>확정하고 알림 보내기</button></div></div>' : '<p class="sec-t">신청·선정 작가</p>') +
         (apps.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="c" style="width:40px"></th><th class="c">순번</th><th>작가</th><th>기술·연차</th><th>지역</th><th class="r">총 참여</th><th class="r">연속</th><th>신청 시각</th><th>상태</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
           : '<div class="empty-s card" style="border-style:dashed"><i data-lucide="inbox"></i>아직 신청한 작가가 없어요.</div>') +
+        ((j.extra || []).length ? '<p class="sec-t">명단에 없는 작가 (운영팀만 봐요)</p><div class="list">' + j.extra.map(function (x) { return '<div class="li"><span class="t"><b>' + E(x.name) + '</b><small>' + E(x.tel || '연락처 없음') + (x.at ? ' · ' + E(x.at) + ' 추가' : '') + '</small></span>' + (x.tel ? '<a class="btn btn-o btn-s" href="tel:' + E(String(x.tel).replace(/[^0-9+]/g, '')) + '"><i data-lucide="phone"></i>전화</a>' : '') + '</div>'; }).join('') + '</div>' : '') +
         (editable ? '<p class="note">· 순번은 신청 시각 순서입니다. 선착순은 순번대로 모집 인원만큼 자동 선택합니다.<br>· 최근 ' + db().settings.restWindow + '일 안에 연속 ' + db().settings.restCount + '회 이상 확정된 작가는 <b>휴식 대상</b>으로 표시되고 자동 선정에서 빠집니다. 직접 체크하면 확인 후 선정할 수 있어요.</p>' : '') +
         '</div>';
       I.icons();
+      if ($('#chgCrew')) $('#chgCrew').onclick = function () { crewModal(j); };
       if (!editable) return;
 
       var upd = function () { $('#pkN').textContent = $$('.pk:checked', box).length; };
@@ -248,6 +252,45 @@
         if (!picked.length) { I.toast('선정할 작가를 먼저 선택해 주세요.'); return; }
         confirmModal(j, picked);
       };
+    }
+
+    /* 확정 뒤 작가 변경: 빠지는 작가 → 다른 등록 작가 또는 명단에 없는 작가(이름·연락처) */
+    function crewModal(j) {
+      var cur = I.selOf(j), ks = I.jobSkills(j);
+      var cand = db().artists.filter(function (a) { return a.status === 'active' && cur.indexOf(a.id) < 0 && a.skills.some(function (s) { return ks.indexOf(s.k) > -1; }); });
+      var busy = function (a) { return I.offIn && I.offIn(a.id, j.start, j.end).length ? ' <small class="warn-t">못 하는 날</small>' : db().jobs.some(function (k) { return k !== j && (k.status === 'confirmed' || k.status === 'done') && j.start <= k.end && k.start <= j.end && I.selOf(k).indexOf(a.id) > -1; }) ? ' <small class="warn-t">다른 행사</small>' : ''; };
+      I.modal('<div class="mh"><h3>작가 변경</h3><button class="x" data-close aria-label="닫기"><i data-lucide="x"></i></button></div>' +
+        '<p><b>' + E(j.title) + '</b> <span class="muted">' + I.period(j) + ' ' + E(j.time) + '</span></p>' +
+        '<form class="form" id="cg" style="margin-top:12px">' +
+        '<div class="fld"><span class="lb">빠지는 작가</span><div class="togs">' + (cur.length ? cur.map(function (id) { var a = I.artist(id); return '<label class="tog"><input type="checkbox" name="cg_out" value="' + id + '"><span>' + E(a ? a.name : id) + '</span></label>'; }).join('') : '<p class="muted">선정된 작가가 없어요.</p>') +
+          ((j.extra || []).map(function (x, i) { return '<label class="tog"><input type="checkbox" name="cg_xout" value="' + i + '"><span>' + E(x.name) + ' <small class="muted">명단 외</small></span></label>'; }).join('')) + '</div></div>' +
+        '<div class="fld"><label for="cg_why">사유 <small class="muted">선택</small></label><input class="inp" id="cg_why" placeholder="예) 개인 사정으로 불참"></div>' +
+        '<div class="fld"><span class="lb">대신할 작가 (등록 작가)</span><div class="togs">' + (cand.length ? cand.map(function (a) { return '<label class="tog"><input type="checkbox" name="cg_in" value="' + a.id + '"><span>' + E(a.name) + ' <small class="muted">' + E(a.regions[0] || '') + '</small>' + busy(a) + '</span></label>'; }).join('') : '<p class="muted">이 프로그램을 하는 다른 활동 작가가 없어요.</p>') + '</div></div>' +
+        '<div class="fld"><span class="lb">명단에 없는 작가</span><div class="f2"><input class="inp" id="cg_xn" placeholder="이름"><input class="inp" id="cg_xt" type="tel" placeholder="연락처 010-0000-0000"></div><p class="help">등록하지 않은 작가는 이름과 연락처만 남겨요. 운영팀만 보고, 작가 포털·정산에는 나오지 않아요.</p></div>' +
+        '<label class="ck"><input type="checkbox" id="cg_n" checked>빠지는 작가와 새 작가에게 알림 보내기 (등록 작가만 · 알림톡·메일)</label>' +
+        '<div class="mf"><button type="button" class="btn btn-o" data-close>취소</button><button class="btn btn-y" type="submit"><i data-lucide="check"></i>변경 저장</button></div></form>',
+        function (m, close) {
+          I.icons();
+          $('#cg', m).onsubmit = function (e) {
+            e.preventDefault();
+            var out = $$('input[name=cg_out]:checked', m).map(function (c) { return c.value; }), xo = $$('input[name=cg_xout]:checked', m).map(function (c) { return +c.value; });
+            var inn = $$('input[name=cg_in]:checked', m).map(function (c) { return c.value; }), xn = $('#cg_xn', m).value.trim(), xt = $('#cg_xt', m).value.trim(), why = $('#cg_why', m).value.trim();
+            if (!out.length && !xo.length && !inn.length && !xn) { I.toast('빠지는 작가나 대신할 작가를 골라 주세요.'); return; }
+            if (xt && !xn) { $('#cg_xn', m).focus(); I.toast('명단에 없는 작가의 이름을 적어 주세요.'); return; }
+            j.apps.forEach(function (p) { if (out.indexOf(p.a) > -1 && p.s === 'selected') { p.s = 'dropped'; p.why = why; p.at2 = I.stamp(); } });
+            inn.forEach(function (a) { var p = j.apps.filter(function (x) { return x.a === a; })[0]; if (p) p.s = 'selected'; else j.apps.push({ a: a, at: I.stamp(), s: 'selected', by: 'admin' }); });
+            j.extra = (j.extra || []).filter(function (x, i) { return xo.indexOf(i) < 0; });
+            if (xn) j.extra.push({ name: xn, tel: xt, at: I.stamp() });
+            var sent = 0;
+            if ($('#cg_n', m).checked) {
+              if (out.length) sent += I.send('배정 취소 안내', j.id, out, db().settings.channels, j.title + (why ? ' · ' + why : '')).reduce(function (n, r) { return n + r.to.length; }, 0);
+              if (inn.length) sent += I.send('선정 안내', j.id, inn, db().settings.channels, j.title).reduce(function (n, r) { return n + r.to.length; }, 0);
+            }
+            (j.hist = j.hist || []).push({ at: I.stamp(), ch: 'memo', t: '작가 변경: ' + [out.map(function (id) { var a = I.artist(id); return a ? a.name : id; }).concat(xo.map(function () { return '명단 외 작가'; })).join(', ') || '-', '→', inn.map(function (id) { return I.artist(id).name; }).concat(xn ? [xn] : []).join(', ') || '-'].join(' ') + (why ? ' (' + why + ')' : '') });
+            I.save(); close(); sideCounts(); renderList(); renderDetail();
+            I.toast('작가를 바꿨어요.' + (sent ? ' 알림 ' + sent + '건을 보냈습니다.' : ''));
+          };
+        });
     }
 
     function confirmModal(j, picked) {

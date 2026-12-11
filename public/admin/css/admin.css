@@ -461,3 +461,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
 .nj-needs .nd .inp{width:64px;height:34px;text-align:center;padding:0 6px}
 .nj-needs .nd small{color:var(--ink-3);font-weight:600}
 #nj_n[readonly]{background:var(--soft);font-weight:800;cursor:default}
+
+/* 확정 공고 작가 변경 */
+.chg-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:14px 0 4px;font-size:13px}
