@@ -23,7 +23,7 @@
       photos: (d.posts || []).filter(function (p) { return p.state === 'pending'; }).length,
       reports: reportsReady().length,
       schedule: d.jobs.filter(function (j) { return !j.hidden && (j.status === 'confirmed' || j.status === 'done') && j.start <= I.today && I.today <= j.end; }).length,
-      settle: I.settlements().filter(function (r) { return r.state === 'due' || r.state === 'needinfo'; }).length
+      settle: I.settlements().filter(function (r) { return r.state === 'due' || r.state === 'needinfo' || r.state === 'needpay'; }).length
     };
     Object.keys(c).forEach(function (k) {
       var el = $('[data-cnt="' + k + '"]');
@@ -153,6 +153,7 @@
   /* =========================================================
      공고·섭외
      ========================================================= */
+  function paidSum(j) { var p = j.pays || {}, k = Object.keys(p).filter(function (x) { return p[x] !== '' && p[x] != null; }); return k.length ? k.reduce(function (s, x) { return s + (+p[x] || 0); }, 0) : null; }
   function jobs() {
     var filter = 'all', cur = null;
     var FL = [['all', '전체'], ['open', '모집 중'], ['review', '선정 대기'], ['confirmed', '확정'], ['done', '완료']];
@@ -206,7 +207,7 @@
         '<div class="head"><div><p>' + I.badge(I.JOB_STATE, j.status) + ' <span class="chip">' + I.skill(j.skill).n + '</span> ' + (j.photoOk ? '<span class="badge st-ok">사진 홍보 동의</span>' : '<span class="badge st-done">사진 홍보 미동의</span>') + (I.postsOf(j.id).length ? ' <a class="chip" href="photos.html#' + j.id + '">현장 후기 ' + I.postsOf(j.id).length + '건</a>' : '') + (j.status === 'done' && I.postsOf(j.id).length ? ' <a class="chip" href="reports.html#' + j.id + '">결과 리포트 · ' + I.REPORT_STATE[I.reportOf(j.id).state === 'sent' ? 'sent' : 'draft'][0] + '</a>' : '') + '</p><h2 style="margin-top:8px">' + E(j.title) + '</h2><p class="muted" style="margin-top:2px">' + E(j.client) + ' · 공고 ' + j.posted + '</p></div>' +
         (editable ? '<div class="mode" role="group" aria-label="선정 방식"><button data-mode="fcfs" class="' + (j.mode === 'fcfs' ? 'on' : '') + '">선착순</button><button data-mode="pick" class="' + (j.mode === 'pick' ? 'on' : '') + '">직접 선택</button></div>' : '<span class="chip">' + (j.mode === 'fcfs' ? '선착순' : '직접 선택') + '</span>') + '</div>' +
         '<dl class="dl"><div><dt>행사 기간</dt><dd class="num">' + I.period(j) + ' (' + dd + '일)</dd></div><div><dt>진행 시간</dt><dd>' + j.time + ' · ' + j.hours + '시간</dd></div><div><dt>장소</dt><dd>' + E(j.place) + '</dd></div><div><dt>모집 마감</dt><dd class="num">' + j.deadline + '</dd></div>' +
-        '<div><dt>섭외 작가</dt><dd>' + j.need + '명</dd></div><div><dt>작가 1인 지급</dt><dd class="num">' + I.won(per) + '</dd></div><div><dt>업체 견적</dt><dd class="num">' + I.won(j.fee) + '</dd></div><div><dt>예상 마진</dt><dd class="num">' + I.won(j.fee - per * j.need) + '</dd></div></dl>' +
+        '<div><dt>섭외 작가</dt><dd>' + j.need + '명</dd></div><div><dt>작가 지급 합계</dt><dd class="num">' + (paidSum(j) == null ? '<small class="muted">행사 후 정산에서 입력</small>' : I.won(paidSum(j))) + '</dd></div><div><dt>업체 견적</dt><dd class="num">' + I.won(j.fee) + '</dd></div><div><dt>마진</dt><dd class="num">' + (paidSum(j) == null ? '-' : I.won(j.fee - paidSum(j))) + '</dd></div></dl>' +
         (editable ? '<div class="pickbar"><p class="sum">선택 <b id="pkN">0</b> / ' + j.need + '명</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<button class="btn btn-o btn-s" id="autoPick"><i data-lucide="zap"></i>' + (j.mode === 'fcfs' ? '선착순 자동 선정' : '추천 순 자동 선택') + '</button>' +
           '<button class="btn btn-o btn-s" id="editJob"><i data-lucide="pencil"></i>공고 수정</button>' +
@@ -254,7 +255,7 @@
       var others = j.apps.filter(function (p) { return picked.indexOf(p.a) < 0; }).map(function (p) { return p.a; });
       var a0 = I.artist(picked[0]);
       var per = I.artistPay(j);
-      var msg = '[IUX ART] 행사 선정 안내\n\n' + a0.name + ' 작가님, 신청하신 행사에 선정되었습니다.\n\n■ 행사: ' + j.title + '\n■ 일정: ' + I.period(j) + ' ' + j.time + '\n■ 장소: ' + j.place + '\n■ 지급 예정: ' + I.won(per) + ' (세전)\n\n행사 시작 30분 전까지 도착 부탁드립니다.';
+      var msg = '[IUX ART] 행사 선정 안내\n\n' + a0.name + ' 작가님, 신청하신 행사에 선정되었습니다.\n\n■ 행사: ' + j.title + '\n■ 일정: ' + I.period(j) + ' ' + j.time + '\n■ 장소: ' + j.place + '\n\n행사 시작 30분 전까지 도착 부탁드립니다.';
       var over = picked.length > j.need ? '<p class="demo" style="margin-top:12px"><i data-lucide="alert-triangle"></i>모집 인원(' + j.need + '명)보다 ' + (picked.length - j.need) + '명 많이 선택했어요.</p>' : '';
       var restSel = picked.filter(function (id) { return I.isRest(id); });
       var restW = restSel.length ? '<p class="demo" style="margin-top:12px"><i data-lucide="coffee"></i>휴식 대상 작가가 포함되어 있어요: ' + restSel.map(function (id) { return I.artist(id).name; }).join(', ') + '</p>' : '';
@@ -485,8 +486,8 @@
      알림 전송
      ========================================================= */
   var TPL = [
-    { k: '공고 알림', icon: 'megaphone', body: '[IUX ART] 새 공고 안내\n\n#{작가명} 작가님, 참여 가능한 행사가 올라왔어요.\n\n■ 행사: #{행사명}\n■ 일정: #{기간} #{시간}\n■ 지역: #{지역}\n■ 모집: #{인원}명 (#{선정방식})\n■ 지급: #{지급액} (세전)\n\n마감: #{마감일}', btn: '공고 보고 신청하기' },
-    { k: '선정 안내', icon: 'party-popper', body: '[IUX ART] 행사 선정 안내\n\n#{작가명} 작가님, 신청하신 행사에 선정되었습니다.\n\n■ 행사: #{행사명}\n■ 일정: #{기간} #{시간}\n■ 장소: #{장소}\n■ 지급 예정: #{지급액} (세전)\n\n행사 시작 30분 전까지 도착 부탁드립니다.', btn: '일정 확인하기' },
+    { k: '공고 알림', icon: 'megaphone', body: '[IUX ART] 새 공고 안내\n\n#{작가명} 작가님, 참여 가능한 행사가 올라왔어요.\n\n■ 행사: #{행사명}\n■ 일정: #{기간} #{시간}\n■ 지역: #{지역}\n■ 모집: #{인원}명 (#{선정방식})\n\n마감: #{마감일}', btn: '공고 보고 신청하기' },
+    { k: '선정 안내', icon: 'party-popper', body: '[IUX ART] 행사 선정 안내\n\n#{작가명} 작가님, 신청하신 행사에 선정되었습니다.\n\n■ 행사: #{행사명}\n■ 일정: #{기간} #{시간}\n■ 장소: #{장소}\n\n행사 시작 30분 전까지 도착 부탁드립니다.', btn: '일정 확인하기' },
     { k: '미선정 안내', icon: 'mail-x', body: '[IUX ART] 선정 결과 안내\n\n#{작가명} 작가님, 신청해 주셔서 감사합니다.\n이번 #{행사명}은 모집 인원이 마감되었습니다.\n다음 공고에서 꼭 함께해요.', btn: '다른 공고 보기' },
     { k: '행사 리마인드', icon: 'alarm-clock', body: '[IUX ART] 내일 행사 안내\n\n#{작가명} 작가님, 내일 행사가 있어요.\n\n■ #{행사명}\n■ #{시간} · #{장소}\n\n준비물과 도착 시간을 한 번 더 확인해 주세요.', btn: '행사 정보 보기' },
     { k: '정산 완료', icon: 'wallet', body: '[IUX ART] 정산 완료 안내\n\n#{작가명} 작가님, 정산금이 입금되었습니다.\n\n■ 행사: #{행사명}\n■ 지급액: #{지급액}\n■ 원천징수: #{세액}\n■ 실지급액: #{실지급액}\n\n수고하셨습니다.', btn: '정산 내역 보기' },
@@ -562,7 +563,7 @@
         '<div class="card kpi"><p class="k"><i data-lucide="banknote"></i>지급 총액(세전)</p><p class="v">' + I.man(sum(A, 'gross')) + '<small>원</small></p><p class="s">' + A.length + '건</p></div>' +
         '<div class="card kpi"><p class="k"><i data-lucide="receipt"></i>원천징수 합계</p><p class="v">' + I.man(sum(A, 'tax')) + '<small>원</small></p><p class="s">사업소득 ' + db().settings.taxRate + '% (소득세 3% + 지방세 0.3%)</p></div>' +
         '<div class="card kpi"><p class="k"><i data-lucide="check-circle-2"></i>지급 완료</p><p class="v">' + I.man(sum(A.filter(function (r) { return r.state === 'paid'; }), 'net')) + '<small>원</small></p><p class="s">실지급액</p></div>' +
-        '<div class="card kpi hl"><p class="k"><i data-lucide="hourglass"></i>지급 대기</p><p class="v">' + I.man(sum(A.filter(function (r) { return r.state === 'due'; }), 'net')) + '<small>원</small></p><p class="s">행사 완료 · 미지급' + (A.some(function (r) { return r.state === 'needinfo'; }) ? ' · 정보 미등록 ' + A.filter(function (r) { return r.state === 'needinfo'; }).length + '건 보류' : '') + '</p></div>';
+        '<div class="card kpi hl"><p class="k"><i data-lucide="hourglass"></i>지급 대기</p><p class="v">' + I.man(sum(A.filter(function (r) { return r.state === 'due'; }), 'net')) + '<small>원</small></p><p class="s">미지급' + (A.some(function (r) { return r.state === 'needinfo'; }) ? ' · 정보 미등록 ' + A.filter(function (r) { return r.state === 'needinfo'; }).length + '건 보류' : '') + (A.some(function (r) { return r.state === 'needpay'; }) ? ' · 금액 입력 전 ' + A.filter(function (r) { return r.state === 'needpay'; }).length + '건' : '') + '</p></div>';
       if (group) {
         var g = {};
         R.forEach(function (r) { var k = r.artist.id; g[k] = g[k] || { a: r.artist, n: 0, gross: 0, tax: 0, net: 0, due: 0 }; g[k].n++; g[k].gross += r.gross; g[k].tax += r.tax; g[k].net += r.net; if (r.state === 'due') g[k].due += r.net; });
@@ -571,16 +572,16 @@
         $('#setBody').innerHTML = G.map(function (x) { return '<tr><td><div class="who">' + I.avatar(x.a) + '<b>' + E(x.a.name) + '</b></div></td><td>' + (x.a.tax === 'freelancer' ? '프리랜서 3.3%' : '사업자(세금계산서)') + '</td><td class="num">' + E(x.a.bank + ' ' + x.a.account) + '</td><td class="r">' + x.n + '</td><td class="r">' + I.won(x.gross) + '</td><td class="r">' + I.won(x.tax) + '</td><td class="r"><b>' + I.won(x.net) + '</b></td><td class="r">' + (x.due ? '<span class="warn-t">' + I.won(x.due) + '</span>' : '-') + '</td></tr>'; }).join('');
         $('#setFoot').innerHTML = '<tr><td colspan="4">합계</td><td class="r">' + I.won(sum(G, 'gross')) + '</td><td class="r">' + I.won(sum(G, 'tax')) + '</td><td class="r">' + I.won(sum(G, 'net')) + '</td><td class="r">' + I.won(sum(G, 'due')) + '</td></tr>';
       } else {
-        $('#setHead').innerHTML = '<tr><th class="c" style="width:40px"><input type="checkbox" id="chkAll" aria-label="지급 대기 전체 선택"></th><th>행사</th><th>작가</th><th class="r">근무</th><th class="r">1인 견적</th><th class="r">작가 몫</th><th class="r">교통비</th><th class="r">지급 총액</th><th class="r">원천징수</th><th class="r">실지급액</th><th>상태</th></tr>';
+        $('#setHead').innerHTML = '<tr><th class="c" style="width:40px"><input type="checkbox" id="chkAll" aria-label="지급 대기 전체 선택"></th><th>행사</th><th>작가</th><th class="r">근무</th><th class="r" style="min-width:150px">지급액 (세전·교통비 포함)</th><th class="r">원천징수</th><th class="r">실지급액</th><th>상태</th></tr>';
         $('#setBody').innerHTML = R.length ? R.map(function (r) {
           return '<tr><td class="c">' + (r.state === 'due' ? '<input type="checkbox" class="sp" value="' + r.key + '" aria-label="지급 선택">' : r.state === 'needinfo' ? '<button class="x" data-ask="' + r.artist.id + '" title="정산 정보 등록 요청" aria-label="정산 정보 등록 요청"><i data-lucide="send"></i></button>' : '') + '</td>' +
             '<td><b>' + E(r.job.title) + '</b><br><small class="muted num">' + I.period(r.job) + ' · ' + I.skill(r.job.skill).n + '</small></td>' +
             '<td><div class="who">' + I.avatar(r.artist) + '<div><b>' + E(r.artist.name) + '</b><small>' + (r.artist.tax === 'freelancer' ? '프리랜서' : '사업자') + '</small></div></div></td>' +
-            '<td class="r">' + r.days + '일 × ' + r.hours + 'h</td><td class="r">' + I.won(r.rate) + '</td><td class="r">' + I.won(r.pay) + '</td><td class="r">' + (r.transport ? I.won(r.transport) : '-') + '</td>' +
-            '<td class="r">' + I.won(r.gross) + '</td><td class="r">' + (r.tax ? '-' + I.won(r.tax) : '<small class="muted">계산서</small>') + '</td><td class="r"><b>' + I.won(r.net) + '</b></td>' +
+            '<td class="r">' + r.days + '일 × ' + r.hours + 'h</td>' +
+            '<td class="r">' + (r.state === 'paid' ? I.won(r.gross) : '<input class="inp pay-in" type="number" min="0" step="1000" data-pay="' + r.key + '" value="' + (r.set ? r.pay : '') + '" placeholder="금액 입력" aria-label="' + E(r.artist.name) + ' 지급액" style="width:130px;text-align:right;height:36px">') + '</td><td class="r">' + (r.tax ? '-' + I.won(r.tax) : r.artist.tax === 'freelancer' ? '-' : '<small class="muted">계산서</small>') + '</td><td class="r"><b>' + (r.set ? I.won(r.net) : '-') + '</b></td>' +
             '<td>' + I.badge(I.PAY_STATE, r.state) + (r.paidAt ? '<br><small class="muted num">' + r.paidAt + '</small>' : '') + '</td></tr>';
-        }).join('') : '<tr><td colspan="11"><div class="empty-s">정산 내역이 없어요.</div></td></tr>';
-        $('#setFoot').innerHTML = R.length ? '<tr><td colspan="5">합계 (' + R.length + '건)</td><td class="r">' + I.won(sum(R, 'pay')) + '</td><td class="r">' + I.won(sum(R, 'transport')) + '</td><td class="r">' + I.won(sum(R, 'gross')) + '</td><td class="r">-' + I.won(sum(R, 'tax')) + '</td><td class="r">' + I.won(sum(R, 'net')) + '</td><td></td></tr>' : '';
+        }).join('') : '<tr><td colspan="8"><div class="empty-s">정산 내역이 없어요.</div></td></tr>';
+        $('#setFoot').innerHTML = R.length ? '<tr><td colspan="4">합계 (' + R.length + '건)</td><td class="r">' + I.won(sum(R, 'gross')) + '</td><td class="r">-' + I.won(sum(R, 'tax')) + '</td><td class="r">' + I.won(sum(R, 'net')) + '</td><td></td></tr>' : '';
         var ca = $('#chkAll');
         if (ca) ca.onchange = function () { $$('.sp').forEach(function (c) { c.checked = ca.checked; }); selN(); };
         $$('.sp').forEach(function (c) { c.onchange = selN; });
@@ -594,6 +595,13 @@
       $('#paySel').innerHTML = '<i data-lucide="check"></i>' + (sel.length ? sel.length + '건 지급 완료 처리 · ' + I.won(amt) : '선택한 정산 지급 완료');
       I.icons();
     }
+    $('#setBody').addEventListener('change', function (e) {
+      var inp = e.target.closest('[data-pay]'); if (!inp) return;
+      var k = inp.dataset.pay.split(':'), j = I.job(k[0]); if (!j) return;
+      j.pays = j.pays || {};
+      if (inp.value === '') delete j.pays[k[1]]; else j.pays[k[1]] = Math.max(0, Math.round(+inp.value || 0));
+      I.save(); sideCounts(); render(); I.toast(inp.value === '' ? '지급액을 지웠어요.' : '지급액을 저장했어요. 작가 포털에 이 금액이 보여요.');
+    });
     $('#setBody').addEventListener('click', function (e) {
       var b = e.target.closest('[data-ask]'); if (!b) return;
       var a = I.artist(b.dataset.ask);
