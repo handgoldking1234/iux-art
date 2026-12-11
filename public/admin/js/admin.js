@@ -41,7 +41,7 @@
     if (p.s === 'selected') return '<span class="badge st-ok">선정</span>';
     if (p.s === 'rejected') return '<span class="badge st-done">미선정</span>';
     if (p.s === 'rest') return '<span class="badge st-rest">휴식 제외</span>';
-    if (p.s === 'dropped') return '<span class="badge st-bad">변경으로 빠짐</span>' + (p.why ? '<br><small class="muted">' + E(p.why) + '</small>' : '');
+    if (p.s === 'dropped') return '<span class="badge st-bad">확정 취소</span>' + (p.why ? '<br><small class="muted">' + E(p.why) + '</small>' : '');
     return '<span class="badge st-open">신청</span>';
   }
   function revCell(j, a) {
