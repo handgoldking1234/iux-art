@@ -210,7 +210,7 @@
         '<dl class="dl"><div><dt>행사 기간</dt><dd class="num">' + I.period(j) + ' (' + dd + '일)</dd></div><div><dt>진행 시간</dt><dd>' + j.time + ' · ' + j.hours + '시간</dd></div><div><dt>장소</dt><dd>' + E(j.place) + '</dd></div><div><dt>모집 마감</dt><dd class="num">' + j.deadline + '</dd></div>' +
         '<div><dt>모집 항목</dt><dd>' + I.jobSkills(j).map(function (k) { return '<span class="chip" style="font-size:13px;margin:0 4px 4px 0">' + I.skill(k).n + (k === 'caricature' ? (j.color ? ' 컬러' : ' 흑백') : '') + (j.needs && j.needs[k] ? ' <b>' + j.needs[k] + '명</b>' : '') + '</span>'; }).join('') + '<br>총 ' + j.need + '명</dd></div><div><dt>작가 지급 합계</dt><dd class="num">' + (paidSum(j) == null ? '<small class="muted">행사 후 정산에서 입력</small>' : I.won(paidSum(j))) + '</dd></div><div style="grid-column:span 2"><dt>업체 견적</dt><dd class="num">' + (j.fee ? I.won(j.fee) + ' <small class="muted">부가세 별도</small>' : '<small class="muted">공고 수정에서 입력</small>') + '</dd></div></dl>' +
         (editable ? '<div class="pickbar"><p class="sum">선택 <b id="pkN">0</b> / ' + j.need + '명</p><div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          '<button class="btn btn-o btn-s" id="autoPick"><i data-lucide="zap"></i>' + (j.mode === 'fcfs' ? '선착순 자동 선정' : '추천 순 자동 선택') + '</button>' +
+          (j.mode === 'fcfs' ? '<button class="btn btn-o btn-s" id="autoPick"><i data-lucide="zap"></i>선착순 자동 선정</button>' : '') +
           '<button class="btn btn-o btn-s" id="editJob"><i data-lucide="pencil"></i>공고 수정</button>' +
           '<button class="btn btn-o btn-s" id="noticeAgain"><i data-lucide="megaphone"></i>공고 다시 알리기</button>' +
           '<button class="btn btn-y btn-s" id="confirmPick"><i data-lucide="send"></i>확정하고 알림 보내기</button></div></div>' : '<div class="pickbar"><p class="sum">신청·선정 작가</p>' + (j.status === 'confirmed' || j.status === 'done' ? '<a class="btn btn-o btn-s" href="schedule.html#' + j.id + '"><i data-lucide="calendar"></i>스케줄 달력에서 보기</a>' : '') + '</div>') +
@@ -230,7 +230,7 @@
       });
       upd();
       $$('[data-mode]', box).forEach(function (b) { b.onclick = function () { j.mode = b.dataset.mode; I.save(); renderDetail(); }; });
-      $('#autoPick').onclick = function () {
+      if ($('#autoPick')) $('#autoPick').onclick = function () {
         var ok = apps.filter(function (p) { return !I.isRest(p.a); });
         if (j.mode === 'pick') ok.sort(function (a, b) { return (I.rating(I.artist(b.a)) - I.rating(I.artist(a.a))) || (I.count(a.a) - I.count(b.a)); });
         var pick = ok.slice(0, j.need).map(function (p) { return p.a; });
