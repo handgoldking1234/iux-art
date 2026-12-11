@@ -137,7 +137,7 @@
     function jobsTab() {
       var a = I.artist(me), mine = a.skills.map(function (s) { return s.k; });
       var open = db().jobs.filter(function (j) { return j.status === 'open'; }).sort(function (x, y) { return x.deadline < y.deadline ? -1 : 1; });
-      var fit = function (j) { return mine.indexOf(j.skill) > -1; };
+      var fit = function (j) { return I.jobSkills(j).some(function (k) { return mine.indexOf(k) > -1; }); };
       open.sort(function (x, y) { return fit(y) - fit(x); });
       return open.length ? '<div class="jobs">' + open.map(function (j) {
         var p = j.apps.filter(function (x) { return x.a === a.id; })[0], ok = fit(j);
@@ -148,8 +148,8 @@
         else if (p) btn = '<button class="btn btn-k" data-cancel="' + j.id + '"><i data-lucide="check"></i>신청 완료 · 취소</button>';
         else btn = '<button class="btn btn-y" data-apply="' + j.id + '"><i data-lucide="hand"></i>참석 신청</button>';
         var order = p ? j.apps.slice().sort(function (x, y) { return x.at < y.at ? -1 : 1; }).map(function (x) { return x.a; }).indexOf(a.id) + 1 : 0;
-        return '<article class="job' + (ok ? '' : ' dim') + '"><div class="jt"><span class="chip">' + I.skill(j.skill).n + '</span><span class="badge ' + (j.mode === 'fcfs' ? 'st-open">선착순' : 'st-review">운영자 선정') + '</span>' + (near ? '<span class="badge st-ok">내 활동 지역</span>' : '') + '</div>' +
-          '<h3>' + E(j.title) + '</h3><dl><dt>일정</dt><dd class="num">' + I.period(j) + ' · ' + j.time + '</dd><dt>장소</dt><dd>' + E(j.place) + '</dd><dt>모집</dt><dd>' + j.need + '명 · 현재 신청 ' + j.apps.length + '명</dd><dt>마감</dt><dd class="num">' + j.deadline + '</dd></dl>' +
+        return '<article class="job' + (ok ? '' : ' dim') + '"><div class="jt"><span class="badge ' + (j.mode === 'fcfs' ? 'st-open">선착순' : 'st-review">운영자 선정') + '</span>' + (near ? '<span class="badge st-ok">내 활동 지역</span>' : '') + '</div>' +
+          '<h3>' + E(j.title) + '</h3><dl><dt>일정</dt><dd class="num">' + I.period(j) + ' · ' + j.time + '</dd><dt>장소</dt><dd>' + E(j.place) + '</dd><dt>항목</dt><dd>' + I.jobSkills(j).map(function (k) { return '<span class="chip' + (mine.indexOf(k) > -1 ? ' on' : '') + '" style="margin:0 4px 4px 0">' + I.skill(k).n + (k === 'caricature' ? (j.color ? ' 컬러' : ' 흑백') : '') + (j.needs && j.needs[k] ? ' <b>' + j.needs[k] + '명</b>' : '') + '</span>'; }).join('') + '</dd><dt>모집</dt><dd>총 ' + j.need + '명 · 현재 신청 ' + j.apps.length + '명</dd><dt>마감</dt><dd class="num">' + j.deadline + '</dd></dl>' +
           (p ? '<p class="mine">내 신청 순번 <b>' + order + '번째</b> · ' + p.at.slice(5) + '</p>' : '') + '<div class="jb">' + btn + '</div></article>';
       }).join('') + '</div>' : '<div class="card empty-s"><i data-lucide="inbox"></i>지금 모집 중인 공고가 없어요. 새 공고가 올라오면 알림톡으로 알려드려요.</div>';
     }
@@ -159,7 +159,7 @@
       return list.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>행사</th><th>일정</th><th>장소</th><th>결과</th><th>현장 후기</th></tr></thead><tbody>' + list.filter(function (j) { return !j.hidden; }).map(function (j) {
         var p = j.apps.filter(function (x) { return x.a === a.id; })[0];
         var st = p.s === 'selected' ? (j.status === 'done' ? '<span class="badge st-done">참여 완료</span>' : '<span class="badge st-ok">선정 · 예정</span>') : p.s === 'rejected' ? '<span class="badge st-done">미선정</span>' : p.s === 'rest' ? '<span class="badge st-rest">휴식 제외</span>' : '<span class="badge st-open">결과 대기</span>';
-        return '<tr><td><b>' + E(j.title) + '</b><br><small class="muted">' + I.skill(j.skill).n + '</small></td><td class="num">' + I.period(j) + '<br><small class="muted">' + j.time + '</small></td><td>' + E(j.place) + '</td><td>' + st + '</td><td>' + photoCell(j, p) + '</td></tr>';
+        return '<tr><td><b>' + E(j.title) + '</b><br><small class="muted">' + I.skillsText(j) + '</small></td><td class="num">' + I.period(j) + '<br><small class="muted">' + j.time + '</small></td><td>' + E(j.place) + '</td><td>' + st + '</td><td>' + photoCell(j, p) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="card empty-s"><i data-lucide="calendar"></i>신청한 행사가 없어요.</div>';
     }
     function photoCell(j, p) {

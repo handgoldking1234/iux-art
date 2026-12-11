@@ -146,3 +146,6 @@
 .n-in{display:flex;align-items:center;gap:8px}
 .n-in .inp{max-width:160px}
 .n-in span{font-weight:700;color:var(--ink-2)}
+
+/* 작가 공고: 내 기술과 맞는 모집 항목 강조 */
+.job .chip.on{background:var(--brand);color:#121212}
