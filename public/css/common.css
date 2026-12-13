@@ -407,6 +407,7 @@ img{max-width:100%}
 
 /* Option list */
 .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (min-width:1025px){.opts.o3{grid-template-columns:repeat(3,1fr)}}
 .opt-card{background:var(--card);border-radius:12px;padding:22px}
 .opt-card [data-lucide]{width:26px;height:26px}
 .opt-card h3{font-size:15px;font-weight:800;margin-top:14px}
