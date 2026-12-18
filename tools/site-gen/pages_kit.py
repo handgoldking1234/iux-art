@@ -17,6 +17,7 @@ KITS = [
     ('crown', '부직포 왕관', '꾸민 왕관을 바로 쓰고 행사장을 돌아다녀 분위기가 확 살아나요. 생일 파티 같은 즐거움을 줘요.', 'play', '생일·어린이날·유치원 행사', 'crown-2'),
     ('space-ruler', '우주 투명자 만들기', '우주 그림을 색칠하고 우주인·로켓·구슬을 넣어 완성하는 투명 자예요. 흔들면 구슬이 움직여 재미있고, 학교에서 매일 쓰는 학용품이 돼요.', 'sci play', '과학의 달·과학관·학교 행사', 'space-ruler-2'),
     ('pouch', '전통 복주머니 꾸미기', '붙이고 꾸미기만 해도 예쁜 복주머니가 완성돼요. 명절 덕담과 함께 선물하기 좋아요.', 'trad season', '설날·추석 행사', 'pouch-2'),
+    ('taegeuk-windmill', '태극 바람개비 만들기', '태극 문양과 무궁화 스티커로 꾸미는 바람개비예요. 만들자마자 들고 흔들며 나라 사랑의 의미를 즐겁게 새겨요.', 'play season', '삼일절·광복절·현충일 행사', 'taegeuk-windmill-2'),
     ('najeon-chime', '자개 전통 풍경', '반짝이는 자개를 붙이는 손맛이 있어 어른도 몰입해요. 집에 걸어 두면 행사가 오래 기억돼요.', 'trad', '전통문화·박물관 행사', 'najeon-chime-2'),
     ('xmas-bracelet', '크리스마스 팔찌', '비즈를 꿰는 동안 아이들이 금세 집중해요. 손목에 차고 가는 크리스마스 선물이 돼요.', 'xmas acc season', '크리스마스 마켓·연말 행사', 'xmas-bracelet-2'),
     ('watermelon', '수박 비누 클레이', '조물조물 만드는 재미에 집에 가서 실제로 쓸 수 있는 비누라 부모 만족도가 높아요.', 'play season', '여름 축제·물놀이 행사', 'watermelon-2'),
@@ -31,7 +32,7 @@ KITS = [
 ]
 
 TIME = {'najeon-keycap': '5~10분', 'gat': '10분 이내', 'xmas-moru': '5분 내외', 'crown': '5~10분', 'pouch': '5~10분', 'najeon-chime': '10분 이내',
-        'xmas-bracelet': '7분 이내', 'space-ruler': '10분 이내', 'watermelon': '10분 이내', 'dojagi': '10분 이내', 'windmill': '5분 이내', 'gungjung': '10분 이내',
+        'xmas-bracelet': '7분 이내', 'space-ruler': '10분 이내', 'taegeuk-windmill': '5~10분', 'watermelon': '10분 이내', 'dojagi': '10분 이내', 'windmill': '5분 이내', 'gungjung': '10분 이내',
         'xmas-keyring': '5분 내외', 'newyear-pouch': '5~10분', 'shaker': '10분 이내', 'top': '5~10분', 'spring-bracelet': '5분 내외'}
 QUICK = lambda img: TIME[img].startswith('5분')
 KITS = [(k[0], k[1], k[2], k[3] + (' quick' if QUICK(k[0]) else ''), k[4], k[5]) for k in KITS]
