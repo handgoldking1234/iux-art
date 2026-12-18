@@ -11,6 +11,7 @@ CATS = [('all', '전체'), ('quick', '5분 초간단 체험'), ('trad', '전통�
 
 # (이미지, 이름, 한 줄 설명, 분류, 어울리는 행사, 두 번째 사진)
 KITS = [
+    ('dokdo-shaker', '독도 쉐이커 키링', '흔들면 반짝이 물결이 출렁이는 "독도는 우리 땅" 쉐이커 키링이에요. 귀여운 독도 캐릭터 스티커를 붙여 꾸미고, 가방에 달고 다니며 독도를 기억해요.', 'acc season', '독도의 날·광복절·나라사랑 행사', 'dokdo-shaker-2'),
     ('najeon-keycap', '자개 키캡 키링', '내 이름을 자개로 새긴 키링이라 행사가 끝나도 매일 들고 다녀요. 어른 손님도 줄 서는 체험이에요.', 'trad acc', '기업 행사·외국인 행사', 'najeon-keycap-2'),
     ('gat', '전통 갓 만들기', '만들자마자 머리에 쓰고 사진을 찍을 수 있어 아이도 부모도 즐거워해요. 전통문화를 놀이처럼 배워요.', 'trad', '설·추석·전통문화 행사', 'gat-2'),
     ('xmas-moru', '모루 크리스마스 키링', '모루를 감기만 하면 돼서 어린아이도 쉽게 완성해요. 가방에 달고 가는 연말 기념품이 돼요.', 'xmas acc season', '크리스마스·연말 행사', 'xmas-moru-2'),
@@ -32,7 +33,7 @@ KITS = [
 ]
 
 TIME = {'najeon-keycap': '5분 내외', 'gat': '10분 이내', 'xmas-moru': '5~10분', 'crown': '5~10분', 'pouch': '5분 이내', 'najeon-chime': '7분 이내',
-        'xmas-bracelet': '7분 이내', 'space-ruler': '5~7분', 'taegeuk-windmill': '5분 이내', 'watermelon': '10분 이내', 'dojagi': '5분 이내', 'windmill': '5분 이내', 'gungjung': '10분 이내',
+        'xmas-bracelet': '7분 이내', 'space-ruler': '5~7분', 'dokdo-shaker': '7분 이내', 'taegeuk-windmill': '5분 이내', 'watermelon': '10분 이내', 'dojagi': '5분 이내', 'windmill': '5분 이내', 'gungjung': '10분 이내',
         'xmas-keyring': '7분 이내', 'newyear-pouch': '5분 이내', 'shaker': '10분 이내', 'top': '5분 이내', 'spring-bracelet': '5분 내외'}
 QUICK = lambda img: TIME[img].startswith('5분')
 KITS = [(k[0], k[1], k[2], k[3] + (' quick' if QUICK(k[0]) else ''), k[4], k[5]) for k in KITS]
@@ -151,7 +152,7 @@ def build():
     head = re.sub(r'<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "FAQPage".*?</script>\n', lambda m: '<script type="application/ld+json">%s</script>\n' % json.dumps(faq, ensure_ascii=False), head, flags=re.S)
     head = head.replace('<li class="on"><a href="event.html">출장 이벤트', '<li><a href="event.html">출장 이벤트').replace('<li><a href="kit.html">체험 행사</a></li>', '<li class="on"><a href="kit.html">체험 행사</a></li>', 1)
     head = head.replace('<link rel="stylesheet" href="css/common.css">', '<link rel="stylesheet" href="css/common.css">\n<link rel="stylesheet" href="css/kit.css">')
-    collage = ''.join('<img src="images/kit/%s.jpg" alt="" class="c%d">' % (s, i) for i, s in enumerate(['najeon-keycap', 'gat-2', 'xmas-moru', 'crown-2', 'pouch']))
+    collage = ''.join('<img src="images/kit/%s.jpg" alt="" class="c%d">' % (s, i) for i, s in enumerate(['dokdo-shaker', 'gat-2', 'xmas-moru', 'crown-2', 'pouch']))
     main = MAIN % dict(
         n=len(KITS), collage=collage,
         tabs=''.join('<button class="tab%s" data-f="%s">%s</button>' % (' on' if k == 'all' else '', k, v) for k, v in CATS),
