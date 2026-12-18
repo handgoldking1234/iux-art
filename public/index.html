@@ -238,7 +238,7 @@
   </div>
 </footer>
 
-<!-- 체험 행사 안내 팝업 (오늘 하루 보지 않기: localStorage kpopHide) -->
+<!-- 체험 행사 안내 팝업: 메인을 열 때마다 뜸. '오늘 하루 보지 않기'만 하루 동안 숨김 (localStorage kpopHide) -->
 <div class="kpop" id="kpop" role="dialog" aria-modal="true" aria-labelledby="kpopT" hidden>
   <div class="kpop-card">
     <button type="button" class="kpop-x" data-kx aria-label="닫기"><i data-lucide="x"></i></button>
@@ -258,9 +258,9 @@
 (function () {
   var p = document.getElementById('kpop'); if (!p) return;
   var today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), st = function (k, v, ss) { try { var S = ss ? sessionStorage : localStorage; if (v === undefined) return S.getItem(k); S.setItem(k, v); } catch (e) { return null; } };
-  if (st('kpopHide') === today || st('kpopSeen', undefined, true)) return;
+  if (st('kpopHide') === today) return;
   var last;
-  function close(day) { if (day) st('kpopHide', today); st('kpopSeen', '1', true); p.classList.remove('on'); setTimeout(function () { p.hidden = true; }, 300); document.removeEventListener('keydown', key); if (last) last.focus(); }
+  function close(day) { if (day) st('kpopHide', today); p.classList.remove('on'); setTimeout(function () { p.hidden = true; }, 300); document.removeEventListener('keydown', key); if (last) last.focus(); }
   function key(e) { if (e.key === 'Escape') close(); }
   setTimeout(function () {
     last = document.activeElement; p.hidden = false; requestAnimationFrame(function () { p.classList.add('on'); });
@@ -270,7 +270,6 @@
   p.addEventListener('click', function (e) {
     if (e.target === p || e.target.closest('[data-kx]')) close();
     else if (e.target.closest('[data-kday]')) close(true);
-    else if (e.target.closest('a')) st('kpopSeen', '1', true);
   });
 })();
 </script>
