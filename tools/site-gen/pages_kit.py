@@ -87,7 +87,7 @@ MAIN = '''<main>
       <nav class="crumb" aria-label="현재 위치"><a href="index.html">홈</a><i data-lucide="chevron-right"></i><span>체험 행사</span></nav>
       <span class="eyebrow">어린이 · 가족 체험 행사</span>
       <h1>아이들이 직접 만드는<br><em>체험 행사도 함께해요</em></h1>
-      <p class="lead">전통 갓·복주머니부터 키링·팔찌, 크리스마스 소품까지. 체험 강사가 현장에서 재료를 세팅하고 아이들 옆에서 만드는 법을 알려 드려요. 캐리커처·페이스페인팅과 묶어 원하는 구성으로 운영할 수 있습니다.</p>
+      <p class="lead">전통 갓·복주머니부터 키링·팔찌, 크리스마스 소품까지. 체험 강사가 현장에서 재료를 세팅하고 아이들 옆에서 만드는 법을 알려 드려요. 체험 행사만 단독으로 진행해도 되고, 캐리커처·페이스페인팅과 묶어 운영할 수도 있어요.</p>
       <div class="btns"><a href="quote.html#p-kit" class="btn btn-brand">체험 행사 문의</a><a href="#kits" class="btn btn-ghost">체험 키트 둘러보기</a></div>
     </div>
     <div class="rv d1"><div class="kit-collage" aria-hidden="true">%(collage)s</div></div>
@@ -109,7 +109,7 @@ MAIN = '''<main>
   </div>
 </div></section>
 <section class="sec-sm" id="collab" style="padding-top:0"><div class="wrap">
-  <div class="sec-head rv"><div><span class="eyebrow">Combination</span><h2 class="sec-title" style="margin-top:8px">원하는 구성으로<br>묶어서 진행해요</h2><p>캐리커처 + 체험 행사, 페이스페인팅 + 체험 행사처럼 원하는 조합으로 견적 문의를 주시면 운영 방법과 인원까지 자세히 안내해 드려요.</p></div></div>
+  <div class="sec-head rv"><div><span class="eyebrow">Combination</span><h2 class="sec-title" style="margin-top:8px">단독으로도, 함께로도<br>원하는 구성으로 진행해요</h2><p>체험 행사만 단독으로 진행할 수 있어요. 캐리커처 + 체험 행사, 페이스페인팅 + 체험 행사처럼 원하는 조합으로 견적 문의를 주시면 운영 방법과 인원까지 자세히 안내해 드려요.</p></div></div>
   <div class="cb-grid">%(combos)s</div>
 </div></section>
 <section class="sec-sm" style="padding-top:0"><div class="wrap">
