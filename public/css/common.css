@@ -1372,6 +1372,3 @@ img[width][height]{height:auto}
 @media (max-width:960px){.promise{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.promise{grid-template-columns:1fr;gap:12px;margin-top:36px}.promise .pm{display:grid;grid-template-columns:44px 1fr;column-gap:14px;padding:20px}.promise .ic{width:44px;height:44px;margin:0;grid-row:span 2}.promise p{margin-top:4px}}
 .newb{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.02em;background:#FF5A4E;color:#fff;padding:1px 6px;border-radius:500px;vertical-align:middle;margin-left:4px;line-height:1.6}
-/* 체험 행사 카드 강조 (메인 프로그램 목록·출장 이벤트 목록) */
-.prog9 a.hot .pv,.pcard2.hot .pv{box-shadow:inset 0 0 0 3px var(--brand)}
-.pcard2.hot{box-shadow:0 0 0 2px var(--brand),var(--shadow)}

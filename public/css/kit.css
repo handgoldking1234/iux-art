@@ -50,29 +50,43 @@
 .kpop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(10,10,10,.55);backdrop-filter:blur(3px);opacity:0;transition:opacity .3s}
 .kpop.on{opacity:1}
 .kpop[hidden]{display:none}
-.kpop-card{position:relative;width:min(440px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:#fff;color:#121212;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.kpop-card{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(820px,100%);height:min(470px,calc(100dvh - 40px));background:#fff;color:#121212;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .kpop.on .kpop-card{transform:none}
 .kpop-x{position:absolute;right:12px;top:12px;z-index:3;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .kpop-x svg{width:18px;height:18px}
-.kpop-vis{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4px;aspect-ratio:3/2;background:#FFF6D6}
-.kpop-vis img{width:100%;height:100%;object-fit:cover;display:block}
-.kpop-vis img:first-child{grid-row:span 2;grid-column:span 2}
+.kpop-vis{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.4fr 1fr;gap:4px;background:#FFF6D6;min-height:0;height:100%}
+.kpop-vis img{width:100%;height:100%;object-fit:cover;display:block;min-height:0}
+.kpop-vis img:first-child{grid-column:span 2}
 .kpop-tag{position:absolute;left:14px;top:14px;background:#FFC800;color:#121212;font-weight:900;font-size:12px;padding:5px 11px;border-radius:500px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
-.kpop-bd{padding:22px 24px 8px}
+.kpop-side{display:flex;flex-direction:column;min-height:0}
+.kpop-bd{padding:28px 26px 6px;overflow:auto;flex:1;min-height:0}
 .kpop-bd h2{font-family:var(--f-display);font-size:23px;font-weight:900;line-height:1.35;margin:0 0 10px;letter-spacing:-.01em}
 .kpop-bd h2 em{font-style:normal;background:linear-gradient(transparent 58%,#FFE27A 58%)}
 .kpop-bd p{font-size:14px;color:#5E5752;line-height:1.7;margin:0 0 12px}
 .kpop-mix{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
-.kpop-mix li{font-size:12.5px;font-weight:800;padding:6px 10px;border-radius:10px;background:#F7F4F2}
+.kpop-mix li{font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:10px;background:#F7F4F2}
 .kpop-mix li b{color:#A67700}
-.kpop-find{display:flex;gap:10px;align-items:flex-start;background:#FFF8E0;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;color:#4a3d00;margin-bottom:14px}
-.kpop-find svg{width:18px;height:18px;flex:none;margin-top:2px;color:#A67700}
-.kpop-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 24px 16px}
+.kpop-find{display:flex;gap:8px;align-items:flex-start;background:#FFF8E0;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.55;color:#4a3d00}
+.kpop-find svg{width:17px;height:17px;flex:none;margin-top:2px;color:#A67700}
+.kpop-foot{flex:none;background:#fff}
+.kpop-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 26px 14px}
 .kpop-btns .btn{justify-content:center}
-.kpop-ft{display:flex;justify-content:space-between;border-top:1px solid #ECE6E2;font-size:13px;color:#8F8781}
+.kpop-ft{display:flex;border-top:1px solid #ECE6E2;font-size:13px}
 .kpop-ft button{flex:1;padding:13px;color:#8F8781;font-weight:600}
 .kpop-ft button+button{border-left:1px solid #ECE6E2;color:#121212}
-@media (max-width:560px){.kpop{place-items:end center;padding:0}.kpop-card{border-radius:22px 22px 0 0;max-height:92dvh;transform:translateY(40px)}.kpop-bd h2{font-size:20px}.kpop-bd{padding:18px 20px 6px}.kpop-btns{padding:0 20px 14px}}
+@media (max-width:760px){
+  .kpop{place-items:end center;padding:0}
+  .kpop-card{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);width:100%;height:auto;max-height:94dvh;border-radius:22px 22px 0 0;transform:translateY(40px)}
+  .kpop-vis{grid-template-columns:1.6fr 1fr 1fr;grid-template-rows:1fr;height:min(30vh,190px)}
+  .kpop-vis img:first-child{grid-column:auto}
+  .kpop-bd{padding:16px 18px 4px}
+  .kpop-bd h2{font-size:19px;margin-bottom:6px}
+  .kpop-bd p{font-size:13px;margin-bottom:10px;line-height:1.6}
+  .kpop-mix{margin-bottom:10px}.kpop-mix li{font-size:12px;padding:4px 8px}
+  .kpop-find{font-size:12.5px;padding:8px 10px}
+  .kpop-btns{padding:10px 18px}
+  .kpop-ft button{padding:12px}
+}
 @media (prefers-reduced-motion:reduce){.kpop,.kpop-card{transition:none}}
 /* 메인 체험 행사 띠 */
 .kit-band{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;background:linear-gradient(135deg,#FFF6D6,#FFEFE2);border-radius:28px;padding:44px;color:#121212}
