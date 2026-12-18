@@ -24,13 +24,16 @@
 .kcard:hover .kph img:first-child{transform:scale(1.04)}
 .kbd{padding:14px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
 .ktags{display:flex;flex-wrap:wrap;gap:4px}
+.ktags .kt{white-space:nowrap;display:inline-flex;align-items:center;gap:3px;background:#FFF4CC;color:#7A5600}
+.ktags .kt.l{background:#E8F1FF;color:#1F4E9A}
+.ktags .kt svg{width:12px;height:12px}
 .ktags span{font-size:11px;font-weight:700;padding:2px 8px;border-radius:var(--r-pill);background:var(--bg-soft);color:var(--ink-2)}
 .kbd h3{font-size:17px;font-weight:800;line-height:1.35;margin:2px 0 0}
 .kbd p{font-size:13.5px;color:var(--ink-2);line-height:1.6;margin:0}
 .kbd .kfit{margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--brand-text)}
 .kbd .kfit svg{width:14px;height:14px;flex:none}
 @media (max-width:1100px){.kgrid{grid-template-columns:repeat(3,1fr)}}
-@media (max-width:760px){.kgrid{grid-template-columns:repeat(2,1fr);gap:12px}.kbd{padding:12px}.kbd h3{font-size:15px}.kbd p{font-size:12.5px}.ktags span:nth-child(n+2){display:none}}
+@media (max-width:760px){.kgrid{grid-template-columns:repeat(2,1fr);gap:12px}.kbd{padding:12px}.kbd h3{font-size:15px}.kbd p{font-size:12.5px}.ktags span:nth-child(n+3){display:none}}
 
 /* 컨셉 맞춤 찾기 */
 .kit-find{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;background:var(--dark);color:var(--on-dark);border-radius:24px;padding:44px}

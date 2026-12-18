@@ -7,7 +7,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..', '..', 'public')
 SRC = os.path.join(ROOT, 'event-beads.html')
 OUT = os.path.join(ROOT, 'kit.html')
 
-CATS = [('all', '전체'), ('trad', '전통·명절'), ('xmas', '크리스마스'), ('acc', '키링·팔찌'), ('play', '놀이·꾸미기'), ('season', '계절·기념일')]
+CATS = [('all', '전체'), ('quick', '5~10분 빠른 체험'), ('trad', '전통·명절'), ('xmas', '크리스마스'), ('acc', '키링·팔찌'), ('play', '놀이·꾸미기'), ('season', '계절·기념일')]
 
 # (이미지, 이름, 한 줄 설명, 분류, 어울리는 행사, 두 번째 사진)
 KITS = [
@@ -29,13 +29,19 @@ KITS = [
     ('spring-bracelet', '꽃·나비 봄 팔찌', '큰 우드 비즈라 어린아이도 쉽게 꿰어요. 봄 분위기를 손목에 담아 가는 기념품이 돼요.', 'acc season', '봄 축제·어린이날', ''),
 ]
 
+TIME = {'najeon-keycap': '5~10분', 'xmas-moru': '5~10분', 'crown': '5~10분', 'pouch': '5~10분', 'xmas-bracelet': '5~10분', 'windmill': '10분 내외',
+        'xmas-keyring': '5~10분', 'newyear-pouch': '10분 내외', 'spring-bracelet': '5~10분',
+        'gat': '15~20분', 'najeon-chime': '15~20분', 'watermelon': '15~20분', 'dojagi': '15~20분', 'gungjung': '15~20분', 'shaker': '15분 내외', 'top': '15~20분'}
+QUICK = lambda img: not TIME[img].startswith('15')
+KITS = [(k[0], k[1], k[2], k[3] + (' quick' if QUICK(k[0]) else ''), k[4], k[5]) for k in KITS]
+
 E = html.escape
 
 
 def card(i, k):
     img, name, desc, cat, fit, img2 = k
     d = ' d%d' % (i % 4)
-    tags = ''.join('<span>%s</span>' % dict(CATS)[c] for c in cat.split())
+    tags = ('<span class="kt %s"><i data-lucide="timer"></i>%s · %s</span>' % ('q' if QUICK(img) else 'l', TIME[img], '빠른 체험' if QUICK(img) else '집중 체험')) + ''.join('<span>%s</span>' % dict(CATS)[c] for c in cat.split() if c != 'quick')
     second = ('<img class="k2" src="images/kit/%s.jpg" alt="" loading="lazy" aria-hidden="true">' % img2) if img2 else ''
     return ('<article class="kcard rv%s" data-cat="%s"><div class="kph%s">'
             '<img src="images/kit/%s.jpg" alt="%s 체험 키트 완성 예시" loading="lazy">%s</div>'
@@ -46,7 +52,7 @@ def card(i, k):
 
 COMBOS = [
     ('smile', '캐리커처', 'puzzle', '캐리커처 + 체험 행사', '기다리는 시간이 만드는 시간으로',
-     ['캐리커처 줄을 기다리는 동안 키링·팔찌를 만들어요', '그림 한 장, 만든 작품 하나 — 기념품이 두 개', '가족 초청 행사·기업 가족의 날에 인기'], 'kit-caricature', 'event-caricature.html', '캐리커처 보기'),
+     ['캐리커처를 기다리는 동안 5~10분 빠른 체험으로 하나 더 완성해요', '그림 한 장, 만든 작품 하나 — 기념품이 두 개', '가족 초청 행사·기업 가족의 날에 인기'], 'kit-caricature', 'event-caricature.html', '캐리커처 보기'),
     ('sparkles', '페이스페인팅', 'puzzle', '페이스페인팅 + 체험 행사', '아이들이 오래 머무는 부스',
      ['얼굴엔 그림, 손엔 직접 만든 작품', '어린이날·유치원·학교 축제에 딱 맞는 조합', '행사 컨셉 색상에 맞춰 도안과 키트를 함께 골라요'], 'kit-facepainting', 'event-facepainting.html', '페이스페인팅 보기'),
     ('wand-sparkles', '요술풍선', 'puzzle', '풍선 삐에로 + 체험 행사', '모으고, 머물게 하는 구성',
@@ -64,6 +70,7 @@ def combo(i, c):
 
 FAQ = [
     ('체험 키트 가격은 얼마인가요?', '키트 종류, 참여 인원, 강사 수, 운영 시간에 따라 달라져요. 행사 날짜·장소·예상 인원을 남겨 주시면 구성에 맞춰 맞춤 견적을 보내 드립니다.'),
+    ('체험 하나에 시간이 얼마나 걸리나요?', '키링·팔찌·복주머니처럼 빠른 체험은 1인 5~10분이라 방문객이 많은 축제·쇼핑몰 행사에 좋아요. 갓·풍경·비누처럼 집중 체험은 15~20분으로, 가족의 날·유치원 행사처럼 오래 머무는 행사에 잘 맞아요.'),
     ('몇 살부터 할 수 있나요?', '대부분 5세 이상이면 강사 도움을 받아 완성할 수 있어요. 더 어린 아이가 많으면 큰 부품 위주의 쉬운 키트로 골라 드려요.'),
     ('여기 없는 체험도 가능한가요?', '네. 여기 소개한 키트는 일부예요. 행사 주제와 대상을 알려 주시면 컨셉에 맞는 체험 제품을 최대한 찾아서 제안해 드립니다.'),
     ('강사가 현장에서 진행하나요?', '네. 체험 강사가 재료를 세팅하고 참가자 옆에서 만드는 방법을 안내해요. 행사 담당자는 테이블·의자만 준비해 주시면 됩니다.'),
@@ -86,9 +93,9 @@ MAIN = '''<main>
     <div class="rv d1"><div class="kit-collage" aria-hidden="true">%(collage)s</div></div>
   </div>
 </section>
-<section class="sec-sm"><div class="wrap"><div class="kpis k4"><div class="kpi rv d0"><span>체험 키트</span><b>%(n)d<small>종 이상</small></b><p>전통·계절·키링·놀이</p></div><div class="kpi rv d1"><span>1인 체험 시간</span><b>15~30<small>분</small></b><p>키트 난이도에 따라</p></div><div class="kpi rv d2"><span>참여 대상</span><b>5<small>세 이상</small></b><p>아이부터 어른까지</p></div><div class="kpi rv d3"><span>행사 컨셉 맞춤</span><b>제안<small></small></b><p>주제에 맞는 제품 찾기</p></div></div></div></section>
+<section class="sec-sm"><div class="wrap"><div class="kpis k4"><div class="kpi rv d0"><span>체험 키트</span><b>%(n)d<small>종 이상</small></b><p>전통·계절·키링·놀이</p></div><div class="kpi rv d1"><span>1인 체험 시간</span><b>5~10<small>분부터</small></b><p>머무는 행사엔 15~20분 집중 체험</p></div><div class="kpi rv d2"><span>참여 대상</span><b>5<small>세 이상</small></b><p>아이부터 어른까지</p></div><div class="kpi rv d3"><span>행사 컨셉 맞춤</span><b>제안<small></small></b><p>주제에 맞는 제품 찾기</p></div></div></div></section>
 <section class="sec-sm soft" id="kits"><div class="wrap">
-  <div class="sec-head rv"><div><h2 class="sec-title">이런 체험이 가능해요</h2><p>가격 안내가 아닌, IUX ART에서 진행할 수 있는 체험의 예시예요. 행사에 맞춰 골라 드립니다.</p></div></div>
+  <div class="sec-head rv"><div><h2 class="sec-title">이런 체험이 가능해요</h2><p>가격 안내가 아닌, IUX ART에서 진행할 수 있는 체험의 예시예요. 방문객이 많아 회전이 중요하면 <b>5~10분 빠른 체험</b>, 아이들이 오래 머무는 행사라면 <b>15~20분 집중 체험</b>으로 골라 드려요.</p></div></div>
   <div class="toolbar"><div class="tabs" data-filter="#kitGrid" data-hash>%(tabs)s</div><span class="count">체험 <b data-count-of="#kitGrid">%(n)d</b>가지</span></div>
   <div class="kgrid" id="kitGrid">%(cards)s</div>
   <p class="note">사진은 완성 예시예요. 재료 구성과 디자인은 시기에 따라 조금씩 달라질 수 있어요.</p>
