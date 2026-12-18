@@ -74,3 +74,19 @@
 .kpop-ft button+button{border-left:1px solid #ECE6E2;color:#121212}
 @media (max-width:560px){.kpop{place-items:end center;padding:0}.kpop-card{border-radius:22px 22px 0 0;max-height:92dvh;transform:translateY(40px)}.kpop-bd h2{font-size:20px}.kpop-bd{padding:18px 20px 6px}.kpop-btns{padding:0 20px 14px}}
 @media (prefers-reduced-motion:reduce){.kpop,.kpop-card{transition:none}}
+/* 메인 체험 행사 띠 */
+.kit-band{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;background:linear-gradient(135deg,#FFF6D6,#FFEFE2);border-radius:28px;padding:44px;color:#121212}
+.kit-band .sec-title{color:#121212;margin-top:10px}
+.kit-band .sec-title em{font-style:normal;background:linear-gradient(transparent 60%,#FFC800 60%)}
+.kit-band p{color:#5E5752;line-height:1.75;margin:14px 0 16px}
+.kb-new{display:inline-block;background:#FF5A4E;color:#fff;font-weight:900;font-size:12px;padding:3px 10px;border-radius:500px;vertical-align:middle}
+.kb-mix{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:8px}
+.kb-mix li{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:500px;padding:6px 12px;font-size:13px;font-weight:800}
+.kb-mix svg{width:15px;height:15px;color:#A67700}
+.kit-band .btn-ghost{background:#fff;color:#121212}
+.kb-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kb-grid a{position:relative;display:block;border-radius:16px;overflow:hidden;aspect-ratio:1;background:#fff;box-shadow:0 8px 20px rgba(18,18,18,.08)}
+.kb-grid img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.kb-grid a:hover img{transform:scale(1.05)}
+.kb-grid span{position:absolute;left:10px;bottom:10px;background:rgba(18,18,18,.72);color:#fff;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:500px}
+@media (max-width:900px){.kit-band{grid-template-columns:1fr;padding:28px 20px;gap:24px;border-radius:22px}.kb-grid{gap:8px}}

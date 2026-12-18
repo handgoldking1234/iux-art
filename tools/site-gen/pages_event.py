@@ -269,7 +269,7 @@ def overview():
         if k in TIER: k1, k2 = ('1인 소요', '1~2', '분'), ('4시간 수용', '100', '명+')
         cards += f'''<a href="{file}" class="pcard2" data-cat="{cat}">{prog_visual(name, icon, g, big.get(k))}
   <div class="pb"><h3>{name}</h3><p>{short}</p><dl><dt>{k1[0]}</dt><dd>{k1[1]}{k1[2]}</dd><dt>{k2[0]}</dt><dd>{k2[1]}{k2[2]}</dd></dl><span class="go">자세히 보기 <i data-lucide="arrow-right"></i></span></div></a>\n'''
-    body = subhero(crumbs(('출장 이벤트', None)), 'Programs', '행사에 맞춰 고르는<br><em>13가지 라이브 프로그램</em>',
+    body = subhero(crumbs(('출장 이벤트', None)), 'Programs', '행사에 맞춰 고르는<br><em>14가지 라이브 프로그램</em>',
                    '그리고, 꾸미고, 만들고, 즐기는 프로그램을 한 팀이 함께 운영합니다. 여러 프로그램을 묶으면 부스 구성과 견적을 한 번에 맞춰 드려요.',
                    '<div class="btns"><a href="quote.html" class="btn btn-brand">여러 프로그램 함께 견적 받기</a></div>')
     body += f'''<section class="sec-sm"><div class="wrap">
