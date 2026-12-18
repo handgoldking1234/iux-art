@@ -65,10 +65,9 @@ COMBOS = [
 
 def combo(i, c):
     ic1, n1, ic2, title, sub, lis, hp, href, lab = c
-    return ('<article class="cb-card rv d%d"><div class="cb-top"><span class="cb-ic g%d"><i data-lucide="%s"></i></span><span class="cb-plus">+</span>'
-            '<span class="cb-ic g2"><i data-lucide="%s"></i></span></div><h3>%s</h3><p class="cb-c">%s</p><ul>%s</ul>'
+    return ('<article class="cb-card rv d%d"><h3>%s</h3><p class="cb-c">%s</p><ul>%s</ul>'
             '<div class="cb-act"><a href="quote.html#p-%s" class="btn btn-brand btn-sm">이 조합으로 문의</a><a href="%s" class="btn btn-ghost btn-sm">%s</a></div></article>') % (
-        i, [3, 5, 1][i], ic1, ic2, E(title), E(sub), ''.join('<li><i data-lucide="check"></i>%s</li>' % E(x) for x in lis), hp, href, E(lab))
+        i, E(title), E(sub), ''.join('<li><i data-lucide="check"></i>%s</li>' % E(x) for x in lis), hp, href, E(lab))
 
 
 FAQ = [
