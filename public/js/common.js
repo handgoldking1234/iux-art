@@ -449,3 +449,6 @@
   if (stopped) hs.classList.add('stopped');
   schedule();
 })();
+
+/* 체험 행사 안내 팝업 불러오기 */
+(function () { var k = document.createElement('script'); k.src = '/js/kpop.js'; k.defer = true; document.body.appendChild(k); })();
