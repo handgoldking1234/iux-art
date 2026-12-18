@@ -369,6 +369,14 @@
     var pm = location.hash.match(/^#p-([a-z-]+)$/);
     var PN = { kit: '체험 키트 행사', pepero: '빼빼로 만들기', caricature: '컬러 캐리커처', facepainting: '페이스페인팅', calligraphy: '캘리그라피', tarot: '타로카드', balloon: '요술풍선 삐에로', henna: '헤나', hyukpil: '혁필화', handcare: '손마사지 & 네일아트', custompaint: '커스텀 페인팅', beads: '비즈공예' };
     if (pm) pm[1].split('-').forEach(function (k) { if (PN[k]) $$('input[name="prog"]', q).forEach(function (c) { if (c.value === PN[k]) c.checked = true; }); });
+    /* 체험 키트 행사 함께 고르기 권유: 캐리커처·페이스페인팅·풍선을 골랐는데 체험이 없으면 보여 줌 */
+    var kn = $('#kitNudge'), kitBox = q.querySelector('input[name="prog"][value="체험 키트 행사"]');
+    var nudge = function () {
+      if (!kn || !kitBox) return;
+      var picked = $$('input[name="prog"]:checked', q).map(function (i) { return i.value; });
+      kn.hidden = kitBox.checked || !picked.some(function (v) { return /캐리커처|페이스페인팅|요술풍선/.test(v); });
+    };
+    if (kn) { q.addEventListener('change', nudge); $('#kitAdd').onclick = function () { kitBox.checked = true; kitBox.dispatchEvent(new Event('change', { bubbles: true })); toast('체험 키트 행사를 함께 골랐어요.'); }; nudge(); }
     q.addEventListener('input', sum);
     q.addEventListener('change', sum);
     sum(); show(0, false);

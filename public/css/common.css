@@ -1372,3 +1372,20 @@ img[width][height]{height:auto}
 @media (max-width:960px){.promise{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.promise{grid-template-columns:1fr;gap:12px;margin-top:36px}.promise .pm{display:grid;grid-template-columns:44px 1fr;column-gap:14px;padding:20px}.promise .ic{width:44px;height:44px;margin:0;grid-row:span 2}.promise p{margin-top:4px}}
 .newb{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.02em;background:#FF5A4E;color:#fff;padding:1px 6px;border-radius:500px;vertical-align:middle;margin-left:4px;line-height:1.6}
+/* 견적 문의: 체험 키트 행사 강조 */
+.pick .kitpick .pc{border-color:#FFB800;background:linear-gradient(135deg,#FFF8D9,#FFEFE2);box-shadow:0 6px 18px rgba(255,184,0,.18)}
+.pick .kitpick input:checked+.pc{border-color:var(--ink);background:linear-gradient(135deg,#FFE68A,#FFD9BF)}
+.pick .kitpick .pc>[data-lucide]{color:#E07A00}
+.kp-new{position:absolute;right:48px;top:17px;background:#FF5A4E;color:#fff;font-size:10px;font-weight:900;padding:2px 8px;border-radius:500px;letter-spacing:.03em;animation:kpPulse 2s ease-in-out infinite}
+@keyframes kpPulse{50%{transform:scale(1.1)}}
+.kp-more{display:inline-flex;align-items:center;gap:3px;margin-top:auto;font-size:12px;font-weight:800;color:#A65A00;text-decoration:underline;text-underline-offset:3px;width:max-content}
+.kp-more [data-lucide]{width:13px;height:13px}
+.kit-nudge{display:flex;align-items:center;gap:14px;margin-top:16px;padding:16px 18px;border-radius:14px;background:#FFF6D6;border:1.5px dashed #FFB800;color:#121212}
+.kit-nudge[hidden]{display:none}
+.kit-nudge .kn-ic{flex:none;width:38px;height:38px;border-radius:50%;background:#FFC800;display:grid;place-items:center}
+.kit-nudge .kn-ic [data-lucide]{width:19px;height:19px}
+.kit-nudge b{font-size:14.5px}
+.kit-nudge p{margin:2px 0 0;font-size:13px;color:#5E5752;line-height:1.55}
+.kit-nudge .btn{flex:none;margin-left:auto}
+@media (max-width:640px){.kit-nudge{flex-wrap:wrap}.kit-nudge .btn{width:100%}}
+@media (prefers-reduced-motion:reduce){.kp-new{animation:none}}
