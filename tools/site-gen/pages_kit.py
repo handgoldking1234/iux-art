@@ -147,7 +147,7 @@ def build():
     faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
     head = re.sub(r'<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "Service".*?</script>\n', lambda m: '<script type="application/ld+json">%s</script>\n' % json.dumps(svc, ensure_ascii=False), head, flags=re.S)
     head = re.sub(r'<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "FAQPage".*?</script>\n', lambda m: '<script type="application/ld+json">%s</script>\n' % json.dumps(faq, ensure_ascii=False), head, flags=re.S)
-    head = head.replace('<li class="on"><a href="event.html">출장 이벤트', '<li><a href="event.html">출장 이벤트').replace('<li><a href="kit.html">체험 행사</a></li>', '<li class="on"><a href="kit.html">체험 행사</a></li>')
+    head = head.replace('<li class="on"><a href="event.html">출장 이벤트', '<li><a href="event.html">출장 이벤트').replace('<li><a href="kit.html">체험 행사</a></li>', '<li class="on"><a href="kit.html">체험 행사</a></li>', 1)
     head = head.replace('<link rel="stylesheet" href="css/common.css">', '<link rel="stylesheet" href="css/common.css">\n<link rel="stylesheet" href="css/kit.css">')
     collage = ''.join('<img src="images/kit/%s.jpg" alt="" class="c%d">' % (s, i) for i, s in enumerate(['najeon-keycap', 'gat-2', 'xmas-moru', 'crown-2', 'pouch']))
     main = MAIN % dict(
