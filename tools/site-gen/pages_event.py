@@ -174,7 +174,7 @@ def build_event(key):
         for i, (pk, title, concept, pts) in enumerate(COLLAB[key]):
             pn, pf, pic, pg = names[pk]
             href = pf if pk != key else 'quote.html'
-            cards += f'''<article class="cb-card rv d{min(i, 3)}"><div class="cb-top"><span class="cb-ic {e['g']}"><i data-lucide="{e['icon']}"></i></span><span class="cb-plus">+</span><span class="cb-ic {pg}"><i data-lucide="{pic}"></i></span></div>
+            cards += f'''<article class="cb-card rv d{min(i, 3)}">
   <h3>{title}</h3><p class="cb-c">{concept}</p><ul>{''.join(f'<li><i data-lucide="check"></i>{x}</li>' for x in pts)}</ul>{bprice(key, pk) if pk != key else bprice(key, key)}
   <div class="cb-act"><a href="quote.html#p-{key}" class="btn btn-brand btn-sm">이 조합으로 문의</a>{'' if pk == key else f'<a href="{href}" class="btn btn-ghost btn-sm">{pn} 보기</a>'}</div></article>'''
         body += f'''<section class="sec-sm" id="collab"><div class="wrap">
