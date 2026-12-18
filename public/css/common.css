@@ -1390,3 +1390,4 @@ img[width][height]{height:auto}
 .kit-nudge p{margin:2px 0 0;font-size:13px;color:#5E5752;line-height:1.55}
 .kit-nudge .btn{flex:none;margin-left:auto}
 @media (max-width:640px){.kit-nudge{flex-wrap:wrap}.kit-nudge .btn{width:100%}}
+.kp-rec.hot{background:#FBF3DC;color:#8A6A12;border-color:#E3C77A}
