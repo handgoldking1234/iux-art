@@ -3,15 +3,14 @@
 @media (max-width:900px){.kpis.k4{grid-template-columns:repeat(2,1fr)}}
 
 /* 히어로 콜라주 */
-.kit-collage{position:relative;height:420px}
-.kit-collage img{position:absolute;object-fit:cover;border-radius:18px;box-shadow:0 14px 34px rgba(18,18,18,.16);border:5px solid #fff;background:#fff}
-.kit-collage .c0{width:54%;aspect-ratio:1;left:0;top:6%;transform:rotate(-4deg);z-index:2}
-.kit-collage .c1{width:40%;aspect-ratio:1;right:4%;top:0;transform:rotate(5deg)}
-.kit-collage .c2{width:36%;aspect-ratio:1;right:0;bottom:2%;transform:rotate(-3deg);z-index:3}
-.kit-collage .c3{width:34%;aspect-ratio:1;left:30%;bottom:0;transform:rotate(3deg);z-index:1}
+.kit-collage{position:relative;height:480px}
+.kit-collage img{position:absolute;aspect-ratio:1;object-fit:cover;border-radius:18px;box-shadow:0 14px 34px rgba(18,18,18,.16);border:5px solid #fff;background:#fff}
+.kit-collage .c0{width:46%;left:2%;top:0;transform:rotate(-3deg);z-index:1}
+.kit-collage .c1{width:43%;right:2%;top:2%;transform:rotate(4deg);z-index:1}
+.kit-collage .c3{width:42%;left:6%;bottom:0;transform:rotate(3deg);z-index:2}
+.kit-collage .c2{width:45%;right:0;bottom:2%;transform:rotate(-3deg);z-index:2}
 .kit-collage .c4{display:none}
-@media (max-width:900px){.kit-collage{height:300px;max-width:440px;margin:0 auto}}
-
+@media (max-width:900px){.kit-collage{height:auto;aspect-ratio:1;max-width:440px;margin:0 auto}}
 /* 키트 카드 */
 .kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:20px}
 .kgrid>*{min-width:0}
