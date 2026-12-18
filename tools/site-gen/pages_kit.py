@@ -7,7 +7,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..', '..', 'public')
 SRC = os.path.join(ROOT, 'event-beads.html')
 OUT = os.path.join(ROOT, 'kit.html')
 
-CATS = [('all', '전체'), ('quick', '5분 초간단 체험'), ('trad', '전통·명절'), ('xmas', '크리스마스'), ('acc', '키링·팔찌'), ('play', '놀이·꾸미기'), ('season', '계절·기념일')]
+CATS = [('all', '전체'), ('quick', '5분 초간단 체험'), ('trad', '전통·명절'), ('xmas', '크리스마스'), ('acc', '키링·팔찌'), ('play', '놀이·꾸미기'), ('sci', '과학·교육'), ('season', '계절·기념일')]
 
 # (이미지, 이름, 한 줄 설명, 분류, 어울리는 행사, 두 번째 사진)
 KITS = [
@@ -15,6 +15,7 @@ KITS = [
     ('gat', '전통 갓 만들기', '만들자마자 머리에 쓰고 사진을 찍을 수 있어 아이도 부모도 즐거워해요. 전통문화를 놀이처럼 배워요.', 'trad', '설·추석·전통문화 행사', 'gat-2'),
     ('xmas-moru', '모루 크리스마스 키링', '모루를 감기만 하면 돼서 어린아이도 쉽게 완성해요. 가방에 달고 가는 연말 기념품이 돼요.', 'xmas acc season', '크리스마스·연말 행사', 'xmas-moru-2'),
     ('crown', '부직포 왕관', '꾸민 왕관을 바로 쓰고 행사장을 돌아다녀 분위기가 확 살아나요. 생일 파티 같은 즐거움을 줘요.', 'play', '생일·어린이날·유치원 행사', 'crown-2'),
+    ('space-ruler', '우주 투명자 만들기', '우주 그림을 색칠하고 우주인·로켓·구슬을 넣어 완성하는 투명 자예요. 흔들면 구슬이 움직여 재미있고, 학교에서 매일 쓰는 학용품이 돼요.', 'sci play', '과학의 달·과학관·학교 행사', 'space-ruler-2'),
     ('pouch', '전통 복주머니 꾸미기', '붙이고 꾸미기만 해도 예쁜 복주머니가 완성돼요. 명절 덕담과 함께 선물하기 좋아요.', 'trad season', '설날·추석 행사', 'pouch-2'),
     ('najeon-chime', '자개 전통 풍경', '반짝이는 자개를 붙이는 손맛이 있어 어른도 몰입해요. 집에 걸어 두면 행사가 오래 기억돼요.', 'trad', '전통문화·박물관 행사', 'najeon-chime-2'),
     ('xmas-bracelet', '크리스마스 팔찌', '비즈를 꿰는 동안 아이들이 금세 집중해요. 손목에 차고 가는 크리스마스 선물이 돼요.', 'xmas acc season', '크리스마스 마켓·연말 행사', 'xmas-bracelet-2'),
@@ -30,7 +31,7 @@ KITS = [
 ]
 
 TIME = {'najeon-keycap': '5~10분', 'gat': '10분 이내', 'xmas-moru': '5분 내외', 'crown': '5~10분', 'pouch': '5~10분', 'najeon-chime': '10분 이내',
-        'xmas-bracelet': '7분 이내', 'watermelon': '10분 이내', 'dojagi': '10분 이내', 'windmill': '5분 이내', 'gungjung': '10분 이내',
+        'xmas-bracelet': '7분 이내', 'space-ruler': '10분 이내', 'watermelon': '10분 이내', 'dojagi': '10분 이내', 'windmill': '5분 이내', 'gungjung': '10분 이내',
         'xmas-keyring': '5분 내외', 'newyear-pouch': '5~10분', 'shaker': '10분 이내', 'top': '5~10분', 'spring-bracelet': '5분 내외'}
 QUICK = lambda img: TIME[img].startswith('5분')
 KITS = [(k[0], k[1], k[2], k[3] + (' quick' if QUICK(k[0]) else ''), k[4], k[5]) for k in KITS]
