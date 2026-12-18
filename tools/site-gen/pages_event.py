@@ -249,11 +249,11 @@ def price_block():
   <div class="pr-tiers">{tier_row('A', '드로잉·뷰티·운세')}{tier_row('B', '퍼포먼스·전통')}</div>
   <div class="pr-cari rv"><div><p class="pr-k">캐리커처</p><h3>포인트(흑백)와 컬러 중 고르세요</h3><p>A5 · A4 사이즈는 같은 가격이에요.</p></div>
     <div class="pr-p"><div><span>포인트(흑백) 4시간 · 6시간</span><b>{won(CARI['point'][0])}<small>원~</small></b><em>{won(CARI['point'][1])}원~</em></div><div class="hl"><span>컬러 4시간 · 6시간</span><b>{won(CARI['color'][0])}<small>원~</small></b><em>{won(CARI['color'][1])}원~</em></div></div></div>
+<div class="pr-cari rv"><div><p class="pr-k">캘리그라피 특별 구성</p><h3>캔버스 캘리그라피 · 초크아트</h3><p>브랜드 행사 웰컴보드와 문구 선물로 인기예요.</p></div>
+    <div class="pr-p"><div><span>캔버스 캘리그라피</span><b style="font-size:18px">캘리 단가<small>+ 캔버스</small></b><em>4시간 300,000원~ · 6시간 450,000원~ + 캔버스 비용</em></div><div class="hl"><span>초크아트 (큰 칠판 3 · 작은 칠판 4)</span><b>550,000<small>원</small></b><em>칠판 수에 따라 조정</em></div></div></div>
   <div class="pr-cari rv"><div><p class="pr-k">커스텀 페인팅</p><h3>접시 · 에코백 브랜드 페인팅</h3><p>재료비는 소재·수량에 따라 따로 협의해요.</p></div>
     <div class="pr-p"><div class="hl"><span>4시간 · 6시간 (작가 1명)</span><b>450,000<small>원~</small></b><em>6시간 675,000원~ · 재료비·수량 협의</em></div></div></div>
-  <div class="pr-cari rv"><div><p class="pr-k">캘리그라피 특별 구성</p><h3>캔버스 캘리그라피 · 초크아트</h3><p>브랜드 행사 웰컴보드와 문구 선물로 인기예요.</p></div>
-    <div class="pr-p"><div><span>캔버스 캘리그라피</span><b style="font-size:18px">캘리 단가<small>+ 캔버스</small></b><em>4시간 300,000원~ · 6시간 450,000원~ + 캔버스 비용</em></div><div class="hl"><span>초크아트 (큰 칠판 3 · 작은 칠판 4)</span><b>550,000<small>원</small></b><em>칠판 수에 따라 조정</em></div></div></div>
-  <h3 class="pr-h rv">두 프로그램을 함께하면 더 풍성해요</h3>
+    <h3 class="pr-h rv">두 프로그램을 함께하면 더 풍성해요</h3>
   <div class="pr-bundles">{bs}</div>
   <p class="note">수도권 기준 · 재료비 포함 · VAT 별도 · 지방 출장은 교통비가 추가됩니다. 인원·장소·옵션에 따라 달라질 수 있어요.</p>
 </div></section>
