@@ -79,7 +79,7 @@ FAQ = [
 ]
 
 TITLE = '어린이 체험 행사 | 만들기 체험 키트 출장 - IUX ART'
-DESC = '출장 어린이 체험 행사 IUX ART. 20종이 넘는 만들기 체험 — 전통 갓·복주머니·자개 키캡 키링·크리스마스 팔찌 등 만들기 체험을 강사가 현장에서 진행해요. 캐리커처·페이스페인팅과 함께 구성하고, 행사 컨셉에 맞는 체험 제품도 찾아 드립니다.'
+DESC = '출장 어린이 체험 행사 IUX ART. 100종이 넘는 만들기 체험 — 전통 갓·복주머니·자개 키캡 키링·크리스마스 팔찌 등 만들기 체험을 강사가 현장에서 진행해요. 캐리커처·페이스페인팅과 함께 구성하고, 행사 컨셉에 맞는 체험 제품도 찾아 드립니다.'
 
 MAIN = '''<main>
 <section class="subhero kit-hero">
@@ -94,7 +94,7 @@ MAIN = '''<main>
     <div class="rv d1"><div class="kit-collage" aria-hidden="true">%(collage)s</div></div>
   </div>
 </section>
-<section class="sec-sm"><div class="wrap"><div class="kpis k4"><div class="kpi rv d0"><span>체험 종류</span><b>20<small>종 이상</small></b><p>20종이 넘는 다양한 체험</p></div><div class="kpi rv d1"><span>1인 체험 시간</span><b>5~10<small>분</small></b><p>대부분 10분 안에 완성</p></div><div class="kpi rv d2"><span>참여 대상</span><b>5<small>세 이상</small></b><p>아이부터 어른까지</p></div><div class="kpi rv d3"><span>행사 컨셉 맞춤</span><b>제안<small></small></b><p>주제에 맞는 제품 찾기</p></div></div></div></section>
+<section class="sec-sm"><div class="wrap"><div class="kpis k4"><div class="kpi rv d0"><span>체험 종류</span><b>100<small>종 이상</small></b><p>100종이 넘는 다양한 체험</p></div><div class="kpi rv d1"><span>1인 체험 시간</span><b>5~10<small>분</small></b><p>대부분 10분 안에 완성</p></div><div class="kpi rv d2"><span>참여 대상</span><b>5<small>세 이상</small></b><p>아이부터 어른까지</p></div><div class="kpi rv d3"><span>행사 컨셉 맞춤</span><b>제안<small></small></b><p>주제에 맞는 제품 찾기</p></div></div></div></section>
 <section class="sec-sm soft" id="kits"><div class="wrap">
   <div class="sec-head rv"><div><h2 class="sec-title">이런 체험이 가능해요</h2><p>가격 안내가 아닌, IUX ART에서 진행할 수 있는 체험의 예시예요. 대부분 <b>10분 안에 완성</b>되는 체험이라 방문객이 많은 행사에서도 줄이 빨리 줄어요. <b>5분 초간단 체험</b>도 있어요.</p></div></div>
   <div class="toolbar"><div class="tabs" data-filter="#kitGrid" data-hash>%(tabs)s</div><span class="count">지금 소개 <b data-count-of="#kitGrid">%(n)d</b>가지</span></div>
