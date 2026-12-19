@@ -31,9 +31,9 @@ KITS = [
     ('spring-bracelet', '꽃·나비 봄 팔찌', '큰 우드 비즈라 어린아이도 쉽게 꿰어요. 봄 분위기를 손목에 담아 가는 기념품이 돼요.', 'acc season', '봄 축제·어린이날', ''),
 ]
 
-TIME = {'najeon-keycap': '5분 내외', 'gat': '10분 이내', 'xmas-moru': '5~10분', 'crown': '5~10분', 'pouch': '5분 이내', 'najeon-chime': '7분 이내',
-        'xmas-bracelet': '7분 이내', 'space-ruler': '5~7분', 'dokdo-shaker': '5분 이내', 'taegeuk-windmill': '5분 이내', 'watermelon': '10분 이내', 'dojagi': '5분 이내', 'windmill': '5분 이내', 'gungjung': '10분 이내',
-        'xmas-keyring': '7분 이내', 'newyear-pouch': '5분 이내', 'shaker': '10분 이내', 'top': '5분 이내', 'spring-bracelet': '5분 내외'}
+TIME = {'najeon-keycap': '5분 내외', 'gat': '10분 이내', 'xmas-moru': '5~10분', 'crown': '5~7분', 'pouch': '5분 이내', 'najeon-chime': '7분 이내',
+        'xmas-bracelet': '5분 이내', 'space-ruler': '5~7분', 'dokdo-shaker': '5분 이내', 'taegeuk-windmill': '5분 이내', 'watermelon': '10분 이내', 'dojagi': '5분 이내', 'windmill': '5분 이내', 'gungjung': '7분 이내',
+        'xmas-keyring': '7분 이내', 'newyear-pouch': '5분 이내', 'shaker': '7분 이내', 'top': '5분 이내', 'spring-bracelet': '5분 내외'}
 QUICK = lambda img: TIME[img].startswith('5분')
 KITS = [(k[0], k[1], k[2], k[3] + (' quick' if QUICK(k[0]) else ''), k[4], k[5]) for k in KITS]
 
