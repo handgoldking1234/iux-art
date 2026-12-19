@@ -1,8 +1,8 @@
-/* 체험 행사 안내 팝업 — 공개 페이지마다 뜸. '닫기'는 이번만, '오늘 하루 보지 않기'만 하루 동안 숨김 (localStorage kpopHide)
-   common.js가 이 파일을 불러옴. 견적 문의·체험 행사·로그인 같은 화면에서는 띄우지 않음 */
+/* 체험 행사 안내 팝업 — 메인(첫 화면)에서만 뜸. '닫기'는 이번만, '오늘 하루 보지 않기'만 하루 동안 숨김 (localStorage kpopHide)
+   common.js가 이 파일을 불러옴. */
 (function () {
   var path = location.pathname;
-  if (/\/(quote|kit|login|reset|report|edu-apply|edu-qna|product)\.html$/.test(path) || /^\/(admin|artist|eunseo|dalhae|opal|mail|blog-desk)\//.test(path)) return;
+  if (!/^\/(index(\.html)?)?$/.test(path)) return;
   var today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   var st = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   if (st('kpopHide') === today || document.getElementById('kpop')) return;
