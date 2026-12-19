@@ -63,8 +63,8 @@
 .kpop-bd h2{font-family:var(--f-display);font-size:23px;font-weight:900;line-height:1.35;margin:0 0 10px;letter-spacing:-.01em}
 .kpop-bd h2 em{font-style:normal;background:linear-gradient(transparent 58%,#FFE27A 58%)}
 .kpop-bd p{font-size:14px;color:#5E5752;line-height:1.7;margin:0 0 12px}
-.kpop-mix{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
-.kpop-mix li{font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:10px;background:#F7F4F2}
+.kpop-mix{display:flex;flex-wrap:nowrap;gap:5px;margin:0 0 12px;padding:0;list-style:none}
+.kpop-mix li{font-size:12px;font-weight:800;padding:5px 9px;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px;border-radius:10px;background:#F7F4F2}
 .kpop-mix li b{color:#A67700}
 .kpop-mix li.solo{background:#FFC800;color:#121212}
 .kpop-find{display:flex;gap:8px;align-items:flex-start;background:#FFF8E0;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.55;color:#4a3d00}
