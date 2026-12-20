@@ -26,7 +26,6 @@ KITS = [
     ('gungjung', '궁중 예복 주머니', '왕과 왕비 옷을 직접 꾸며 보며 궁중 문화를 재미있게 접해요. 사진에도 예쁘게 나와요.', 'trad', '고궁·전통문화 행사', ''),
     ('xmas-keyring', '크리스마스 키링', '좋아하는 산타·트리 장식을 골라 만들어 아이마다 다른 작품이 나와요. 연말 행사 기념품으로 딱이에요.', 'xmas acc season', '크리스마스·연말 행사', ''),
     ('newyear-pouch', '새해 복주머니', '복(福)을 담는다는 의미를 함께 이야기하며 만들어 새해 행사 분위기를 따뜻하게 만들어요.', 'trad season', '설날·신년 행사', ''),
-    ('shaker', '호국보훈 쉐이커 키링', '흔들면 반짝이는 쉐이커로 아이들이 나라 사랑의 의미를 즐겁게 배워요. 기념일 행사에 잘 맞아요.', 'acc season', '호국보훈의 달·광복절', ''),
     ('top', '전통 팽이', '내가 칠한 팽이를 바로 돌려 보며 친구·가족과 시합까지 할 수 있어 체험이 놀이로 이어져요.', 'trad play', '민속놀이·명절 행사', ''),
     ('spring-bracelet', '꽃·나비 봄 팔찌', '큰 우드 비즈라 어린아이도 쉽게 꿰어요. 봄 분위기를 손목에 담아 가는 기념품이 돼요.', 'acc season', '봄 축제·어린이날', ''),
     ('najeon-mirror', '자개 손거울 꾸미기', '반짝이는 자개 조각을 붙여 나만의 손거울을 만들어요. 매듭 장식까지 달면 매일 쓰는 전통 소품이 돼요.', 'trad', '전통문화·관광·외국인 행사', ''),
@@ -34,7 +33,7 @@ KITS = [
 
 TIME = {'najeon-keycap': '5분 이내', 'gat': '7분 내외', 'xmas-moru': '7분 내외', 'crown': '7분 내외', 'pouch': '5분 이내', 'najeon-chime': '5분 내외',
         'xmas-bracelet': '5분 이내', 'space-ruler': '7분 내외', 'dokdo-shaker': '5분 이내', 'taegeuk-windmill': '5분 이내', 'watermelon': '10분 이내', 'dojagi': '5분 이내', 'windmill': '5분 이내', 'gungjung': '7분 이내',
-        'xmas-keyring': '7분 이내', 'newyear-pouch': '5분 이내', 'shaker': '7분 이내', 'top': '5분 이내', 'spring-bracelet': '5분 이내', 'najeon-mirror': '5분 이내'}
+        'xmas-keyring': '7분 이내', 'newyear-pouch': '5분 이내', 'top': '5분 이내', 'spring-bracelet': '5분 이내', 'najeon-mirror': '5분 이내'}
 QUICK = lambda img: TIME[img].startswith('5분')
 KITS = [(k[0], k[1], k[2], k[3] + (' quick' if QUICK(k[0]) else ''), k[4], k[5]) for k in KITS]
 
