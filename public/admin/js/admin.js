@@ -265,22 +265,22 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
   function paidSum(j) { var p = j.pays || {}, k = Object.keys(p).filter(function (x) { return p[x] !== '' && p[x] != null; }); return k.length ? k.reduce(function (s, x) { return s + (+p[x] || 0); }, 0) : null; }
   function jobs() {
     var filter = 'all', cur = null;
-    var FL = [['all', '전체'], ['hold', '대기'], ['open', '모집 중'], ['confirmed', '확정'], ['end', '종료']];
-    /* 탭 묶음: 대기(고객 답 기다림) · 모집 중(선정 대기 포함) · 확정(행사 전·당일) · 종료(행사 끝남) */
+    var FL = [['all', '전체'], ['hold', '대기'], ['open', '모집 중'], ['confirmed', '확정'], ['end', '완료']];
+    /* 탭 묶음: 대기(고객 답 기다림) · 모집 중(선정 대기 포함) · 확정(행사 전·당일) · 완료(행사 끝남). 전체는 끝난 행사를 빼고 보여 줌 */
     var grp = function (j) { return j.status === 'hold' ? 'hold' : (j.status === 'open' || j.status === 'review') ? 'open' : (j.status === 'done' || j.end < I.today) ? 'end' : 'confirmed'; };
 
     function renderTabs() {
       var d = db();
       $('#jobTabs').innerHTML = FL.map(function (f) {
         var vis = d.jobs.filter(function (j) { return !j.hidden && j.status !== 'cancel'; });
-        var n = f[0] === 'all' ? vis.length : vis.filter(function (j) { return grp(j) === f[0]; }).length;
+        var n = f[0] === 'all' ? vis.filter(function (j) { return grp(j) !== 'end'; }).length : vis.filter(function (j) { return grp(j) === f[0]; }).length;
         return '<button class="tab' + (filter === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '<span class="n">' + n + '</span></button>';
       }).join('');
     }
     function renderList() {
       var d = db();
       var order = { hold: 0, open: 1, confirmed: 2, end: 3 };
-      var list = d.jobs.filter(function (j) { return !j.hidden && j.status !== 'cancel' && (filter === 'all' || grp(j) === filter); })
+      var list = d.jobs.filter(function (j) { return !j.hidden && j.status !== 'cancel' && (filter === 'all' ? grp(j) !== 'end' : grp(j) === filter); })
         .sort(function (a, b) { return order[grp(a)] - order[grp(b)] || (grp(a) === 'end' ? (a.start < b.start ? 1 : -1) : (a.start < b.start ? -1 : 1)); });
       $('#jobList').innerHTML = (d.quotes.length && (filter === 'all' || filter === 'hold') ? d.quotes.map(function (q) {
         return '<button class="jc" data-q="' + q.id + '" style="border-style:dashed">' + '<span class="jc-x" role="button" tabindex="0" aria-label="삭제" title="삭제" data-del="q:' + q.id + '">&times;</span>' + '<span class="row"><span class="badge st-review">견적 문의</span><small>' + q.at.slice(5) + '</small></span><b>' + E(q.client) + '</b><small>' + I.skill(q.skill).n + ' · ' + (q.start === q.end ? q.start : q.start + ' ~ ' + q.end) + ' · ' + q.need + '명</small></button>';
