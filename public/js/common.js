@@ -451,4 +451,5 @@
 })();
 
 /* 체험 행사 안내 팝업 불러오기 */
-(function () { var k = document.createElement('script'); k.src = '/js/epop.js' /* 예전 체험 행사 팝업: /js/kpop.js */; k.defer = true; document.body.appendChild(k); })();
+/* 메인 팝업 잠시 꺼 둠 (2027 사전 예약 가격 다시 계산 중). 다시 켤 때 아래 줄의 주석을 풀면 됨
+(function () { var k = document.createElement('script'); k.src = '/js/epop.js'; k.defer = true; document.body.appendChild(k); })(); */
