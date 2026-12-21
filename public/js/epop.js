@@ -7,7 +7,7 @@
   if (st('epopHide') === today || document.getElementById('epop')) return;
   if (!document.querySelector('link[href$="css/epop.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/epop.css'; document.head.appendChild(l); }
   var row = function (n, href, t, sub, price, extra) {
-    return '<a class="epop-row' + (extra ? ' best' : '') + '" href="' + href + '"><span class="epop-no">' + n + '</span><span class="epop-tx"><span class="epop-t">' + t + '</span><span class="epop-s" style="display:block">' + sub + '</span></span><span class="epop-p">' + (extra || '') + price + '<span>만원</span><em>+ 체험키트비</em></span></a>';
+    return '<a class="epop-row' + (extra ? ' best' : '') + '" href="' + href + '"><span class="epop-no">' + n + '</span><span class="epop-tx"><span class="epop-t">' + t + '</span><span class="epop-s" style="display:block">' + sub + '</span></span><span class="epop-p">' + (extra || '') + price + '<span>만원</span><em>+ 체험키트비 별도</em></span></a>';
   };
   var w = document.createElement('div');
   w.innerHTML = '<div class="epop" id="epop" role="dialog" aria-modal="true" aria-labelledby="epopT" hidden><div class="epop-card">' +
