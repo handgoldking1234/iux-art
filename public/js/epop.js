@@ -17,7 +17,7 @@
     '<img src="/images/event2027/facepainting.jpg" alt="크리스마스 트리 페이스페인팅">' +
     '<span class="epop-tag">2027 사전 예약</span></div>' +
     '<div class="epop-side"><div class="epop-bd"><h2 id="epopT">2027년 <em>사전 예약 이벤트</em></h2>' +
-    '<p class="epop-base"><b>4시간 · 서울 기준</b> · 체험키트비 · VAT 별도<small>경기·인천 및 지방은 출장비 포함 별도 견적이에요</small></p>' +
+    '<p class="epop-base"><b>4시간 · 서울 기준</b> · 체험키트비 · VAT 별도<small>경기·인천 및 지방은 일정에 따라 별도 견적이에요</small></p>' +
     row(1, '/quote.html#p-kit', '체험 행사 단독 <small>4시간</small>', '전문강사 2인이 함께 진행', 40) +
     row(2, '/quote.html#p-caricature-kit', '캐리커처<small class="h">(2h)</small> + 체험 행사<small class="h">(2h)</small>', '작가 2인 투입 · 2시간씩 순차 진행', 54) +
     row(3, '/quote.html#p-facepainting-kit', '페이스페인팅<small class="h">(2h)</small> + 체험 행사<small class="h">(2h)</small>', '작가 2인 투입 · 2시간씩 순차 진행', 54) +
