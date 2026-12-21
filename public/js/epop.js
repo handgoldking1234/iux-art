@@ -7,7 +7,7 @@
   if (st('epopHide') === today || document.getElementById('epop')) return;
   if (!document.querySelector('link[href$="css/epop.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/epop.css'; document.head.appendChild(l); }
   var row = function (n, href, t, sub, price, extra) {
-    return '<a class="epop-row' + (extra ? ' best' : '') + '" href="' + href + '"><span class="epop-no">' + n + '</span><span class="epop-tx"><span class="epop-t">' + t + '</span><span class="epop-s" style="display:block">' + sub + '</span></span><span class="epop-p">' + (extra || '') + price + '<span>만원</span><em>+ 체험키트비 별도</em></span></a>';
+    return '<a class="epop-row' + (extra ? ' best' : '') + '" href="' + href + '"><span class="epop-no">' + n + '</span><span class="epop-tx">' + (/\(2h\)/.test(t) ? '<span class="epop-top">총 4시간</span>' : '') + '<span class="epop-t">' + t + '</span><span class="epop-s" style="display:block">' + sub + '</span></span><span class="epop-p">' + (extra || '') + price + '<span>만원</span><em>+ 체험키트비 별도</em></span></a>';
   };
   var w = document.createElement('div');
   w.innerHTML = '<div class="epop" id="epop" role="dialog" aria-modal="true" aria-labelledby="epopT" hidden><div class="epop-card">' +
@@ -19,8 +19,8 @@
     '<div class="epop-side"><div class="epop-bd"><h2 id="epopT">2027년 <em>사전 예약 이벤트</em></h2>' +
     '<p class="epop-base"><b>4시간 기준</b> · 체험키트비 · 출장비 · VAT 별도</p>' +
     row(1, '/quote.html#p-kit', '체험 행사 단독 <small>4시간</small>', '전문강사 2인이 함께 진행', 40) +
-    row(2, '/quote.html#p-caricature-kit', '캐리커처<small class="h">(2h)</small> + 체험 행사<small class="h">(2h)</small> <small>총 4시간</small>', '작가 2인 투입 · 2시간씩 순차 진행', 54) +
-    row(3, '/quote.html#p-facepainting-kit', '페이스페인팅<small class="h">(2h)</small> + 체험 행사<small class="h">(2h)</small> <small>총 4시간</small>', '작가 2인 투입 · 2시간씩 순차 진행', 54) +
+    row(2, '/quote.html#p-caricature-kit', '캐리커처<small class="h">(2h)</small> + 체험 행사<small class="h">(2h)</small>', '작가 2인 투입 · 2시간씩 순차 진행', 54) +
+    row(3, '/quote.html#p-facepainting-kit', '페이스페인팅<small class="h">(2h)</small> + 체험 행사<small class="h">(2h)</small>', '작가 2인 투입 · 2시간씩 순차 진행', 54) +
     row(4, '/quote.html#p-caricature-kit', '4시간 풀타임 동시 진행 패키지', '총 4인 투입 · 4시간 내내 동시 운영 (캐리커처 2인 + 체험 강사 2인)', 70, '<s>정가 80만원</s><b class="sale">할인!</b>') +
     '</div><div class="epop-btns"><a class="epop-b1" href="/kit.html">체험 둘러보기</a><a class="epop-b2" href="/quote.html#p-kit">2027 사전 예약 문의</a></div>' +
     '<div class="epop-ft"><button type="button" data-eday>오늘 하루 보지 않기</button><button type="button" data-ex>닫기</button></div></div>' +

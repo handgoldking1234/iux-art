@@ -1,5 +1,6 @@
 /* 2027 사전 예약 이벤트 팝업 (js/epop.js) */
 .epop-t small{white-space:nowrap}
+.epop-top{display:block;font-size:11px;font-weight:700;color:#A8A09A;margin-bottom:1px}
 .epop-t small.h{margin:0;font-size:13px;font-weight:600;color:#8F8781}
 .epop-s{font-size:11px!important;line-height:1.45}
 .epop-row.best{background:#FFFBEA;border-color:#FFD84D}
@@ -10,7 +11,7 @@
 .epop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(10,10,10,.55);opacity:0;transition:opacity .3s}
 .epop.on{opacity:1}
 .epop[hidden]{display:none}
-.epop-card{position:relative;display:grid;grid-template-columns:.85fr 1.25fr;width:min(900px,100%);height:min(512px,calc(100dvh - 40px));background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.epop-card{position:relative;display:grid;grid-template-columns:.85fr 1.25fr;width:min(900px,100%);height:min(528px,calc(100dvh - 40px));background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .epop.on .epop-card{transform:none}
 .epop-x{position:absolute;right:14px;top:14px;z-index:3;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15);color:#333;border:0;cursor:pointer}
 .epop-x svg{width:18px;height:18px}
