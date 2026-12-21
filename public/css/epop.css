@@ -1,8 +1,16 @@
 /* 2027 사전 예약 이벤트 팝업 (js/epop.js) */
+.epop-t small{white-space:nowrap}
+.epop-t small.h{margin:0;font-size:13px;font-weight:600;color:#8F8781}
+.epop-s{font-size:11px!important;line-height:1.45}
+.epop-row.best{background:#FFFBEA;border-color:#FFD84D}
+.epop-row.best .epop-p{color:#E5484D}
+.epop-row.best .epop-p s{display:block;font-size:11px;font-weight:600;color:#A8A09A;letter-spacing:0}
+.epop-row.best .epop-p .sale{display:inline-block;vertical-align:4px;margin-right:6px;background:#E5484D;color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:500px;letter-spacing:0}
+.epop-row.best .epop-p span{color:#E5484D}
 .epop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(10,10,10,.55);opacity:0;transition:opacity .3s}
 .epop.on{opacity:1}
 .epop[hidden]{display:none}
-.epop-card{position:relative;display:grid;grid-template-columns:1fr 1.08fr;width:min(760px,100%);height:min(446px,calc(100dvh - 40px));background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.epop-card{position:relative;display:grid;grid-template-columns:.85fr 1.25fr;width:min(900px,100%);height:min(512px,calc(100dvh - 40px));background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .epop.on .epop-card{transform:none}
 .epop-x{position:absolute;right:14px;top:14px;z-index:3;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15);color:#333;border:0;cursor:pointer}
 .epop-x svg{width:18px;height:18px}
@@ -15,13 +23,13 @@
 .epop-bd{padding:26px 22px 0;flex:1;min-height:0;overflow:auto}
 .epop-bd h2{font-size:22px;font-weight:900;line-height:1.3;letter-spacing:-.02em;color:#121212;margin:0}
 .epop-bd h2 em{font-style:normal;background:linear-gradient(transparent 62%,#FFE27A 62%)}
-.epop-base{font-size:12.5px;color:#8F8781;margin:6px 0 12px}
+.epop-base{font-size:12.5px;color:#8F8781;margin:6px 0 10px}
 .epop-base b{color:#121212;font-weight:700}
-.epop-row{display:flex;align-items:center;gap:12px;border:1px solid #ECE6E1;background:#fff;border-radius:12px;padding:10px 13px;margin-bottom:7px;color:inherit;text-decoration:none;transition:border-color .2s,box-shadow .2s}
+.epop-row{display:flex;align-items:center;gap:12px;border:1px solid #ECE6E1;background:#fff;border-radius:12px;padding:9px 13px;margin-bottom:6px;color:inherit;text-decoration:none;transition:border-color .2s,box-shadow .2s}
 .epop-row:hover{border-color:#FFC800;box-shadow:0 4px 14px rgba(0,0,0,.06)}
 .epop-no{flex:none;width:24px;height:24px;border-radius:50%;background:#121212;color:#FFC800;display:grid;place-items:center;font-weight:900;font-size:12px}
 .epop-tx{flex:1;min-width:0}
-.epop-t{font-weight:800;font-size:14px;color:#121212}
+.epop-t{white-space:nowrap;font-weight:800;font-size:14px;color:#121212}
 .epop-t small{font-size:12px;font-weight:600;color:#A8A09A;margin-left:4px}
 .epop-s{font-size:12px;color:#8F8781;margin-top:3px}
 .epop-hl{display:inline-block;color:#121212;background:#FFE27A;font-weight:700;font-size:12px;padding:1px 8px;border-radius:500px}
@@ -51,3 +59,5 @@
   .epop-ft button{padding:10px}
 }
 @media (prefers-reduced-motion:reduce){.epop,.epop-card{transition:none}}
+
+@media (max-width:760px){.epop-t{white-space:normal}.epop-card{max-height:92dvh}}
