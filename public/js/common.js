@@ -451,4 +451,4 @@
 })();
 
 /* 체험 행사 안내 팝업 불러오기 */
-(function () { var k = document.createElement('script'); k.src = '/js/kpop.js'; k.defer = true; document.body.appendChild(k); })();
+(function () { var k = document.createElement('script'); k.src = '/js/epop.js' /* 예전 체험 행사 팝업: /js/kpop.js */; k.defer = true; document.body.appendChild(k); })();

@@ -1,0 +1,53 @@
+/* 2027 사전 예약 이벤트 팝업 (js/epop.js) */
+.epop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(10,10,10,.55);opacity:0;transition:opacity .3s}
+.epop.on{opacity:1}
+.epop[hidden]{display:none}
+.epop-card{position:relative;display:grid;grid-template-columns:1fr 1.08fr;width:min(880px,100%);height:min(540px,calc(100dvh - 40px));background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.epop.on .epop-card{transform:none}
+.epop-x{position:absolute;right:14px;top:14px;z-index:3;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15);color:#333;border:0;cursor:pointer}
+.epop-x svg{width:18px;height:18px}
+.epop-vis{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.35fr 1fr;gap:4px;background:#FFF6D6;min-height:0;overflow:hidden}
+.epop-vis img{width:100%;height:100%;object-fit:cover;display:block;min-height:0}
+.epop-c1{position:relative;grid-column:span 2;min-height:0}
+.epop-lab{position:absolute;right:18px;bottom:14px;color:#fff;font-weight:700;font-size:16px;letter-spacing:-.01em;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.epop-tag{position:absolute;left:16px;top:16px;background:#121212;color:#FFC800;font-weight:900;font-size:13px;padding:7px 13px;border-radius:500px}
+.epop-side{display:flex;flex-direction:column;min-height:0}
+.epop-bd{padding:34px 28px 0;flex:1;min-height:0;overflow:auto}
+.epop-bd h2{font-size:26px;font-weight:900;line-height:1.3;letter-spacing:-.02em;color:#121212;margin:0}
+.epop-bd h2 em{font-style:normal;background:linear-gradient(transparent 62%,#FFE27A 62%)}
+.epop-base{font-size:13.5px;color:#8F8781;margin:8px 0 18px}
+.epop-base b{color:#121212;font-weight:700}
+.epop-row{display:flex;align-items:center;gap:12px;border:1px solid #ECE6E1;background:#fff;border-radius:14px;padding:13px 16px;margin-bottom:8px;color:inherit;text-decoration:none;transition:border-color .2s,box-shadow .2s}
+.epop-row:hover{border-color:#FFC800;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.epop-no{flex:none;width:24px;height:24px;border-radius:50%;background:#121212;color:#FFC800;display:grid;place-items:center;font-weight:900;font-size:12px}
+.epop-tx{flex:1;min-width:0}
+.epop-t{font-weight:800;font-size:15px;color:#121212}
+.epop-t small{font-size:12px;font-weight:600;color:#A8A09A;margin-left:4px}
+.epop-s{font-size:12.5px;color:#8F8781;margin-top:3px}
+.epop-hl{display:inline-block;color:#121212;background:#FFE27A;font-weight:700;font-size:12px;padding:1px 8px;border-radius:500px}
+.epop-p{flex:none;text-align:right;font-weight:900;font-size:22px;color:#121212;letter-spacing:-.02em;line-height:1.2}
+.epop-p span{font-size:14px;font-weight:800}
+.epop-p em{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:#8F8781;letter-spacing:0;margin-top:1px}
+.epop-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;padding:16px 28px}
+.epop-btns a{height:48px;border-radius:500px;display:grid;place-items:center;font-weight:800;font-size:15px;text-decoration:none;color:#121212}
+.epop-b1{border:1px solid #DDD5CF;background:#fff}
+.epop-b2{background:#FFC800}
+.epop-ft{display:flex;border-top:1px solid #ECE6E2;font-size:13px}
+.epop-ft button{flex:1;padding:13px;color:#8F8781;font-weight:600;background:none;border:0;cursor:pointer;font:inherit}
+.epop-ft button+button{border-left:1px solid #ECE6E2;color:#121212}
+@media (max-width:760px){
+  .epop{place-items:end center;padding:0}
+  .epop-card{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);width:100%;height:auto;max-height:94dvh;border-radius:22px 22px 0 0;transform:translateY(40px)}
+  .epop-vis{grid-template-columns:1.6fr 1fr 1fr;grid-template-rows:1fr;height:min(26vh,180px)}
+  .epop-c1{grid-column:auto}
+  .epop-lab{right:10px;bottom:8px;font-size:12px}
+  .epop-tag{left:12px;top:12px;font-size:11px;padding:5px 10px}
+  .epop-bd{padding:18px 18px 0}
+  .epop-bd h2{font-size:21px}
+  .epop-base{margin:6px 0 12px;font-size:12.5px}
+  .epop-row{padding:10px 12px;gap:10px}
+  .epop-t{font-size:14px}.epop-p{font-size:19px}
+  .epop-btns{padding:12px 18px}.epop-btns a{font-size:14px;height:46px}
+  .epop-ft button{padding:12px}
+}
+@media (prefers-reduced-motion:reduce){.epop,.epop-card{transition:none}}
