@@ -1713,16 +1713,22 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
     var period = function (e) { return e.start === e.end || !e.end ? e.start : e.start + ' ~ ' + e.end; };
     var jobOf = function (e) { return db().jobs.filter(function (j) { return !j.hidden && j.client === e.to && j.start === e.start; })[0]; };
     function render() {
-      var L = db().estimates.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+      var all = db().estimates.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+      /* 검색: 업체명·담당자·연락처·메일·견적번호·행사명·장소 (연락처는 숫자만 비교해서 - 없이 쳐도 찾음) */
+      var qv = (($('#esQ') || {}).value || '').trim().toLowerCase(), qd = qv.replace(/\D/g, '');
+      var hay = function (e) { var j = jobOf(e) || {}; return [e.to, e.ref, e.tel, e.mail, e.no, e.title, e.place, j.clientName, j.clientTel, j.clientEmail].join(' ').toLowerCase(); };
+      var L = qv ? all.filter(function (e) { var h = hay(e); return h.indexOf(qv) > -1 || (qd.length >= 3 && h.replace(/\D/g, '').indexOf(qd) > -1); }) : all;
+      if ($('#esN')) $('#esN').textContent = qv ? '찾은 견적서 ' + L.length + '건 / 전체 ' + all.length + '건' : '전체 ' + all.length + '건';
       $('#esList').innerHTML = L.length ? L.map(function (e) {
         var sum = sumOf(e), j = jobOf(e);
         return '<div class="card iq"><div class="iq-h"><div><b>' + E(e.to) + '</b><small class="muted"> · ' + E(e.no || '') + ' · 견적일 ' + E(e.at) + '</small></div><b class="num" style="font-size:18px">' + I.won(sum) + ' <small class="muted" style="font-size:12px">' + (e.vat === 'inc' ? '부가세 포함' : '부가세 별도') + '</small></b></div>' +
           '<dl class="sc-dl"><dt>행사</dt><dd>' + E(e.title || '') + '</dd><dt>일정</dt><dd>' + E(period(e)) + (e.time ? ' · ' + E(e.time) : '') + '</dd><dt>장소</dt><dd>' + E(e.place || '') + '</dd>' + (e.ref ? '<dt>참조</dt><dd>' + E(e.ref) + '</dd>' : '') +
           '<dt>내역</dt><dd>' + (e.items || []).map(function (it) { return E(it.n) + ' · ' + E(it.d || '') + ' · ' + it.q + (it.u || '') + ' × ' + I.won(+it.p) + ' = <b>' + I.won(it.q * it.p) + '</b>'; }).join('<br>') + '</dd></dl>' +
           '<div class="iq-f">' + (j ? '' : '<button class="btn btn-y btn-s" data-es2="' + e.id + '"><i data-lucide="calendar-plus"></i>스케줄에 넣기</button>') + '<button class="btn btn-o btn-s" data-ev="' + e.id + '"><i data-lucide="eye"></i>견적서 보기·인쇄</button><button class="btn btn-o btn-s" data-ee="' + e.id + '"><i data-lucide="pencil"></i>수정</button>' + (j ? '<a class="btn btn-o btn-s" href="jobs.html#' + j.id + '"><i data-lucide="megaphone"></i>연결된 행사 · ' + I.badge(I.JOB_STATE, j.status) + '</a>' : '') + '<button class="btn btn-o btn-s" data-ed="' + e.id + '" style="margin-left:auto;color:#d33">삭제</button></div></div>';
-      }).join('') : '<div class="card empty-s"><i data-lucide="file-text"></i>저장한 견적서가 없어요.</div>';
+      }).join('') : '<div class="card empty-s"><i data-lucide="' + (qv ? 'search-x' : 'file-text') + '"></i>' + (qv ? '\'' + E(qv) + '\'에 맞는 견적서가 없어요.' : '저장한 견적서가 없어요.') + '</div>';
       I.icons();
     }
+    if ($('#esQ')) $('#esQ').addEventListener('input', render);
     function view(e) {
       var sum = sumOf(e), vat = e.vat === 'inc' ? 0 : Math.round(sum * 0.1);
       var html = '<div class="es-doc"><p class="es-no">No : ' + E(e.no || '') + '</p><h1>견 적 서</h1>' +
