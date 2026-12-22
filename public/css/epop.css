@@ -50,7 +50,8 @@
   .epop-card{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);width:100%;height:auto;max-height:90dvh;border-radius:20px 20px 0 0;transform:translateY(40px)}
   .epop-vis{grid-template-columns:1.6fr 1fr 1fr;grid-template-rows:1fr;height:min(20vh,140px)}
   .epop-c1{grid-column:auto}
-  .epop-lab{right:10px;bottom:8px;font-size:12px}
+  .epop-lab{right:6px;bottom:4px;font-size:10px;line-height:1}
+  .epop-vis .epop-tag{top:7px;left:7px;font-size:10px;padding:4px 8px}
   .epop-tag{left:12px;top:12px;font-size:11px;padding:5px 10px}
   .epop-bd{padding:14px 16px 0}
   .epop-bd h2{font-size:19px}
