@@ -50,7 +50,7 @@
     grid.addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (b) { files.splice(+b.dataset.rm, 1); drawPf(); } });
     drawPf();
 
-    $$('input[name=tax]').forEach(function (r) { r.onchange = function () { $('#taxNote').textContent = $('input[name=tax]:checked').value === 'business' ? '개인사업자는 행사 후 세금계산서를 발행해 주시면 전액 지급합니다.' : '프리랜서는 사업소득 3.3%를 원천징수한 뒤 지급하고, 다음 해 5월 종합소득세 신고 때 정산됩니다.'; }; });
+    $$('input[name=tax]').forEach(function (r) { r.onchange = function () { $('#taxNote').textContent = $('input[name=tax]:checked').value === 'business' ? '개인사업자는 행사 후 세금계산서를 발행해 주시면 전액 지급합니다.' : '프리랜서는 사업소득 원천징수(3.3% · 2027년 1월 지급분부터 2.2%)를 한 뒤 지급하고, 다음 해 5월 종합소득세 신고 때 정산됩니다.'; }; });
 
     $('#regForm').onsubmit = function (e) {
       e.preventDefault();
@@ -359,7 +359,7 @@
       return '<div class="grid g2" style="margin-bottom:14px"><div class="card kpi"><p class="k">지급 완료</p><p class="v">' + I.man(sum(function (r) { return r.state === 'paid'; })) + '<small>원</small></p></div><div class="card kpi"><p class="k">지급 예정</p><p class="v">' + I.man(sum(function (r) { return r.state !== 'paid'; })) + '<small>원</small></p></div></div>' +
         (R.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>일한 날</th><th>행사</th><th class="r">지급액</th><th>상태</th></tr></thead><tbody>' + R.map(function (r) {
           return '<tr><td class="num">' + I.period(r.job) + '</td><td><b>' + E(r.job.title) + '</b></td><td class="r">' + (r.set ? '<b>' + I.won(r.gross) + '</b>' : '<small class="muted">행사 후 안내</small>') + '</td><td>' + I.badge(I.PAY_STATE, r.state === 'needpay' ? 'scheduled' : r.state) + (r.paidAt ? '<br><small class="muted num">' + r.paidAt + '</small>' : '') + '</td></tr>';
-        }).join('') + '</tbody></table></div><p class="note">지급액은 세전 금액이에요.' + (a.tax === 'freelancer' ? ' 프리랜서는 3.3% 원천징수 후 입금됩니다.' : ' 개인사업자는 세금계산서 발행 후 입금됩니다.') + '<br>입금 계좌: ' + E(a.bank + ' ' + a.account) + ' · 계좌 변경은 고객센터로 문의해 주세요.</p>' : '<div class="card empty-s"><i data-lucide="wallet"></i>정산 내역이 없어요.</div>');
+        }).join('') + '</tbody></table></div><p class="note">지급액은 세전 금액이에요.' + (a.tax === 'freelancer' ? ' 프리랜서는 원천징수(2026년 지급분 3.3% · 2027년 1월 지급분부터 2.2%) 후 입금됩니다.' : ' 개인사업자는 세금계산서 발행 후 입금됩니다.') + '<br>입금 계좌: ' + E(a.bank + ' ' + a.account) + ' · 계좌 변경은 고객센터로 문의해 주세요.</p>' : '<div class="card empty-s"><i data-lucide="wallet"></i>정산 내역이 없어요.</div>');
     }
     var editing = false, pfDraft = null;
     var pfSrc = function (p) { return /^(data:|https?:|\/)/.test(p) ? p : '../images/' + p + '.jpg'; };

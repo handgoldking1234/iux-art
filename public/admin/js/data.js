@@ -24,7 +24,8 @@ var IUX_SEED = {
     restWindow: 30,        // 최근 N일 안의 연속만 계산
     defaultMode: 'fcfs',   // fcfs 선착순 / pick 직접 선택
     share: 70,             // 작가 몫(%) — 나머지는 회사 몫 (7:3)
-    taxRate: 3.3,          // 프리랜서 원천징수율(%)
+    taxRate: 3.3,          // 프리랜서 원천징수율(%) — 2026년까지 지급분
+    taxRate2027: 2.2,      // 2027-01-01 이후 지급분 (소득세 2% + 지방소득세 0.2%)
     channels: { kakao: true, email: true },
     autoNotice: true,      // 공고 등록 시 기술·지역이 맞는 작가에게 자동 알림
     transportOutside: 30000 // 수도권 밖 교통비(1인·1일)

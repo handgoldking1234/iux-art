@@ -744,7 +744,7 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
     var d = db(), tpl = 0, chf = '';
     function sample(s) {
       var j = d.jobs.filter(function (x) { return x.status === 'open'; })[0] || d.jobs[0], a = I.artist(j.apps[0] ? j.apps[0].a : 'a1') || d.artists[0];
-      var per = I.artistPay(j), tax = Math.floor(per * d.settings.taxRate / 1000) * 10;
+      var per = I.artistPay(j), tax = I.wht(per).tax;
       var v = { '작가명': a.name, '행사명': j.title, '기간': I.period(j), '시간': j.time, '지역': j.region, '장소': j.place, '인원': j.need, '선정방식': j.mode === 'fcfs' ? '선착순' : '운영자 선정', '지급액': I.won(per), '세액': I.won(tax), '실지급액': I.won(per - tax), '마감일': j.deadline };
       return s.replace(/#\{(.+?)\}/g, function (_, k) { return v[k] != null ? v[k] : _; });
     }
@@ -807,7 +807,7 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
       var sum = function (arr, k) { return arr.reduce(function (s, r) { return s + r[k]; }, 0); };
       $('#setKpi').innerHTML =
         '<div class="card kpi"><p class="k"><i data-lucide="banknote"></i>지급 총액(세전)</p><p class="v">' + I.man(sum(A, 'gross')) + '<small>원</small></p><p class="s">' + A.length + '건</p></div>' +
-        '<div class="card kpi"><p class="k"><i data-lucide="receipt"></i>원천징수 합계</p><p class="v">' + I.man(sum(A, 'tax')) + '<small>원</small></p><p class="s">사업소득 ' + db().settings.taxRate + '% (소득세 3% + 지방세 0.3%)</p></div>' +
+        '<div class="card kpi"><p class="k"><i data-lucide="receipt"></i>원천징수 합계</p><p class="v">' + I.man(sum(A, 'tax')) + '<small>원</small></p><p class="s">소득세 + 지방소득세(소득세의 10%) · 각각 10원 미만 버림 · 2027년 1월 지급분부터 2.2%</p></div>' +
         '<div class="card kpi"><p class="k"><i data-lucide="check-circle-2"></i>지급 완료</p><p class="v">' + I.man(sum(A.filter(function (r) { return r.state === 'paid'; }), 'net')) + '<small>원</small></p><p class="s">실지급액</p></div>' +
         '<div class="card kpi hl"><p class="k"><i data-lucide="hourglass"></i>지급 대기</p><p class="v">' + I.man(sum(A.filter(function (r) { return r.state === 'due'; }), 'net')) + '<small>원</small></p><p class="s">미지급' + (A.some(function (r) { return r.state === 'needinfo'; }) ? ' · 정보 미등록 ' + A.filter(function (r) { return r.state === 'needinfo'; }).length + '건 보류' : '') + (A.some(function (r) { return r.state === 'needpay'; }) ? ' · 금액 입력 전 ' + A.filter(function (r) { return r.state === 'needpay'; }).length + '건' : '') + '</p></div>';
       if (group) {
@@ -815,7 +815,7 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
         R.forEach(function (r) { var k = r.artist.id; g[k] = g[k] || { a: r.artist, n: 0, gross: 0, tax: 0, net: 0, due: 0 }; g[k].n++; g[k].gross += r.gross; g[k].tax += r.tax; g[k].net += r.net; if (r.state === 'due') g[k].due += r.net; });
         var G = Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.gross - a.gross; });
         $('#setHead').innerHTML = '<tr><th>작가</th><th>소득 유형</th><th>지급 계좌</th><th class="r">건수</th><th class="r">지급 총액</th><th class="r">원천징수</th><th class="r">실지급액</th><th class="r">지급 대기</th></tr>';
-        $('#setBody').innerHTML = G.map(function (x) { return '<tr><td><div class="who">' + I.avatar(x.a) + '<b>' + E(x.a.name) + '</b></div></td><td>' + (x.a.tax === 'freelancer' ? '프리랜서 3.3%' : '사업자(세금계산서)') + '</td><td class="num">' + E(x.a.bank + ' ' + x.a.account) + '</td><td class="r">' + x.n + '</td><td class="r">' + I.won(x.gross) + '</td><td class="r">' + I.won(x.tax) + '</td><td class="r"><b>' + I.won(x.net) + '</b></td><td class="r">' + (x.due ? '<span class="warn-t">' + I.won(x.due) + '</span>' : '-') + '</td></tr>'; }).join('');
+        $('#setBody').innerHTML = G.map(function (x) { return '<tr><td><div class="who">' + I.avatar(x.a) + '<b>' + E(x.a.name) + '</b></div></td><td>' + (x.a.tax === 'freelancer' ? '프리랜서 (원천징수)' : '사업자(세금계산서)') + '</td><td class="num">' + E(x.a.bank + ' ' + x.a.account) + '</td><td class="r">' + x.n + '</td><td class="r">' + I.won(x.gross) + '</td><td class="r">' + I.won(x.tax) + '</td><td class="r"><b>' + I.won(x.net) + '</b></td><td class="r">' + (x.due ? '<span class="warn-t">' + I.won(x.due) + '</span>' : '-') + '</td></tr>'; }).join('');
         $('#setFoot').innerHTML = '<tr><td colspan="4">합계</td><td class="r">' + I.won(sum(G, 'gross')) + '</td><td class="r">' + I.won(sum(G, 'tax')) + '</td><td class="r">' + I.won(sum(G, 'net')) + '</td><td class="r">' + I.won(sum(G, 'due')) + '</td></tr>';
       } else {
         $('#setHead').innerHTML = '<tr><th class="c" style="width:40px"><input type="checkbox" id="chkAll" aria-label="지급 대기 전체 선택"></th><th>행사</th><th>작가</th><th class="r">근무</th><th class="c">정산 상태</th><th class="r" style="min-width:150px">지급액 (세전·교통비 포함)</th><th class="r">원천징수</th><th class="r">실지급액</th><th>상태</th></tr>';
@@ -825,7 +825,7 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
             '<td><div class="who">' + I.avatar(r.artist) + '<div><b>' + E(r.artist.name) + '</b><small>' + (r.artist.tax === 'freelancer' ? '프리랜서' : '사업자') + '</small></div></div></td>' +
             '<td class="r">' + r.days + '일 × ' + r.hours + 'h</td>' +
             '<td class="c">' + (r.state === 'paid' ? '<span class="badge st-ok">완료</span>' : '<span class="badge st-review">미정산</span>') + '</td>' +
-            '<td class="r">' + (r.state === 'paid' ? I.won(r.gross) : '<input class="inp pay-in" type="number" min="0" step="1000" data-pay="' + r.key + '" value="' + (r.set ? r.pay : '') + '" placeholder="금액 입력" aria-label="' + E(r.artist.name) + ' 지급액" style="width:130px;text-align:right;height:36px">') + '</td><td class="r">' + (r.tax ? '-' + I.won(r.tax) : r.artist.tax === 'freelancer' ? '-' : '<small class="muted">계산서</small>') + '</td><td class="r"><b>' + (r.set ? I.won(r.net) : '-') + '</b></td>' +
+            '<td class="r">' + (r.state === 'paid' ? I.won(r.gross) : '<input class="inp pay-in" type="number" min="0" step="1000" data-pay="' + r.key + '" value="' + (r.set ? r.pay : '') + '" placeholder="금액 입력" aria-label="' + E(r.artist.name) + ' 지급액" style="width:130px;text-align:right;height:36px">') + '</td><td class="r">' + (r.tax ? '-' + I.won(r.tax) + '<br><small class="muted num" title="' + r.taxRate + '% · 지급일 기준">소득세 ' + r.incTax.toLocaleString() + ' · 지방 ' + r.locTax.toLocaleString() + '</small>' : r.artist.tax === 'freelancer' ? (r.set && r.gross ? '<small class="muted">0원 (소액부징수)</small>' : '-') : '<small class="muted">계산서</small>') + '</td><td class="r"><b>' + (r.set ? I.won(r.net) : '-') + '</b></td>' +
             '<td>' + I.badge(I.PAY_STATE, r.state) + (r.paidAt ? '<br><small class="muted num">' + r.paidAt + '</small>' : '') + '</td></tr>';
         }).join('') : '<tr><td colspan="9"><div class="empty-s">정산 내역이 없어요.</div></td></tr>';
         $('#setFoot').innerHTML = R.length ? '<tr><td colspan="5">합계 (' + R.length + '건)</td><td class="r">' + I.won(sum(R, 'gross')) + '</td><td class="r">-' + I.won(sum(R, 'tax')) + '</td><td class="r">' + I.won(sum(R, 'net')) + '</td><td></td></tr>' : '';
@@ -929,7 +929,7 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
      ========================================================= */
   function settings() {
     var s = db().settings;
-    $('#s_rc').value = s.restCount; $('#s_rw').value = s.restWindow; $('#s_tax').value = s.taxRate; $('#s_tr').value = s.transportOutside;
+    $('#s_rc').value = s.restCount; $('#s_rw').value = s.restWindow; $('#s_tax').value = s.taxRate; $('#s_tax27').value = s.taxRate2027 != null ? s.taxRate2027 : 2.2; $('#s_tr').value = s.transportOutside;
     $('input[name=s_mode][value=' + s.defaultMode + ']').checked = true;
     $('#s_k').checked = s.channels.kakao; $('#s_e').checked = s.channels.email; $('#s_auto').checked = s.autoNotice; if ($('#s_live')) $('#s_live').checked = s.sendLive === true;
     $('#s_sh').value = s.share || 70;
@@ -947,7 +947,7 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
     $('#setForm').onsubmit = function (e) {
       e.preventDefault();
       s.restCount = Math.max(1, +$('#s_rc').value || 3); s.restWindow = Math.max(1, +$('#s_rw').value || 30);
-      s.taxRate = +$('#s_tax').value || 0; s.transportOutside = +$('#s_tr').value || 0;
+      s.taxRate = +$('#s_tax').value || 0; s.taxRate2027 = +$('#s_tax27').value || 0; s.transportOutside = +$('#s_tr').value || 0;
       s.defaultMode = $('input[name=s_mode]:checked').value; s.channels = { kakao: $('#s_k').checked, email: $('#s_e').checked }; s.autoNotice = $('#s_auto').checked; if ($('#s_live')) s.sendLive = $('#s_live').checked;
       s.share = Math.min(100, Math.max(0, +$('#s_sh').value || 70));
       $$('[data-p]').forEach(function (inp) { var q = inp.dataset.p.split(':'); db().skills[+q[0]][q[1]] = +inp.value || 0; });

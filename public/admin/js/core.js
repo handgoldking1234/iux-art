@@ -87,6 +87,20 @@ var IUX = (function () {
     return db.artists.filter(function (a) { return !hasTaxInfo(a) && selectedJobs(a.id).length; });
   }
   function transport(j) { return /서울|경기|인천/.test(j.region) ? 0 : db.settings.transportOutside; }
+  /* 원천징수 — 홈택스 · 위택스 신고 방식 그대로
+     소득세 = 지급액 × 3% (2027-01-01 이후 지급분은 2%) → 10원 미만 버림
+     지방소득세 = 소득세 × 10% → 10원 미만 버림
+     소득세가 1,000원 미만이면 떼지 않아요 (소액부징수, 소득세법 제86조) */
+  function wht(gross, when) {
+    var s = db.settings || {}, ymd = String(when || today).slice(0, 10);
+    var total = ymd >= '2027-01-01' ? (s.taxRate2027 != null ? +s.taxRate2027 : 2.2) : (s.taxRate != null ? +s.taxRate : 3.3);
+    var ri = Math.round(total / 1.1 * 1000) / 1000;                 /* 소득세율(%) — 3.3 → 3, 2.2 → 2 */
+    var inc = Math.floor((+gross || 0) * ri / 1000 + 1e-7) * 10;     /* 10원 미만 버림 */
+    if (inc < 1000) inc = 0;
+    var loc = Math.floor(inc / 100 + 1e-7) * 10;                     /* 소득세의 10%, 10원 미만 버림 */
+    return { inc: inc, loc: loc, tax: inc + loc, rate: total };
+  }
+
   function settlements() {
     var rows = [];
     db.jobs.forEach(function (j) {
@@ -100,9 +114,9 @@ var IUX = (function () {
         var set = j.pays && j.pays[a.id] != null && j.pays[a.id] !== '', pay = set ? +j.pays[a.id] || 0 : 0, tr = 0;
         if (!set && paidAt && j.fee != null) { pay = artistPay(j) + transport(j) * d; set = true; } /* 예전에 이미 지급한 건은 그때 금액 유지 */
         var gross = pay;
-        var tax = a.tax === 'freelancer' ? Math.floor(gross * db.settings.taxRate / 100 / 10) * 10 : 0;
+        var W = a.tax === 'freelancer' ? wht(gross, paidAt || today) : null, tax = W ? W.tax : 0;
         var st = paidAt ? 'paid' : !set ? (j.status === 'done' ? 'needpay' : 'scheduled') : (hasTaxInfo(a) ? 'due' : 'needinfo');
-        rows.push({ key: key, job: j, artist: a, days: d, hours: j.hours, rate: rate, pay: pay, set: set, transport: tr, gross: gross, tax: tax, net: gross - tax,
+        rows.push({ key: key, job: j, artist: a, days: d, hours: j.hours, rate: rate, pay: pay, set: set, transport: tr, gross: gross, tax: tax, incTax: W ? W.inc : 0, locTax: W ? W.loc : 0, taxRate: W ? W.rate : 0, net: gross - tax,
           state: st, paidAt: paidAt || '', infoOk: hasTaxInfo(a) });
       });
     });
@@ -305,7 +319,7 @@ var IUX = (function () {
     today: today, stamp: stamp, toDate: toDate, days: days, md: md, period: period, age: age, years: years,
     skill: skill, jobSkills: jobSkills, skillsText: skillsText, unitPrice: unitPrice, quoteFee: quoteFee, artistPay: artistPay, artist: artist, job: job, won: won, man: man, esc: esc,
     history: history, selectedJobs: selectedJobs, streak: streak, isRest: isRest, count: count,
-    settlements: settlements, send: send, targets: targets, hasTaxInfo: hasTaxInfo, needInfo: needInfo,
+    settlements: settlements, wht: wht, send: send, targets: targets, hasTaxInfo: hasTaxInfo, needInfo: needInfo,
     JOB_STATE: JOB_STATE, HIST: HIST, hist: hist, ART_STATE: ART_STATE, PAY_STATE: PAY_STATE, POST_STATE: POST_STATE, REPORT_STATE: REPORT_STATE, reportOf: reportOf, reportJobs: reportJobs, newToken: newToken, src: src, postOf: postOf, postsOf: postsOf, CRIT: CRIT, REHIRE: REHIRE, reviewOf: reviewOf, reviewsOf: reviewsOf, revAvg: revAvg, rating: rating, needReview: needReview, stars: stars, badge: badge, skillChips: skillChips, avatar: avatar,
     toast: toast, modal: modal, icons: icons, clashes: clashes, isOff: isOff, offIn: offIn, ics: ics, selOf: selOf, lightbox: lightbox, dropzone: function (el, take) { if (el) el.classList.add('is-dz'); dropzone(el, take); }
   };
