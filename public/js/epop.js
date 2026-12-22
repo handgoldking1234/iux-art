@@ -12,7 +12,7 @@
   var w = document.createElement('div');
   w.innerHTML = '<div class="epop" id="epop" role="dialog" aria-modal="true" aria-labelledby="epopT" hidden><div class="epop-card">' +
     '<button type="button" class="epop-x" data-ex aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
-    '<div class="epop-vis"><div class="epop-c1"><img src="/images/event2027/keycap-cat.jpg" alt="고양이·발바닥·하트 키캡 꾸미기" style="object-position:64% 50%"><span class="epop-lab" style="color:#222;text-shadow:0 0 6px #fff">DIY 키캡 꾸미기</span></div>' +
+    '<div class="epop-vis"><div class="epop-c1"><img src="/images/event2027/keycap-cat.jpg?v=2" alt="고양이·발바닥·하트 키캡 꾸미기" style="object-position:64% 50%"><span class="epop-lab" style="color:#222;text-shadow:0 0 6px #fff">DIY 키캡 꾸미기</span></div>' +
     '<img src="/images/event2027/caricature.jpg" alt="캐리커처 완성작을 든 참가자" style="object-position:50% 62%">' +
     '<img src="/images/event2027/facepainting.jpg" alt="크리스마스 트리 페이스페인팅">' +
     '<span class="epop-tag">2027 사전 예약</span></div>' +
