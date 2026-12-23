@@ -12,9 +12,9 @@
   var w = document.createElement('div');
   w.innerHTML = '<div class="epop" id="epop" role="dialog" aria-modal="true" aria-labelledby="epopT" hidden><div class="epop-card">' +
     '<button type="button" class="epop-x" data-ex aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
-    '<div class="epop-vis"><div class="epop-c1"><img src="/images/event2027/keycap-deco.jpg" alt="고양이·발바닥·하트 키캡 꾸미기" style="object-position:50% 100%"><span class="epop-lab" style="color:#222;text-shadow:0 0 6px #fff"><b class="epop-hot">인기</b>DIY 키캡 꾸미기</span></div>' +
-    '<img src="/images/event2027/caricature.jpg" alt="캐리커처 완성작을 든 참가자" style="object-position:50% 62%">' +
-    '<img src="/images/event2027/facepainting.jpg" alt="크리스마스 트리 페이스페인팅">' +
+    '<div class="epop-vis"><div class="epop-c1"><img src="/images/event2027/w/keycap-deco-880.webp" alt="고양이·발바닥·하트 키캡 꾸미기" style="object-position:50% 100%"><span class="epop-lab" style="color:#222;text-shadow:0 0 6px #fff"><b class="epop-hot">인기</b>DIY 키캡 꾸미기</span></div>' +
+    '<img src="/images/event2027/w/caricature-480.webp" alt="캐리커처 완성작을 든 참가자" style="object-position:50% 62%">' +
+    '<img src="/images/event2027/w/facepainting-480.webp" alt="크리스마스 트리 페이스페인팅">' +
     '<span class="epop-tag">2027 사전 예약</span></div>' +
     '<div class="epop-side"><div class="epop-bd"><h2 id="epopT">2027년 <em>사전 예약 이벤트</em></h2>' +
     '<p class="epop-dl"><b>2.28까지 예약 확정 시</b> 이 가격 · 선착순 마감</p>' +

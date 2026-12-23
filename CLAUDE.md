@@ -42,6 +42,9 @@ images/                              현장·작품 사진
 - **프로그램 추가:** `event-<이름>.html` 복사 → `event.html` 목록·메뉴·`sitemap.xml`에 추가 → quote.html 선택지
 - **연락처·주소 변경:** `js/iux-config.js`와 각 페이지 하단(footer) 문구
 - 개인정보(작가 실명·연락처·계좌)는 화면 데이터에 원문으로 넣지 않는다 (nextjs에서 암호화 저장)
+- **사진을 넣거나 바꾼 뒤:** `python3 tools/img-opt/optimize.py [고친 페이지]`를 돌린다. 화면에 보이는 크기에 맞춘 webp(`…/w/이름-폭.webp`)를 만들고 `<img src>`를 바꿔 준다. 원본 jpg는 지우지 않는다(크게 보기·공유 미리보기·메일용). `tools/site-gen`으로 페이지를 다시 만든 뒤에도 한 번 더 돌린다. `--check`는 깨진 사진 검사.
+- 작품 갤러리(artists.html) 목록 사진은 `images/t/이름.webp`(세로 520px·가로 760px 폭), 크게 보기는 `data-img`의 원본.
+- 스크립트로 넣는 사진(팝업 등)은 직접 webp로 줄여서 넣는다.
 
 ---
 
