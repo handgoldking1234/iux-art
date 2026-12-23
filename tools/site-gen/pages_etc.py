@@ -173,7 +173,7 @@ def donation():
 
 def quote():
     from events_more import PROGRAMS
-    progs = [x for k, n, f, sh, ic, g, c, im in PROGRAMS for x in ([('포인트 캐리커처', ic, '흑백 · 4시간 30만원~'), ('컬러 캐리커처', 'palette', '채색 · 4시간 40만원~')] if k == 'caricature' else [(n, ic, sh)])] + [("현장 굿즈 제작", "key-round", "키링·액자 당일 제작"), ("아직 모르겠어요", "message-circle-question", "상담 후 추천받을게요")]
+    progs = [x for k, n, f, sh, ic, g, c, im in PROGRAMS for x in ([('포인트 캐리커처', ic, '흑백 · 빠르게 그리는 즉석 그림'), ('컬러 캐리커처', 'palette', '채색 · 색을 입힌 선물용 그림')] if k == 'caricature' else [(n, ic, sh)])] + [("현장 굿즈 제작", "key-round", "키링·액자 당일 제작"), ("아직 모르겠어요", "message-circle-question", "상담 후 추천받을게요")]
     pick = ''.join(f'<label><input type="checkbox" name="prog" value="{t}"><span class="pc"><span class="ck"><i data-lucide="check"></i></span><i data-lucide="{ic}"></i><b>{t}</b><small>{d}</small></span></label>' for t, ic, d in progs)
     body = subhero(crumbs(('행사 문의', None)), 'Get a quote', '행사 견적 문의', '3단계만 입력하시면 24시간 안에 프로그램 구성과 견적을 보내드립니다.')
     body += f'''<section class="sec-sm"><div class="wrap with-aside">
