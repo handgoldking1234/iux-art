@@ -204,7 +204,7 @@ def gallery():
         c = code_map[code]
         tiles += (f'<figure class="tile ph-img nat gw" data-cat="{cat}" tabindex="0" role="button" aria-label="{title} 크게 보기" '
                   f'data-img="images/{img}.jpg" data-title="{title}" data-code="{code}" data-skill="{c[2]} {c[3]}년차" data-style="{c[4]}">'
-                  f'<img class="cover" src="images/{img}.jpg" alt="{title}" loading="lazy"></figure>\n')
+                  f'<img class="cover" src="images/t/{img}.webp" alt="{title}" loading="lazy"></figure>\n')
     line = ''
     for code, k, skill, yrs, style, region, img in LINEUP:
         line += f'''<article class="lc"><div class="lc-img ph-img fit" style="--img:url(images/{img}.jpg)"><img class="cover contain" src="images/{img}.jpg" alt="{code} 작가 대표 작품" loading="lazy"></div>
