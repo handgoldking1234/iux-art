@@ -65,3 +65,6 @@
 
 @media (max-width:760px){.epop-t{white-space:normal}.epop-card{max-height:92dvh}}
 .epop-p .epop-kit{display:block;font-size:11px;font-weight:600;color:#8F8781;margin-top:1px;white-space:nowrap}
+.epop-lab{display:inline-flex;align-items:center;gap:6px}
+.epop-hot{background:#FFC800;color:#121212;font-size:11px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;text-shadow:none}
+@media (max-width:640px){.epop-hot{font-size:8px;padding:2px 4px}.epop-lab{gap:3px}}
