@@ -23,6 +23,7 @@
     row(2, '/quote.html#p-caricature-kit', '캐리커처<small class="h">(2h)</small> + 체험 행사<small class="h">(2h)</small>', '작가 2인 투입 · 2시간씩 순차 진행', 54) +
     row(3, '/quote.html#p-facepainting-kit', '페이스페인팅<small class="h">(2h)</small> + 체험 행사<small class="h">(2h)</small>', '작가 2인 투입 · 2시간씩 순차 진행', 54) +
     row(4, '/quote.html#p-caricature-kit', '4시간 풀타임 동시 진행 패키지', '총 4인 투입 · 4시간 내내 동시 운영 (캐리커처 2인 + 전담 매니저 2인)', 80, '<s>정가 100만원</s><b class="sale">할인!</b>') +
+    '<a class="epop-more" href="/quote.html#p-kit"><b>찾는 체험이 없나요?</b> 행사 컨셉 상담 후 딱 맞는 키트를 찾아 드려요<i>›</i></a>' +
     '</div><div class="epop-btns"><a class="epop-b1" href="/kit.html">체험 둘러보기</a><a class="epop-b2" href="/quote.html#p-kit">2027 사전 예약 문의</a></div>' +
     '<div class="epop-ft"><button type="button" data-eday>오늘 하루 보지 않기</button><button type="button" data-ex>닫기</button></div></div>' +
     '</div></div>';
