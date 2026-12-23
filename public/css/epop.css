@@ -11,7 +11,7 @@
 .epop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(10,10,10,.55);opacity:0;transition:opacity .3s}
 .epop.on{opacity:1}
 .epop[hidden]{display:none}
-.epop-card{position:relative;display:grid;grid-template-columns:.85fr 1.25fr;width:min(900px,100%);height:min(568px,calc(100dvh - 40px));background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.epop-card{position:relative;display:grid;grid-template-columns:.85fr 1.25fr;width:min(900px,100%);height:min(604px,calc(100dvh - 40px));background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .epop.on .epop-card{transform:none}
 .epop-x{position:absolute;right:14px;top:14px;z-index:3;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15);color:#333;border:0;cursor:pointer}
 .epop-x svg{width:18px;height:18px}
@@ -68,3 +68,7 @@
 .epop-lab{display:inline-flex;align-items:center;gap:6px}
 .epop-hot{background:#FFC800;color:#121212;font-size:11px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;text-shadow:none}
 @media (max-width:640px){.epop-hot{font-size:8px;padding:2px 4px}.epop-lab{gap:3px}}
+.epop-dl{display:inline-block;margin:8px 0 0;padding:4px 10px;border-radius:8px;background:#FFF4CC;color:#121212;font-size:12.5px;font-weight:600;letter-spacing:-.01em}
+.epop-dl b{color:#E5484D;font-weight:800}
+.epop-dl+.epop-base{margin-top:6px}
+@media (max-width:640px){.epop-dl{font-size:11.5px;margin-top:6px;padding:3px 8px}}
