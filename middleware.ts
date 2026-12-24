@@ -8,16 +8,18 @@ export async function middleware(req: NextRequest) {
   const p = req.nextUrl.pathname;
   const admin = (p === '/admin' || p.startsWith('/admin/')) && p.endsWith('.html') || p === '/admin' || p === '/admin/';
   const artist = p === '/artist' || p === '/artist/' || p === '/artist/index.html';
-  if (!admin && !artist) return NextResponse.next();
+  /* 정산 계산기(/pay)는 관리자만. 공유 화면(/p/비밀주소 → /pay/share.html)은 누구나 */
+  const pay = p === '/pay' || p === '/pay/' || p === '/pay/index.html';
+  if (!admin && !artist && !pay) return NextResponse.next();
   if (p === '/admin/login.html' || p === '/admin/sso.html') return NextResponse.next();
   let role = '';
   const t = req.cookies.get('iux_session')?.value;
   if (t) try { role = String((await jwtVerify(t, key())).payload.role || ''); } catch {}
-  if ((admin && role === 'admin') || (artist && role === 'artist')) return NextResponse.next();
+  if (((admin || pay) && role === 'admin') || (artist && role === 'artist')) return NextResponse.next();
   const u = req.nextUrl.clone();
-  u.pathname = admin ? '/admin/login.html' : '/login.html';
+  u.pathname = admin || pay ? '/admin/login.html' : '/login.html';
   u.search = '?next=' + encodeURIComponent(p + req.nextUrl.search);
   return NextResponse.redirect(u);
 }
 
-export const config = { matcher: ['/admin', '/admin/:path*', '/artist', '/artist/:path*'] };
+export const config = { matcher: ['/admin', '/admin/:path*', '/artist', '/artist/:path*', '/pay', '/pay/:path*'] };

@@ -43,7 +43,7 @@
   var f = document.getElementById('f'), err = document.getElementById('err');
   var next = (location.search.match(/[?&]next=([^&]+)/) || [])[1];
   next = next ? decodeURIComponent(next) : '';
-  if (!/^\/admin\//.test(next) || /login/.test(next)) next = '/admin/index.html';
+  if (!/^\/(admin\/|pay$)/.test(next) || /login/.test(next)) next = '/admin/index.html';
   f.onsubmit = function (e) {
     e.preventDefault(); err.textContent = '';
     if (!f.checkValidity()) { f.reportValidity(); return; }

@@ -15,6 +15,9 @@ module.exports = {
     return {
       beforeFiles: [
         { source: '/', destination: '/index.html' },
+        // 정산 계산기(관리자 로그인)와 작가용 공유 화면(비밀 주소)
+        { source: '/pay', destination: '/pay/index.html' },
+        { source: '/p/:token', destination: '/pay/share.html' },
       ],
     };
   },

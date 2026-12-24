@@ -6,6 +6,8 @@ Disallow: /api/
 Disallow: /login.html
 Disallow: /reset.html
 Disallow: /report.html
+Disallow: /pay
+Disallow: /p/
 Disallow: /mail/
 Disallow: /blog-desk/
 

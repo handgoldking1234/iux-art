@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>아이유엑스 아트 행사 정산 계산기</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#121212;--sub:#62676e;--line:#d5d8dc;--gray:#f2f3f5;--dark:#121212;--brand:#ffc800;--err:#c4353a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all}
+.in{max-width:1080px;margin:auto;padding:0 max(4vw,16px)}
+h1,h2{line-height:1.2;margin:0;display:flex;align-items:center;gap:10px}h1{font-size:22px}h2{font-size:21px;margin-bottom:16px}
+.n{font-family:Figtree,"Noto Sans KR",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}h2 .i{width:22px;height:22px}
+.two{display:grid}@media(min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+button:focus-visible,input:focus-visible,label:has(input[type=radio]:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg hidden style="display:none" aria-hidden="true"><symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></symbol><symbol id="i-users-round" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0" /> <circle cx="10" cy="8" r="5" /> <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" /></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="M8 14h.01" /> <path d="M12 14h.01" /> <path d="M16 14h.01" /> <path d="M8 18h.01" /> <path d="M12 18h.01" /> <path d="M16 18h.01" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" /> <path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z" /> <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" /></symbol><symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /> <path d="M14 8H8" /> <path d="M16 12H8" /> <path d="M13 16H8" /></symbol><symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol><symbol id="i-percent" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19" /> <circle cx="6.5" cy="6.5" r="2.5" /> <circle cx="17.5" cy="17.5" r="2.5" /></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /> <polyline points="16 7 22 7 22 13" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4" /> <line x1="10" x2="3" y1="4" y2="4" /> <line x1="21" x2="12" y1="12" y2="12" /> <line x1="8" x2="3" y1="12" y2="12" /> <line x1="21" x2="16" y1="20" y2="20" /> <line x1="12" x2="3" y1="20" y2="20" /> <line x1="14" x2="14" y1="2" y2="6" /> <line x1="8" x2="8" y1="10" y2="14" /> <line x1="16" x2="16" y1="18" y2="22" /></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" x2="21" y1="22" y2="22" /> <line x1="6" x2="6" y1="18" y2="11" /> <line x1="10" x2="10" y1="18" y2="11" /> <line x1="14" x2="14" y1="18" y2="11" /> <line x1="18" x2="18" y1="18" y2="11" /> <polygon points="12 2 20 7 4 7" /></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></symbol><symbol id="i-file-spreadsheet" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /> <path d="M14 2v4a2 2 0 0 0 2 2h4" /> <path d="M8 13h2" /> <path d="M14 13h2" /> <path d="M8 17h2" /> <path d="M14 17h2" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></symbol><symbol id="i-share-2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></symbol><symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol></svg>
+<style>
+.top{padding:10px 0 20px}.hd{display:flex;justify-content:space-between;align-items:center;gap:12px}.logo{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--ink);text-decoration:none;font:800 20px Figtree,"Noto Sans KR",sans-serif;letter-spacing:-.01em}.logo svg{width:32px;height:32px}.logo:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.top h1{font-size:clamp(19px,5.4vw,26px);margin-top:8px}
+.hero{background:var(--brand);border-radius:12px;padding:22px 22px 14px;margin-top:16px}
+.hero p{margin:0;font-size:15px;font-weight:500;display:flex;align-items:center;gap:6px}
+#oPer{display:block;font-size:clamp(34px,10vw,54px);line-height:1.2;letter-spacing:-.02em}
+.hero dl{margin:14px 0 0;border-top:1px solid rgba(18,18,18,.16);padding-top:8px}
+.hero dl div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;align-items:baseline}.hero dt{font-size:15px;color:#4d3d00}.hero dd{margin:0;font-size:18px}
+.hero dl div:last-child dt{color:var(--ink);font-weight:700}.hero dl div:last-child dd{font-size:22px}
+@media(min-width:760px){.hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:30px 36px;align-items:center}.hero dl{margin:0;border:0;padding:0}}
+</style>
+<header class="top"><div class="in">
+<div class="hd"><a class="logo" href="/admin/index.html" aria-label="IUX ART 관리자로"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#FFC800"/><g fill="#121212"><rect x="13.5" y="24.8" width="4.8" height="9.7" rx="2.4"/><rect x="21.6" y="13.5" width="4.8" height="21" rx="2.4"/><rect x="29.6" y="20" width="4.8" height="14.5" rx="2.4"/></g></svg>IUX ART</a><button type="button" id="goHist"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg>히스토리 <b class="n" id="hN"></b></button></div>
+<h1>아이유엑스 아트 행사 정산 계산기</h1>
+<div class="hero" id="hero" aria-live="polite" aria-atomic="true">
+<div><p><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg>작가 1인 실수령</p><span class="n" id="oPer"></span></div>
+<dl><div><dt id="oTotL">작가 합계</dt><dd class="n" id="oTot"></dd></div><div><dt>우리 세전 순수익</dt><dd class="n" id="oPre"></dd></div><div><dt>우리 세후 순수익</dt><dd class="n" id="oPost"></dd></div></dl>
+</div></div></header>
+<style>
+main{padding-bottom:104px}main>.in{padding:0}
+.c{padding:26px max(4vw,16px);border-top:10px solid var(--gray)}.calc{background:var(--gray);border:0}
+.f{margin-bottom:18px}.f>label,legend{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--sub);margin-bottom:6px;padding:0}.f .i{width:16px;height:16px}
+input:not([type=radio]){width:100%;height:50px;font:500 18px "Noto Sans KR",sans-serif;color:var(--ink);background:#fff;border:1px solid #d5d8dc;border-radius:6px;padding:0 14px;appearance:none}
+input[inputmode]{text-align:right}input:not([type=radio]):focus{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:0}input::placeholder{color:#767b82;font-weight:400}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}
+fieldset{border:0;padding:0;margin:0 0 18px}.seg{display:flex}
+.seg label{flex:1;min-height:52px;display:grid;place-items:center;border:1px solid #d5d8dc;cursor:pointer;font-size:15px;color:var(--sub);text-align:center;padding:0 8px;background:#fff}.seg label:first-child{border-radius:6px 0 0 6px}.seg label:last-child{border-radius:0 6px 6px 0}.seg label+label{margin-left:-1px}
+.seg input{position:absolute;opacity:0;width:1px}.seg label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink);font-weight:700;position:relative}
+button{min-height:46px;font:500 15px "Noto Sans KR",sans-serif;border:0;background:#eceef0;color:var(--ink);border-radius:6px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.q{display:flex;gap:8px}.q button{flex:1;padding:0}.q button[aria-pressed=true]{background:var(--dark);color:#fff;font-weight:700}
+.note{font-size:14px;color:var(--sub);margin:6px 0 0}.err{color:var(--err);font-size:14px;margin:0 0 8px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:14px;overflow:hidden;padding-top:8px}caption{text-align:left;font-weight:700;padding:0 0 8px}
+td{padding:9px 0 9px 18px;font-size:15px;color:var(--sub);vertical-align:middle}td:last-child{text-align:right;white-space:nowrap;padding:9px 18px 9px 10px;color:var(--ink);font-size:16px}
+tr.s td{font-weight:700;color:var(--ink);padding-block:13px}tr.s .n{font-size:21px}tr.y td{background:var(--brand)}tr.m td{border-block:1px solid #d5d8dc}tr.k td{background:var(--dark);color:#fff}tr.k .n{color:var(--brand)}.t+.t{margin-top:24px}
+.chat{background:#b3c5d4;border-radius:12px;padding:20px 16px;margin-bottom:14px}#msg{white-space:pre-wrap;background:#fff;border-radius:4px 16px 16px;padding:18px;margin:0;font-size:15px;overflow-wrap:anywhere;max-width:420px}
+.sv{display:grid;gap:8px;margin-top:16px}.sv #saveNew{background:#fff;border:1px solid #d5d8dc}[hidden]{display:none!important}
+.hf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}select{width:100%;height:50px;font:500 16px "Noto Sans KR",sans-serif;color:var(--ink);background:#fff;border:1px solid #d5d8dc;border-radius:6px;padding:0 10px}
+.hs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;background:var(--gray);border-radius:12px;padding:16px 18px;margin:0 0 14px}.hs dt{font-size:14px;color:var(--sub)}.hs dd{margin:0;font-size:20px}
+.xl{width:100%;background:var(--dark);color:#fff;font-weight:700;min-height:52px}
+#hl{list-style:none;margin:14px 0 0;padding:0}#hl li{border-top:1px solid #d5d8dc;padding:16px 0}#hl li.on{box-shadow:inset 0 0 0 100vmax #fff6d6;margin:0 -12px;padding:16px 12px}
+#hl h3{font-size:17px;margin:0;line-height:1.35;overflow-wrap:anywhere}#hl .m{font-size:14px;color:var(--sub);margin:2px 0 8px}
+#hl .a{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--sub);padding:2px 0}#hl .a .n{color:var(--ink);font-size:17px}
+#hl .b{display:flex;gap:8px;margin-top:10px}#hl .b button{flex:1;padding:0 8px;min-height:44px}#hl .b button.d{color:var(--err)}#hl .b button.d[data-sure]{background:var(--err);color:#fff}
+.sh{background:var(--gray);border-radius:10px;padding:14px;margin-top:10px}.sh p{margin:0 0 8px;font-size:14px;color:var(--sub)}.sh input:not([type=radio]){font-size:14px;text-align:left;height:46px}.sh .b button{background:#fff;border:1px solid #d5d8dc}.sh .b button.y{background:var(--brand);border-color:var(--brand);font-weight:700}
+@media(min-width:760px){.hs{grid-template-columns:repeat(4,minmax(0,1fr))}.xl{width:auto;padding:0 28px}#hl .b{max-width:460px}}
+.go{width:100%;background:var(--brand);font-weight:700;min-height:56px;font-size:17px}
+#dock{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid #d5d8dc;border-radius:16px 16px 0 0;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:16px;transition:transform .2s,visibility .2s}
+#dock[data-off]{transform:translateY(110%);visibility:hidden}#dock small{display:block;font-size:13px;color:var(--sub)}#dock .n{font-size:21px;line-height:1.25}#dock div:last-child{text-align:right}
+@media(min-width:760px){main>.in{padding:0 max(4vw,16px)}.two{gap:20px}.c{border:0;padding:28px;border-radius:14px}.two .c:first-child{border:1px solid #e3e6e9}main .in>.c{border:1px solid #e3e6e9;margin-top:20px}#dock{padding-inline:max(4vw,calc(50vw - 510px))}}
+</style>
+<main><div class="in">
+<div class="two">
+<section class="c">
+<h2><svg class="i" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg>입력</h2>
+<p class="note" id="sample" style="margin:-8px 0 14px">처음 보이는 금액은 예시예요. 바꾸면 바로 다시 계산돼요.</p>
+<div class="f"><label for="name"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg>행사명 (선택)</label><input id="name" placeholder="예: 12월 송년 행사" autocomplete="off"></div>
+<div class="f"><label for="rev"><svg class="i" aria-hidden="true"><use href="#i-banknote"/></svg>총 매출, 인력·진행분 (원)</label><input id="rev" class="m" inputmode="numeric" value="1,000,000"></div>
+<fieldset><legend>입력한 매출의 부가세</legend><div class="seg">
+<label><input type="radio" name="vat" id="vatEx" checked>별도 (공급가)</label><label><input type="radio" name="vat" id="vatIn">포함</label></div></fieldset>
+<div class="g">
+<div class="f"><label for="ratio"><svg class="i" aria-hidden="true"><use href="#i-percent"/></svg>작가 비율 (%)</label><input id="ratio" inputmode="decimal" value="60"></div>
+<div class="f"><label for="cnt"><svg class="i" aria-hidden="true"><use href="#i-users-round"/></svg>작가 인원 (명)</label><input id="cnt" inputmode="numeric" value="2"></div></div>
+<div class="q" style="margin:-6px 0 16px"><button type="button" data-r="50">50%</button><button type="button" data-r="60">60%</button><button type="button" data-r="70">70%</button></div>
+<div class="f"><label for="date"><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg>작가 지급일</label><input id="date" type="date"><p class="note" id="rateNote"></p></div>
+<div class="g g3">
+<div class="f"><label for="kq"><svg class="i" aria-hidden="true"><use href="#i-package"/></svg>키트 수량</label><input id="kq" class="m" inputmode="numeric" value="0"></div>
+<div class="f"><label for="kp">판매 단가</label><input id="kp" class="m" inputmode="numeric" value="0"></div>
+<div class="f"><label for="kc">원가 단가</label><input id="kc" class="m" inputmode="numeric" value="0"></div></div>
+<div class="g">
+<div class="f"><label for="ad"><svg class="i" aria-hidden="true"><use href="#i-megaphone"/></svg>광고비 (원)</label><input id="ad" class="m" inputmode="numeric" value="0"></div>
+<div class="f"><label for="it"><svg class="i" aria-hidden="true"><use href="#i-landmark"/></svg>추정 종소세 (%)</label><input id="it" inputmode="decimal" value="6.6"></div></div>
+<p class="err" id="err" role="alert"></p>
+<button type="button" id="reset"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>새 정산 입력</button>
+</section>
+<section class="c calc">
+<h2><svg class="i" aria-hidden="true"><use href="#i-receipt-text"/></svg>계산 내역</h2>
+<table class="t" id="t1"></table><table class="t" id="t2"></table>
+<p class="note" id="vatNote" style="margin-top:14px"></p>
+<div class="sv"><button type="button" class="go" id="save"><svg class="i" aria-hidden="true"><use href="#i-save"/></svg><span id="saveT">히스토리에 저장</span></button><button type="button" id="saveNew" hidden>새 건으로 저장</button></div>
+<p class="note" id="saveNote" aria-live="polite"></p>
+</section>
+</div>
+<section class="c">
+<h2><svg class="i" aria-hidden="true"><use href="#i-message-circle"/></svg>카톡 복사용 요약</h2>
+<fieldset><legend>받는 사람</legend><div class="seg"><label><input type="radio" name="to" id="toA" checked>작가에게 (수익 숨김)</label><label><input type="radio" name="to" id="toU">우리끼리 (전체)</label></div></fieldset>
+<div class="chat"><p id="msg"></p></div>
+<button type="button" class="go" id="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span id="copyT">복사하기</span></button>
+</section>
+<section class="c" id="hist">
+<h2><svg class="i" aria-hidden="true"><use href="#i-history"/></svg>행사 히스토리</h2>
+<div class="hf"><div class="f"><label for="hq"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>행사명 찾기</label><input id="hq" placeholder="행사명" autocomplete="off"></div>
+<div class="f"><label for="hm"><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg>지급 월</label><select id="hm"><option value="">전체 기간</option></select></div></div>
+<dl class="hs"><div><dt>행사</dt><dd class="n" id="sN">–</dd></div><div><dt>작가 지급 합계</dt><dd class="n" id="sA">–</dd></div><div><dt>세전 순수익</dt><dd class="n" id="sP">–</dd></div><div><dt>세후 순수익</dt><dd class="n" id="sU">–</dd></div></dl>
+<button type="button" class="xl" id="xl"><svg class="i" aria-hidden="true"><use href="#i-file-spreadsheet"/></svg><span id="xlT">엑셀로 다운로드</span></button>
+<p class="err" id="hErr" role="alert"></p>
+<p class="note" id="hEmpty">불러오는 중이에요.</p>
+<ul id="hl"></ul>
+</section>
+</div></main>
+<div id="dock" data-off aria-hidden="true"><div><small>작가 1인 실수령</small><span class="n" id="dPer"></span></div><div><small>우리 세후 순수익</small><span class="n" id="dPost"></span></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='settle-v1';
+const num=i=>parseFloat($(i).value.replace(/,/g,''))||0;
+const won=n=>(n<0?'-':'')+Math.abs(Math.round(n)).toLocaleString('ko-KR')+'원';
+const ids=['name','rev','ratio','cnt','date','kq','kp','kc','ad','it'],rad=['vatEx','vatIn','toA','toU'];
+const d=new Date(),today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const def=Object.fromEntries(ids.map(i=>[i,$(i).value]));def.date=today;
+const comma=e=>{const s=e.value.replace(/[^\d]/g,'');e.value=s?Number(s).toLocaleString('ko-KR'):''};
+const cut=n=>Math.floor((n+1e-6)/10)*10;
+let cur='',R0=null,items=[],openShare='';
+function calc(){
+  R0=null;
+  const inc=$('vatIn').checked,sup=x=>inc?Math.round(x/1.1):x;
+  const ratio=num('ratio'),n=Math.floor(num('cnt')),date=$('date').value,it=num('it');
+  const bad=ratio<0||ratio>100?'작가 비율은 0~100 사이로 넣어 주세요.':n<1?'작가 인원은 1명 이상이어야 해요.':!date?'지급일을 넣어 주세요. 원천세율이 지급일로 정해져요.':'';
+  $('err').textContent=bad;document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===ratio));
+  if(bad){for(const i of['oPer','oPost','dPer','dPost'])$(i).textContent='–';for(const i of['oTot','oPre','rateNote','vatNote','msg'])$(i).textContent='';$('t1').innerHTML=$('t2').innerHTML='';return}
+  const y27=date>='2027-01-01',p=y27?2:3,rate=y27?'2.2%':'3.3%';
+  const rev=sup(num('rev')),per=Math.floor(rev*ratio/100+1e-6),pool=per*n>0?Math.floor(per/n):0;
+  const inT=cut(pool*p/100),loc=cut(inT/10),tax=inT+loc,net=pool-tax,paid=pool*n;
+  const fee=rev-paid,ks=sup(num('kq')*num('kp')),kc=num('kq')*num('kc'),kit=ks-kc,ad=num('ad');
+  const pre=fee+kit-ad,est=Math.round(Math.max(0,pre)*it/100),post=pre-est,total=rev+ks,vat=inc?num('rev')+num('kq')*num('kp')-total:Math.round(total*.1);
+  $('oPer').textContent=won(net);$('oTot').textContent=won(net*n);$('oTotL').textContent=`작가 ${n}명 합계`;
+  $('oPost').textContent=won(post);$('oPre').textContent=won(pre);
+  $('dPer').textContent=won(net);$('dPost').textContent=won(post);
+  $('rateNote').textContent=`${y27?'2027년 이후':'2026년까지'} 지급분, 원천세 ${rate} 적용`;
+  const row=([a,b,s])=>`<tr${s?` class="s ${s}"`:''}><td>${a}</td><td class="n">${b}</td></tr>`;
+  const R=Math.round(ratio*100)/100,F=Math.round((100-ratio)*100)/100,I=Math.round(it*100)/100;
+  $('t1').innerHTML='<caption>작가 정산</caption>'+[['1인 세전 (매출 '+R+'% ÷ '+n+'명)',won(pool)],['소득세 '+p+'%',won(-inT)],['지방소득세 0.'+p+'%',won(-loc)],['작가 1인 실수령',won(net),'y'],['원천세 신고·납부할 합계',won(tax*n)],['작가 합계 실수령',won(net*n),'y']].map(row).join('');
+  $('t2').innerHTML='<caption>우리 수익</caption>'+[['운영 수수료 '+F+'%',won(fee)],...(ks||kc?[['키트 매출 - 원가',won(kit)]]:[]),['광고비',won(-ad)],['세전 순수익',won(pre),'m'],['추정 종소세 '+I+'% (참고)',won(-est)],['세후 순수익',won(post),'k']].map(row).join('');
+  $('vatNote').textContent=inc?`부가세 포함 금액에서 ${won(vat)}을 빼고 공급가 ${won(total)}으로 계산했어요.`:`부가세 별도 기준이에요. 고객 청구액은 공급가 ${won(total)} + 부가세 ${won(vat)} = ${won(total+vat)}이에요.`;
+  const t=$('name').value.trim(),ds=date.split('-').map(Number).join('.'),L=[`[${t||'행사'} 정산 안내]`];
+  if($('toA').checked)L.push('',`지급일: ${ds}`,`정산금(세전): ${won(pool)}`,`원천세 ${rate}: ${won(-tax)}`,`실수령액: ${won(net)}`,'','수고 많으셨습니다. 감사합니다!');
+  else{L[0]=`[${t||'행사'} 정산 요약]`;L.push('',`매출(공급가): ${won(total)}`,`부가세: ${won(vat)} (${inc?'포함':'별도'})`,'',`■ 작가 ${n}명 (${R}%)`,`1인 세전: ${won(pool)}`,`1인 원천세 ${rate}: ${won(-tax)}`,`1인 실수령: ${won(net)}`,`합계 실수령: ${won(net*n)}`,`지급일: ${ds}`,'','■ 우리 수익',`운영 수수료: ${won(fee)}`);
+    if(ks||kc)L.push(`키트 차익: ${won(kit)}`);if(ad)L.push(`광고비: ${won(-ad)}`);
+    L.push(`세전 순수익: ${won(pre)}`,`추정 종소세 ${I}%: ${won(-est)}`,`세후 순수익: ${won(post)}`)}
+  $('msg').textContent=L.join('\n');
+  R0={total,vat,p,pool,inT,loc,tax,net,netAll:net*n,taxAll:tax*n,fee,kit,ad,pre,est,post};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify([ids.map(i=>$(i).value),rad.map(i=>$(i).checked),cur]))}catch(e){}}
+$('date').value=today;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){ids.forEach((i,k)=>{if(i!=='date'||s[2])$(i).value=s[0][k]??def[i]});cur=s[2]||'';rad.forEach((i,k)=>$(i).checked=s[1][k])}}catch(e){}
+document.addEventListener('input',e=>{if(e.target.classList.contains('m'))comma(e.target);calc();save()});
+document.addEventListener('click',e=>{const r=e.target.dataset?.r;if(r){$('ratio').value=r;$('ratio').dispatchEvent(new Event('input',{bubbles:true}))}});
+$('reset').onclick=()=>{cur='';mark();ids.forEach(i=>$(i).value=def[i]);$('vatEx').checked=$('toA').checked=true;calc();save()};
+$('copy').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText($('msg').textContent)}catch(e){ok=0;getSelection().selectAllChildren($('msg'))}
+  $('copyT').textContent=ok?'복사했어요':'글을 선택했어요. 길게 눌러 복사해 주세요';setTimeout(()=>$('copyT').textContent='복사하기',2500)};
+new IntersectionObserver(e=>$('dock').toggleAttribute('data-off',e[0].isIntersecting)).observe($('hero'));
+calc();
+
+/* ── 히스토리 (로그인한 관리자만, 서버에 저장) ── */
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+async function api(path,method='GET',data){
+  let r;try{r=await fetch('/api/pay'+path,{method,headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):undefined})}catch(e){throw Error('인터넷 연결을 확인해 주세요.')}
+  if(r.status===401){save();location.href='/admin/login.html?next='+encodeURIComponent('/pay');throw Error('로그인이 끝났어요. 다시 로그인해 주세요.')}
+  const o=await r.json().catch(()=>({}));if(!r.ok)throw Error(o.error||'처리하지 못했어요. 잠시 뒤 다시 해 주세요.');return o}
+const day=d=>d.split('-').map(Number).join('.');
+const shown=()=>{const q=$('hq').value.trim().toLowerCase(),m=$('hm').value;return items.filter(x=>(!q||x.name.toLowerCase().includes(q))&&(!m||x.date.startsWith(m)))};
+function mark(){const on=items.find(x=>x.id===cur);$('saveT').textContent=on?'수정한 내용 저장':'히스토리에 저장';$('saveNew').hidden=!on;if(!on)$('saveNote').textContent='';else $('saveNote').textContent=`"${on.name}" 정산을 열어 둔 상태예요.`}
+function months(){const v=$('hm').value,ms=[...new Set(items.map(x=>x.date.slice(0,7)))].sort().reverse(),ys=[...new Set(ms.map(m=>m.slice(0,4)))];
+  $('hm').replaceChildren(new Option('전체 기간',''),...ys.flatMap(y=>[new Option(y+'년 전체',y+'-'),...ms.filter(m=>m.startsWith(y)).map(m=>new Option(y+'년 '+ +m.slice(5)+'월',m))]));$('hm').value=v;if($('hm').selectedIndex<0)$('hm').value=''}
+function list(){
+  items.sort((a,b)=>b.date.localeCompare(a.date)||b.at.localeCompare(a.at));months();const L=shown(),sum=k=>won(L.reduce((t,x)=>t+x.out[k],0));
+  $('hN').textContent=items.length||'';$('sN').textContent=L.length+'건';$('sA').textContent=sum('netAll');$('sP').textContent=sum('pre');$('sU').textContent=sum('post');
+  $('hEmpty').textContent=items.length?(L.length?'':'찾는 행사가 없어요. 이름이나 지급 월을 바꿔 보세요.'):'아직 저장한 정산이 없어요. 계산한 뒤 "히스토리에 저장"을 누르면 여기에 쌓여요.';
+  $('hl').replaceChildren(...L.map(x=>{
+    const li=el('li',x.id===cur?'on':'');li.append(el('h3','',x.name),el('p','m',`${day(x.date)} 지급 · 작가 ${x.input.cnt}명 · ${x.input.ratio}%${x.token?' · 공유 중':''}`));
+    for(const[a,k]of[['작가 합계 실수령','netAll'],['우리 세후 순수익','post']]){const d=el('div','a');d.append(el('span','',a),el('span','n',won(x.out[k])));li.append(d)}
+    const b=el('div','b');[['열기','open',''],['공유','share',''],['삭제','del','d']].forEach(([t,a,c])=>{const k=el('button',c,t);k.type='button';k.dataset.a=a;k.dataset.id=x.id;k.setAttribute('aria-label',`${x.name} ${t}`);b.append(k)});li.append(b);
+    if(openShare===x.id&&x.token){const s=el('div','sh'),u=location.origin+'/p/'+x.token,i=el('input');i.readOnly=true;i.value=u;i.setAttribute('aria-label','작가용 공유 주소');
+      s.append(el('p','','이 주소를 아는 사람만 볼 수 있어요. 작가 1인 정산만 보이고, 매출과 우리 수익은 보이지 않아요.'),i);
+      const c=el('div','b');[['주소 복사','copy','y'],['미리 보기','view',''],['공유 끄기','off','d']].forEach(([t,a,z])=>{const k=el('button',z,t);k.type='button';k.dataset.a=a;k.dataset.id=x.id;c.append(k)});s.append(c);li.append(s)}
+    return li}))}
+const put=x=>{items=items.filter(i=>i.id!==x.id).concat(x)};
+async function store(asNew){
+  $('hErr').textContent='';const name=$('name').value.trim();
+  if(!R0){$('err').scrollIntoView({block:'center'});return}
+  if(!name){$('err').textContent='행사명을 넣으면 저장할 수 있어요.';$('name').focus();return}
+  const input=Object.fromEntries(['ratio','cnt','rev','kq','kp','kc','ad','it'].map(k=>[k,num(k)]));input.cnt=Math.floor(input.cnt);input.vat=$('vatIn').checked?'in':'ex';
+  $('save').disabled=$('saveNew').disabled=true;
+  try{const{item}=await api('','POST',{id:asNew?'':cur,name,date:$('date').value,input,out:R0});put(item);cur=item.id;save();mark();list();$('saveNote').textContent=`"${item.name}" 정산을 저장했어요.`}
+  catch(e){$('saveNote').textContent=e.message;if(/삭제된/.test(e.message)){cur='';mark();$('saveNote').textContent=e.message}}
+  $('save').disabled=$('saveNew').disabled=false}
+$('save').onclick=()=>store(false);$('saveNew').onclick=()=>store(true);
+$('goHist').onclick=()=>$('hist').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+for(const i of['hq','hm'])$(i).addEventListener('input',list);
+$('hl').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const x=items.find(i=>i.id===b.dataset.id),a=b.dataset.a;if(!x)return;$('hErr').textContent='';
+  try{
+    if(a==='open'){const f=n=>Number(n).toLocaleString('ko-KR');for(const k of['rev','kq','kp','kc','ad'])$(k).value=f(x.input[k]);for(const k of['ratio','cnt','it'])$(k).value=x.input[k];$('name').value=x.name;$('date').value=x.date;$(x.input.vat==='in'?'vatIn':'vatEx').checked=true;cur=x.id;calc();save();mark();list();scrollTo({top:0})}
+    if(a==='share'){if(openShare===x.id){openShare='';return list()}if(!x.token)put((await api('/share','POST',{id:x.id,on:true})).item);openShare=x.id;list()}
+    if(a==='copy'){const i=b.closest('.sh').querySelector('input');try{await navigator.clipboard.writeText(i.value);b.textContent='복사했어요'}catch(_){i.focus();i.select();b.textContent='길게 눌러 복사'}setTimeout(()=>b.textContent='주소 복사',2000)}
+    if(a==='view')open('/p/'+x.token,'_blank','noopener');
+    if(a==='off'){put((await api('/share','POST',{id:x.id,on:false})).item);openShare='';list()}
+    if(a==='del'){if(!('sure'in b.dataset)){b.dataset.sure='';b.textContent='정말 삭제';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='삭제'}},4000);return}
+      await api('?id='+encodeURIComponent(x.id),'DELETE');items=items.filter(i=>i.id!==x.id);if(cur===x.id){cur='';save()}mark();list()}
+  }catch(err){$('hErr').textContent=err.message}};
+/* 엑셀: 지금 보이는 목록(찾기·지급 월 적용)을 그대로 내려받기 */
+const lib=()=>window.ExcelJS?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';t.integrity='sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz';t.crossOrigin='anonymous';t.onload=ok;t.onerror=()=>{t.remove();no(Error('엑셀 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'))};document.head.append(t)});
+$('xl').onclick=async()=>{
+  const L=shown().slice().sort((a,b)=>a.date.localeCompare(b.date));$('hErr').textContent='';if(!L.length){$('hErr').textContent='다운로드할 정산이 없어요.';return}
+  $('xl').disabled=true;$('xlT').textContent='만드는 중이에요';
+  try{await lib();const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('행사 정산',{views:[{state:'frozen',xSplit:2,ySplit:1}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    const W='#,##0;[Red]-#,##0',C=[['지급일',12,x=>new Date(x.date+'T00:00:00Z'),'yyyy-mm-dd'],['행사명',28,x=>x.name],['공급가 매출',14,x=>x.out.total,W,1],['부가세',12,x=>x.out.vat,W,1],['부가세 구분',12,x=>x.input.vat==='in'?'포함':'별도'],['작가 비율',10,x=>x.input.ratio/100,'0.##%'],['작가 인원',10,x=>x.input.cnt,'0'],['1인 세전',13,x=>x.out.pool,W],['원천세율',10,x=>x.out.p*.011,'0.0%'],['1인 원천세',12,x=>x.out.tax,W],['1인 실수령',13,x=>x.out.net,W],['작가 합계 실수령',17,x=>x.out.netAll,W,1],['원천세 납부 합계',17,x=>x.out.taxAll,W,1],['운영 수수료',14,x=>x.out.fee,W,1],['키트 차익',12,x=>x.out.kit,W,1],['광고비',12,x=>x.out.ad,W,1],['세전 순수익',14,x=>x.out.pre,W,1],['추정 종소세',13,x=>x.out.est,W,1],['세후 순수익',14,x=>x.out.post,W,1]];
+    ws.columns=C.map(([header,width,,numFmt])=>({header,width,style:numFmt?{numFmt}:{}}));L.forEach(x=>ws.addRow(C.map(c=>c[2](x))));
+    const n=L.length+1,t=ws.addRow(['합계']);C.forEach((c,i)=>{if(c[4]){const l=ws.getColumn(i+1).letter;t.getCell(i+1).value={formula:`SUM(${l}2:${l}${n})`,result:L.reduce((s,x)=>s+c[2](x),0)}}});
+    ws.eachRow((row,k)=>row.eachCell({includeEmpty:true},c=>{c.font={name:'맑은 고딕',size:11,bold:k===1||k===n+1};c.border={bottom:{style:'thin',color:{argb:'FFD5D8DC'}}};if(k===1||k===n+1)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:k===1?'FFFFC800':'FFF2F3F5'}};if(k===1)c.alignment={horizontal:'center',vertical:'middle'}}));
+    ws.getRow(1).height=24;ws.autoFilter={from:{row:1,column:1},to:{row:n,column:C.length}};
+    const a=document.createElement('a'),u=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    a.href=u;a.download=`아이유엑스아트_행사정산_${$('hm').value.replace(/-$/,'')||'전체'}_${today}.xlsx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)
+  }catch(e){$('hErr').textContent=e.message||'엑셀을 만들지 못했어요.'}
+  $('xl').disabled=false;$('xlT').textContent='엑셀로 다운로드'};
+api('').then(o=>{items=o.items;if(cur&&!items.some(x=>x.id===cur)){cur='';save()}mark();list()}).catch(e=>{$('hEmpty').textContent='';$('hErr').textContent=e.message});
+}
+</script>
+</body>
+</html>

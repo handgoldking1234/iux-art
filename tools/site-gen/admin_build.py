@@ -15,6 +15,7 @@ NAV = [
   ('photos', 'photos.html', 'image', '현장 후기', 'photos'),
   ('reports', 'reports.html', 'file-text', '결과 리포트', 'reports'),
   ('settlement', 'settlement.html', 'wallet', '정산', 'settle'),
+  ('pay', '/pay', 'calculator', '정산 계산기', ''),
   ('stats', 'stats.html', 'bar-chart-3', '통계', None),
   ('settings', 'settings.html', 'settings', '운영 설정', None),
 ]
