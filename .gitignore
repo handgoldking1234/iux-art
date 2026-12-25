@@ -7,3 +7,4 @@ node_modules
 public/uploads
 tsconfig.tsbuildinfo
 .env.move
+__pycache__/
