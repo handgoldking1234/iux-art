@@ -1,7 +1,7 @@
 """IUX ART 공개 단가 (작가 1명 기준 시작가) · 묶음 패키지"""
 TIER = {
-    'caricature': 'C', 'facepainting': 'C', 'calligraphy': 'C',
-    'tarot': 'D', 'balloon': 'D', 'handcare': 'A', 'henna': 'A', 'palm': 'A',
+    'caricature': 'C', 'facepainting': 'C', 'calligraphy': 'C', 'handcare': 'C',
+    'tarot': 'D', 'balloon': 'D', 'henna': 'A', 'palm': 'A',
     'hyukpil': 'B',
 }
 PRICE = {'C': (250000, 350000), 'D': (300000, 400000), 'A': (300000, 450000), 'B': (500000, 750000)}  # (서울 4시간, 6시간)
