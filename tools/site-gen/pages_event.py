@@ -183,12 +183,7 @@ def build_event(key):
   <div class="cb-grid">{cards}</div>
 </div></section>
 '''
-    opts = ''.join(f'<div class="opt-card rv d{min(i,3)}"><i data-lucide="{ic}"></i><h3>{t}</h3><p>{d}</p><b>{p}</b></div>' for i, (ic, t, d, p) in enumerate(e['opts']))
-    body += f'''<section class="sec-sm"><div class="wrap">
-  <div class="sec-head rv"><div><h2 class="sec-title">추가 옵션</h2><p>행사 만족도를 높여 주는 인기 옵션이에요.</p></div></div>
-  <div class="opts">{opts}</div>
-</div></section>
-'''
+    # 추가 옵션 구역은 뺌 (2026-12-25)
     all_img = all(len(x) > 3 for x in e['gal'])
     def tile(x):
         g, ic, t = x[:3]
