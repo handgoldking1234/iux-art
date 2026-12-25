@@ -135,7 +135,7 @@ td.n{white-space:nowrap;color:var(--ink2)}
 <script>
 (function(){
   var ORIGIN = location.origin.indexOf('http') === 0 ? location.origin : 'https://art.iux.kr';
-  var DATA = 'data/';
+  var DATA = '/blog-desk/data/'; /* 주소 끝에 / 가 없어도(…/blog-desk) 원고를 찾도록 절대 경로 */
   var days = [], cache = {}, current = null;
   var DONE_KEY = 'iux-blog-desk-done';
   function getDone(){ try { return JSON.parse(localStorage.getItem(DONE_KEY) || '{}'); } catch(e){ return {}; } }
