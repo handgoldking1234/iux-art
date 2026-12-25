@@ -316,6 +316,7 @@ var IUX = (function () {
 
   return {
     get db() { return db; }, save: save, reset: reset,
+    PHONE: '010-6601-6143', get phone() { return (db && db.settings && db.settings.phone) || '010-6601-6143'; }, /* 대표 전화: 설정에서 바꾼 값 */
     today: today, stamp: stamp, toDate: toDate, days: days, md: md, period: period, age: age, years: years,
     skill: skill, jobSkills: jobSkills, skillsText: skillsText, unitPrice: unitPrice, quoteFee: quoteFee, artistPay: artistPay, artist: artist, job: job, won: won, man: man, esc: esc,
     history: history, selectedJobs: selectedJobs, streak: streak, isRest: isRest, count: count,

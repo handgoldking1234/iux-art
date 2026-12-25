@@ -9,7 +9,7 @@ from PIL import Image
 
 SITE = 'https://art.iux.kr'
 NAME = 'IUX ART'
-PHONE = '010-9033-1491'
+PHONE = '010-6601-6143'
 EMAIL = 'art@iux.kr'
 VERIFY = {  # 서치어드바이저·서치콘솔에서 받은 코드 (content 값만)
     'naver-site-verification': '93b6fab707a96f821a35705610b26b8b7d1ace32',
@@ -78,7 +78,7 @@ def org_ld():
     return {
         '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': SITE + '/#org',
         'name': NAME, 'alternateName': '아이유엑스 아트', 'url': SITE + '/', 'image': SITE + '/images/og.jpg',
-        'telephone': PHONE, 'email': EMAIL, 'priceRange': '₩300,000~', 'legalName': '다마유', 'taxID': '424-41-01509',
+        'telephone': PHONE, 'email': EMAIL, 'priceRange': '₩250,000~', 'legalName': '다마유', 'taxID': '424-41-01509',
         'address': {'@type': 'PostalAddress', 'addressCountry': 'KR', 'addressRegion': '경기도', 'addressLocality': '과천시', 'streetAddress': '과천대로8길 65'},
         'areaServed': {'@type': 'Country', 'name': '대한민국'},
         'description': META['index.html'][1],

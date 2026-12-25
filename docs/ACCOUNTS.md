@@ -98,7 +98,7 @@ IUX ART와 studio.iux.kr이 쓰는 외부 계정을 모두 적어 둔 표입니�
 - `tools/site-gen/seo.py`: `PHONE`, `EMAIL`
 - 메일 전단지: `mail/2026-winter.html`
 
-지금 값은 010-9033-1491, art@iux.kr입니다.
+지금 값은 010-6601-6143, art@iux.kr입니다.
 
 ## 정산 계산기 (/pay)
 - `/pay` 는 관리자 로그인한 사람만 볼 수 있어요. 저장한 정산은 `iuxart.docs` 의 `coll='paycalc'` 에 쌓여요 (새 표 없음).

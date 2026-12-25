@@ -4,6 +4,7 @@ import { q, tx } from '@/lib/db';
 import { loadState, writeState } from '@/lib/state';
 import { layout, sendMail } from '@/lib/mail';
 import { token } from '@/lib/crypto';
+import { notifyEmails } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -56,10 +57,15 @@ export const POST = handler(null, async (req) => {
   }
 
   // studio 문의함(IUX Cloud)에 들어갔으면 알림 메일은 IUX Cloud가 이미 보냄 → 중복 발송 안 함
-  if (process.env.ADMIN_EMAIL && b.cloud !== true) {
+  /* 함께 받을 메일(관리자 > 운영 설정)은 studio 문의함으로 들어간 문의도 항상 받음 */
+  const admin = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
+  const to = [...(admin && b.cloud !== true ? [admin] : []), ...(await notifyEmails()).filter((m) => m !== admin || b.cloud === true)];
+  if (to.length) {
     const site = (process.env.SITE_URL || '').replace(/\/$/, '');
     const lines = Object.entries(d).filter(([k]) => !/agree/.test(k)).map(([k, v]) => `${k}: ${s1(v, 500)}`);
-    await sendMail(process.env.ADMIN_EMAIL, `[IUX ART] ${kind} · ${s1(d.org || d.name || d.qw_title || '', 40)}`, layout(`새 ${kind}`, lines, quoteId ? { href: `${site}/admin/schedule.html`, label: '스케줄에서 확인하기' } : undefined)).catch(() => {});
+    const subject = `[IUX ART] ${kind} · ${s1(d.org || d.name || d.qw_title || '', 40)}`;
+    const html = layout(`새 ${kind}`, lines, quoteId ? { href: `${site}/admin/schedule.html`, label: '스케줄에서 확인하기' } : undefined);
+    for (const m of Array.from(new Set(to))) await sendMail(m, subject, html).catch(() => {});
   }
   return json({ ok: true });
 });

@@ -76,7 +76,7 @@ EVENTS = {
     ("", "", "행사 부스 현장", "cl-eun-event", "행사장 부스에서 완성한 캘리그라피 카드를 들어 보이는 작가"), ("", "", "가족 문구 캘리", "work-family-01", "가족 문구를 넣은 가족 캐리커처")],
    faq=[("원하는 문구로 써 줄 수 있나요?", "네. 행사 슬로건이나 감사 문구를 미리 알려주시면 작가가 문구별로 서체를 정해 갑니다. 현장에서 손님이 원하는 문구도 써 드려요."),
         ("영문이나 한자도 가능한가요?", "영문 캘리그라피와 한자 서예가 가능한 작가가 따로 있습니다. 문의하실 때 함께 알려주세요."),
-        ("먹물이 옷에 묻을 걱정은 없나요?", "현장에서는 빠르게 마르는 붓펜과 안료 마커를 사용하고, 먹물은 퍼포먼스에서만 사용합니다."),
+        ("먹물이 옷에 묻을 걱정은 없나요?", "현장에서는 빠르게 마르는 붓펜과 안료 마커를 사용하고, 먹물 사용은 없습니다."),
         ("답례품을 미리 받아볼 수 있나요?", "행사 문구가 들어간 엽서를 미리 제작해 택배로 보내드리는 사전 제작도 가능합니다.")],
    extra=None),
  'facepainting': dict(
@@ -157,9 +157,9 @@ def build_event(key):
 </div></section>
 '''
     body += f'''<section class="sec-sm soft" id="plans"><div class="wrap">
-  <div class="sec-head rv"><div><h2 class="sec-title">{e['name']} 구성·요금</h2><p>{e.get('plans_sub', '4시간·6시간 기준이며, 두 프로그램을 묶으면 부스 하나로 더 풍성하게 운영할 수 있어요.')}</p></div><a href="quote.html" class="more">맞춤 견적 받기 <i data-lucide="arrow-right"></i></a></div>
+  <div class="sec-head rv"><div><h2 class="sec-title">{e['name']} 구성·요금</h2><p>{e.get('plans_sub', '<b>서울 4시간 기준 / VAT 별도</b> · 두 프로그램을 묶으면 부스 하나로 더 풍성하게 운영할 수 있어요.')}</p></div><a href="quote.html" class="more">맞춤 견적 받기 <i data-lucide="arrow-right"></i></a></div>
   <div class="plans">{plans_html(e['plans'])}</div>
-  <p class="note">{e.get('plans_note', '작가 1명 기준 시작가 · 수도권 기준 · 재료비 포함 · VAT 별도 · 지방 출장은 교통비가 추가됩니다. 인원·장소·옵션에 따라 달라질 수 있어요.')}</p>
+  <p class="note">{e.get('plans_note', '작가 1명 · 서울 4시간 기준 시작가 · 재료비 포함 · VAT 별도 · 경기·인천 및 지방은 일정에 따라 별도 견적이에요. 인원·옵션에 따라 달라질 수 있어요.')}</p>
 </div></section>
 '''
     if key in COLLAB:
@@ -183,12 +183,7 @@ def build_event(key):
   <div class="cb-grid">{cards}</div>
 </div></section>
 '''
-    opts = ''.join(f'<div class="opt-card rv d{min(i,3)}"><i data-lucide="{ic}"></i><h3>{t}</h3><p>{d}</p><b>{p}</b></div>' for i, (ic, t, d, p) in enumerate(e['opts']))
-    body += f'''<section class="sec-sm"><div class="wrap">
-  <div class="sec-head rv"><div><h2 class="sec-title">추가 옵션</h2><p>행사 만족도를 높여 주는 인기 옵션이에요.</p></div></div>
-  <div class="opts">{opts}</div>
-</div></section>
-'''
+    # 추가 옵션 구역은 뺌 (2026-12-25)
     all_img = all(len(x) > 3 for x in e['gal'])
     def tile(x):
         g, ic, t = x[:3]
@@ -246,7 +241,7 @@ def price_block():
     bs = ''.join(f'''<a class="pr-b rv" href="quote.html#p-{a}"><span class="pr-tag">2개 묶음</span><h3>{nm}</h3><p>{d}</p><div class="pr-p sm"><div><span>4시간</span><b>{won(p4)}<small>원~</small></b></div><div><span>6시간</span><b>{won(p6)}<small>원~</small></b></div></div>{'<p class="pr-note">포인트(흑백) 기준 · 컬러 +10만원</p>' if 'caricature' in (a, b) else ''}</a>''' for a, b, nm, d, p4, p6 in BUNDLES)
     return f'''<section class="sec-sm soft" id="price"><div class="wrap">
   <div class="sec-head rv"><div><h2 class="sec-title">요금 안내</h2><p>작가 1명 기준 시작가예요. 한 분당 케어·작업 1~2분, <b>4시간에 100명 이상</b> 진행할 수 있어요.</p></div><a href="quote.html" class="more">맞춤 견적 받기 <i data-lucide="arrow-right"></i></a></div>
-  <div class="pr-tiers">{tier_row('A', '드로잉·뷰티·운세')}{tier_row('B', '퍼포먼스·전통')}</div>
+  <div class="pr-tiers">{tier_row('C', '드로잉·글씨')}{tier_row('A', '뷰티·운세·풍선')}{tier_row('B', '전통')}</div>
   <div class="pr-cari rv"><div><p class="pr-k">캐리커처</p><h3>포인트(흑백)와 컬러 중 고르세요</h3><p>A5 · A4 사이즈는 같은 가격이에요.</p></div>
     <div class="pr-p"><div><span>포인트(흑백) 4시간 · 6시간</span><b>{won(CARI['point'][0])}<small>원~</small></b><em>{won(CARI['point'][1])}원~</em></div><div class="hl"><span>컬러 4시간 · 6시간</span><b>{won(CARI['color'][0])}<small>원~</small></b><em>{won(CARI['color'][1])}원~</em></div></div></div>
 <div class="pr-cari rv"><div><p class="pr-k">캘리그라피 특별 구성</p><h3>캔버스 캘리그라피 · 초크아트</h3><p>브랜드 행사 웰컴보드와 문구 선물로 인기예요.</p></div>
@@ -255,7 +250,7 @@ def price_block():
     <div class="pr-p"><div class="hl"><span>4시간 · 6시간 (작가 1명)</span><b>450,000<small>원~</small></b><em>6시간 675,000원~ · 재료비·수량 협의</em></div></div></div>
     <h3 class="pr-h rv">두 프로그램을 함께하면 더 풍성해요</h3>
   <div class="pr-bundles">{bs}</div>
-  <p class="note">수도권 기준 · 재료비 포함 · VAT 별도 · 지방 출장은 교통비가 추가됩니다. 인원·장소·옵션에 따라 달라질 수 있어요.</p>
+  <p class="note">서울 4시간 기준 · 재료비 포함 · VAT 별도 · 경기·인천 및 지방은 일정에 따라 별도 견적이에요. 인원·옵션에 따라 달라질 수 있어요.</p>
 </div></section>
 '''
 
