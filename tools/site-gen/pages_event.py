@@ -246,7 +246,7 @@ def price_block():
     bs = ''.join(f'''<a class="pr-b rv" href="quote.html#p-{a}"><span class="pr-tag">2개 묶음</span><h3>{nm}</h3><p>{d}</p><div class="pr-p sm"><div><span>4시간</span><b>{won(p4)}<small>원~</small></b></div><div><span>6시간</span><b>{won(p6)}<small>원~</small></b></div></div>{'<p class="pr-note">포인트(흑백) 기준 · 컬러 +10만원</p>' if 'caricature' in (a, b) else ''}</a>''' for a, b, nm, d, p4, p6 in BUNDLES)
     return f'''<section class="sec-sm soft" id="price"><div class="wrap">
   <div class="sec-head rv"><div><h2 class="sec-title">요금 안내</h2><p>작가 1명 기준 시작가예요. 한 분당 케어·작업 1~2분, <b>4시간에 100명 이상</b> 진행할 수 있어요.</p></div><a href="quote.html" class="more">맞춤 견적 받기 <i data-lucide="arrow-right"></i></a></div>
-  <div class="pr-tiers">{tier_row('A', '드로잉·뷰티·운세')}{tier_row('B', '퍼포먼스·전통')}</div>
+  <div class="pr-tiers">{tier_row('C', '드로잉·글씨')}{tier_row('A', '뷰티·운세·풍선')}{tier_row('B', '전통')}</div>
   <div class="pr-cari rv"><div><p class="pr-k">캐리커처</p><h3>포인트(흑백)와 컬러 중 고르세요</h3><p>A5 · A4 사이즈는 같은 가격이에요.</p></div>
     <div class="pr-p"><div><span>포인트(흑백) 4시간 · 6시간</span><b>{won(CARI['point'][0])}<small>원~</small></b><em>{won(CARI['point'][1])}원~</em></div><div class="hl"><span>컬러 4시간 · 6시간</span><b>{won(CARI['color'][0])}<small>원~</small></b><em>{won(CARI['color'][1])}원~</em></div></div></div>
 <div class="pr-cari rv"><div><p class="pr-k">캘리그라피 특별 구성</p><h3>캔버스 캘리그라피 · 초크아트</h3><p>브랜드 행사 웰컴보드와 문구 선물로 인기예요.</p></div>
