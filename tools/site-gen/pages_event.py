@@ -157,7 +157,7 @@ def build_event(key):
 </div></section>
 '''
     body += f'''<section class="sec-sm soft" id="plans"><div class="wrap">
-  <div class="sec-head rv"><div><h2 class="sec-title">{e['name']} 구성·요금</h2><p>{e.get('plans_sub', '서울 4시간 기준 가격이에요. 6시간은 4시간의 1.5배이고, 두 프로그램을 묶으면 부스 하나로 더 풍성하게 운영할 수 있어요.')}</p></div><a href="quote.html" class="more">맞춤 견적 받기 <i data-lucide="arrow-right"></i></a></div>
+  <div class="sec-head rv"><div><h2 class="sec-title">{e['name']} 구성·요금</h2><p>{e.get('plans_sub', '서울 4시간 기준 가격이에요. 두 프로그램을 묶으면 부스 하나로 더 풍성하게 운영할 수 있어요.')}</p></div><a href="quote.html" class="more">맞춤 견적 받기 <i data-lucide="arrow-right"></i></a></div>
   <div class="plans">{plans_html(e['plans'])}</div>
   <p class="note">{e.get('plans_note', '작가 1명 · 서울 4시간 기준 시작가 · 재료비 포함 · VAT 별도 · 경기·인천 및 지방은 일정에 따라 별도 견적이에요. 인원·옵션에 따라 달라질 수 있어요.')}</p>
 </div></section>
