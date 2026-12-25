@@ -13,3 +13,17 @@ export async function sitePhone(): Promise<string> {
     return cleanPhone(s?.phone) || DEFAULT_PHONE;
   } catch { return DEFAULT_PHONE; }
 }
+
+/* 문의 알림을 함께 받을 메일 (관리자 > 운영 설정). 쉼표로 여러 개, 최대 5개 */
+const MAIL_OK = /^[^\s@,;<>"']+@[^\s@,;<>"']+\.[a-z]{2,}$/i;
+export const cleanEmails = (v: any): string[] =>
+  Array.from(new Set((Array.isArray(v) ? v : String(v ?? '').split(/[,;\s]+/)).map((x: any) => String(x).trim().toLowerCase()).filter((x: string) => MAIL_OK.test(x) && x.length <= 120))).slice(0, 5);
+
+export async function notifyEmails(): Promise<string[]> {
+  try {
+    const rows = await q<{ data: any }>(`select data from iuxart.docs where coll = 'meta' and id = 'settings'`);
+    const d = rows[0]?.data;
+    const s = typeof d === 'string' ? JSON.parse(d) : d;
+    return cleanEmails(s?.notifyEmails);
+  } catch { return []; }
+}

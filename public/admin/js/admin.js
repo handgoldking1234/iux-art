@@ -934,6 +934,7 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
     $('#s_k').checked = s.channels.kakao; $('#s_e').checked = s.channels.email; $('#s_auto').checked = s.autoNotice; if ($('#s_live')) $('#s_live').checked = s.sendLive === true;
     $('#s_sh').value = s.share || 70;
     if ($('#s_phone')) $('#s_phone').value = s.phone || I.PHONE;
+    if ($('#s_mails')) $('#s_mails').value = (s.notifyEmails || []).join(', ');
     $('#rateBody').innerHTML = db().skills.map(function (k, i) {
       var cnt = db().artists.filter(function (a) { return a.status === 'active' && a.skills.some(function (x) { return x.k === k.k; }); }).length;
       var inp = function (f) { return '<input class="inp num" style="width:110px;text-align:right" type="number" step="5000" min="0" data-p="' + i + ':' + f + '" value="' + k[f] + '" aria-label="' + k.n + ' ' + (f === 'p4' ? '4시간' : '6시간') + ' 단가">'; };
@@ -952,6 +953,7 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
       s.defaultMode = $('input[name=s_mode]:checked').value; s.channels = { kakao: $('#s_k').checked, email: $('#s_e').checked }; s.autoNotice = $('#s_auto').checked; if ($('#s_live')) s.sendLive = $('#s_live').checked;
       s.share = Math.min(100, Math.max(0, +$('#s_sh').value || 70));
       if ($('#s_phone')) { var ph = $('#s_phone').value.trim(); if (ph && !/^[0-9+][0-9\- ]{6,18}[0-9]$/.test(ph)) { I.toast('전화번호는 숫자와 - 만 넣어 주세요. 예: 010-1234-5678'); $('#s_phone').focus(); return; } s.phone = ph || I.PHONE; }
+      if ($('#s_mails')) { var ms = $('#s_mails').value.split(/[,;\s]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean), badM = ms.filter(function (x) { return !/^[^\s@,;<>"']+@[^\s@,;<>"']+\.[a-z]{2,}$/i.test(x); }); if (badM.length || ms.length > 5) { I.toast(badM.length ? '메일 주소를 확인해 주세요: ' + badM[0] : '메일은 5개까지 넣을 수 있어요.'); $('#s_mails').focus(); return; } s.notifyEmails = ms.filter(function (x, i) { return ms.indexOf(x) === i; }); }
       $$('[data-p]').forEach(function (inp) { var q = inp.dataset.p.split(':'); db().skills[+q[0]][q[1]] = +inp.value || 0; });
       I.save(); sideCounts(); settings(); I.toast('운영 설정을 저장했어요.');
     };
