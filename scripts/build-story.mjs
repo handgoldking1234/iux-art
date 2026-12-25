@@ -148,7 +148,7 @@ posts.forEach((p, i) => {
 <section class="sec-sm"><div class="wrap"><article class="st-wrap st-body">
 ${body(p)}
 <div class="st-tags">${(p.tags || []).map(t => `<span>#${esc(t)}</span>`).join('')}</div>
-<div class="st-cta"><h3>우리 행사에도 라이브 아트 부스를</h3><p>체험행사·캐리커처·페이스페인팅 등 14가지 체험을 전국 어디든 찾아갑니다. 일정과 인원에 맞춰 맞춤 견적을 안내해 드려요.</p><a class="btn btn-sm" style="background:var(--brand);color:#121212" href="/quote.html">견적 문의하기</a><a class="btn btn-sm" style="background:#2a2a2a;color:#fff" href="tel:010-6601-6143">010-6601-6143</a></div>
+<div class="st-cta"><h3>우리 행사에도 라이브 아트 부스를</h3><p>체험행사·캐리커처·페이스페인팅 등 14가지 프로그램으로 전국 어디든 찾아갑니다. 일정과 인원에 맞춰 맞춤 견적을 안내해 드려요.</p><a class="btn btn-sm" style="background:var(--brand);color:#121212" href="/quote.html">견적 문의하기</a><a class="btn btn-sm" style="background:#2a2a2a;color:#fff" href="tel:010-6601-6143">010-6601-6143</a></div>
 ${p.sources && p.sources.length ? `<div class="st-src">참고한 공식 안내: ${p.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.title)}</a>`).join(' · ')}<br>행사 일정과 운영 내용은 주최 측 사정으로 바뀔 수 있으니 방문 전 공식 안내를 확인해 주세요.</div>` : ''}
 <nav class="st-nav">${older ? `<a href="/story/${older.id}.html">← ${esc(older.title.slice(0, 28))}…</a>` : '<span></span>'}${newer ? `<a href="/story/${newer.id}.html">${esc(newer.title.slice(0, 28))}… →</a>` : ''}</nav>
 </article></div></section>
