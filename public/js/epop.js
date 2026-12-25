@@ -7,7 +7,7 @@
   if (st('epopHide') === today || document.getElementById('epop')) return;
   if (!document.querySelector('link[href$="css/epop.css"]')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/epop.css'; document.head.appendChild(l); }
   var row = function (n, href, t, sub, price, extra, was) {
-    return '<a class="epop-row' + (extra ? ' best' : '') + '" href="' + href + '"><span class="epop-no">' + n + '</span><span class="epop-tx">' + (/\(2h\)/.test(t) ? '<span class="epop-top">총 4시간</span>' : '') + '<span class="epop-t">' + t + '</span><span class="epop-s" style="display:block">' + sub + '</span></span><span class="epop-p">' + (extra || (was ? '<s><i>정가 </i>' + was + '만원</s>' : '')) + price + '<span>만원</span><em>+ 체험키트비 별도</em><small class="epop-kit">1인 1,500원~</small></span></a>';
+    return '<a class="epop-row' + (extra ? ' best' : '') + '" href="' + href + '"><span class="epop-no">' + n + '</span><span class="epop-tx">' + (/\(2h\)/.test(t) ? '<span class="epop-top">총 4시간</span>' : '') + '<span class="epop-t">' + t + '</span><span class="epop-s" style="display:block">' + sub + '</span></span><span class="epop-p">' + (extra || (was ? '<s><i>정상가 </i>' + was + '만원</s>' : '')) + price + '<span>만원</span><em>+ 체험키트비 별도</em><small class="epop-kit">1인 1,500원~</small></span></a>';
   };
   var w = document.createElement('div');
   w.innerHTML = '<div class="epop" id="epop" role="dialog" aria-modal="true" aria-labelledby="epopT" hidden><div class="epop-card">' +
@@ -22,7 +22,7 @@
     row(1, '/quote.html#p-kit', '체험 행사 단독 <small>4시간</small>', '전담 매니저 2인 · <span style="white-space:nowrap">키트 기획·제작부터 현장 운영까지</span>', 42, '', 50) +
     row(2, '/quote.html#p-caricature-kit', '캐리커처<small class="h">(2h)</small> + 체험 행사<small class="h">(2h)</small>', '작가 2인 투입 · 2시간씩 순차 진행', 54, '', 60) +
     row(3, '/quote.html#p-facepainting-kit', '페이스페인팅<small class="h">(2h)</small> + 체험 행사<small class="h">(2h)</small>', '작가 2인 투입 · 2시간씩 순차 진행', 54, '', 60) +
-    row(4, '/quote.html#p-caricature-kit', '4시간 동안 동시 진행 패키지', '총 4인 투입 · 4시간 동안 동시 운영 (작가 2인 + 전담 매니저 2인)', 80, '<s>정가 100만원</s><b class="sale">할인!</b>') +
+    row(4, '/quote.html#p-caricature-kit', '4시간 동안 동시 진행 패키지', '총 4인 투입 · 4시간 동안 동시 운영 (작가 2인 + 전담 매니저 2인)', 80, '<s>정상가 100만원</s><b class="sale">할인!</b>') +
     '<a class="epop-more" href="/quote.html#p-kit"><b>찾는 체험이 없나요?</b> 행사 컨셉 상담 후 딱 맞는 키트를 찾아 드려요<i>›</i></a>' +
     '</div><div class="epop-btns"><a class="epop-b1" href="/kit.html">체험 둘러보기</a><a class="epop-b2" href="/quote.html#p-kit">2027 사전 예약 문의</a></div>' +
     '<div class="epop-ft"><button type="button" data-eday>오늘 하루 보지 않기</button><button type="button" data-ex>닫기</button></div></div>' +
