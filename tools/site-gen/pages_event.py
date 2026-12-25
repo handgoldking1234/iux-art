@@ -157,9 +157,9 @@ def build_event(key):
 </div></section>
 '''
     body += f'''<section class="sec-sm soft" id="plans"><div class="wrap">
-  <div class="sec-head rv"><div><h2 class="sec-title">{e['name']} 구성·요금</h2><p>{e.get('plans_sub', '4시간·6시간 기준이며, 두 프로그램을 묶으면 부스 하나로 더 풍성하게 운영할 수 있어요.')}</p></div><a href="quote.html" class="more">맞춤 견적 받기 <i data-lucide="arrow-right"></i></a></div>
+  <div class="sec-head rv"><div><h2 class="sec-title">{e['name']} 구성·요금</h2><p>{e.get('plans_sub', '서울 4시간 기준 가격이에요. 6시간은 4시간의 1.5배이고, 두 프로그램을 묶으면 부스 하나로 더 풍성하게 운영할 수 있어요.')}</p></div><a href="quote.html" class="more">맞춤 견적 받기 <i data-lucide="arrow-right"></i></a></div>
   <div class="plans">{plans_html(e['plans'])}</div>
-  <p class="note">{e.get('plans_note', '작가 1명 기준 시작가 · 수도권 기준 · 재료비 포함 · VAT 별도 · 지방 출장은 교통비가 추가됩니다. 인원·장소·옵션에 따라 달라질 수 있어요.')}</p>
+  <p class="note">{e.get('plans_note', '작가 1명 · 서울 4시간 기준 시작가 · 재료비 포함 · VAT 별도 · 경기·인천 및 지방은 일정에 따라 별도 견적이에요. 인원·옵션에 따라 달라질 수 있어요.')}</p>
 </div></section>
 '''
     if key in COLLAB:
@@ -250,7 +250,7 @@ def price_block():
     <div class="pr-p"><div class="hl"><span>4시간 · 6시간 (작가 1명)</span><b>450,000<small>원~</small></b><em>6시간 675,000원~ · 재료비·수량 협의</em></div></div></div>
     <h3 class="pr-h rv">두 프로그램을 함께하면 더 풍성해요</h3>
   <div class="pr-bundles">{bs}</div>
-  <p class="note">수도권 기준 · 재료비 포함 · VAT 별도 · 지방 출장은 교통비가 추가됩니다. 인원·장소·옵션에 따라 달라질 수 있어요.</p>
+  <p class="note">서울 4시간 기준 · 재료비 포함 · VAT 별도 · 경기·인천 및 지방은 일정에 따라 별도 견적이에요. 인원·옵션에 따라 달라질 수 있어요.</p>
 </div></section>
 '''
 
