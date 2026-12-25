@@ -154,7 +154,14 @@
         if (show) n++;
       });
       if (countEl) countEl.textContent = n;
+      /* data-lead="분류" 가 붙은 항목은 그 분류를 골랐을 때 맨 앞에 보이게 (다른 분류에서는 원래 순서) */
+      if (hasLead) {
+        var lead = items.filter(function (it) { return it.dataset.lead === f; }), rest = items.filter(function (it) { return it.dataset.lead !== f; });
+        var order = lead.concat(rest), same = order.every(function (it, i) { return target.children[i] === it; });
+        if (!same && items.every(function (it) { return it.parentNode === target; })) order.forEach(function (it) { target.appendChild(it); });
+      }
     }
+    var hasLead = items.some(function (it) { return it.dataset.lead; });
     var useHash = group.hasAttribute('data-hash');
     function fromHash() {
       var h = location.hash.slice(1);
