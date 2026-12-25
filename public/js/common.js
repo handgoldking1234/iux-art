@@ -450,6 +450,27 @@
   schedule();
 })();
 
+/* 대표 전화번호: 관리자 > 설정에서 바꾼 번호로 화면의 번호를 바꿔 끼움 */
+(function () {
+  var BASE = '010-6601-6143', KEY = 'iux-phone', shown = BASE;
+  var ok = function (p) { return typeof p === 'string' && /^[0-9+][0-9\- ]{6,18}[0-9]$/.test(p); };
+  var digits = function (p) { return p.replace(/[^0-9+]/g, ''); };
+  function apply(p) {
+    if (!ok(p) || p === shown) return;
+    var from = shown, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n, list = [];
+    while ((n = w.nextNode())) if (n.nodeValue.indexOf(from) > -1 && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) list.push(n);
+    list.forEach(function (x) { x.nodeValue = x.nodeValue.split(from).join(p); });
+    [].forEach.call(document.querySelectorAll('a[href^="tel:"]'), function (a) { if (digits(a.getAttribute('href').slice(4)) === digits(from)) a.setAttribute('href', 'tel:' + digits(p)); });
+    shown = p;
+  }
+  try { var c = localStorage.getItem(KEY); if (c) apply(c); } catch (e) {}
+  if (!window.fetch || location.protocol === 'file:') return;
+  fetch('/api/site').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j || !ok(j.phone)) return;
+    apply(j.phone); try { localStorage.setItem(KEY, j.phone); } catch (e) {}
+  }).catch(function () {});
+})();
+
 /* 체험 행사 안내 팝업 불러오기 */
 /* 2027 사전 예약 이벤트 팝업 (예전 체험 행사 팝업: /js/kpop.js) */
 (function () { var k = document.createElement('script'); k.src = '/js/epop.js'; k.defer = true; document.body.appendChild(k); })();

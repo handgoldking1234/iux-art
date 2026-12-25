@@ -1393,3 +1393,23 @@ img[width][height]{height:auto}
 .kit-nudge p{margin:2px 0 0;font-size:13px;color:#5E5752;line-height:1.55}
 .kit-nudge .btn{flex:none;margin-left:auto}
 @media (max-width:640px){.kit-nudge{flex-wrap:wrap}.kit-nudge .btn{width:100%}}
+
+/* 하단 메뉴 = 상단 메뉴와 같은 구성 */
+.ft-top.ft-gnb{display:flex;flex-wrap:wrap;gap:28px 32px;align-items:flex-start}
+.ft-top.ft-gnb>*{flex:1 1 130px;min-width:0}
+.ft-top.ft-gnb>.logo{flex:1.2 1 150px}
+.ft-top.ft-gnb>.ft-wide{flex:2.6 1 340px}
+.ft h4 a{color:inherit}
+.ft h4 a:hover{text-decoration:underline}
+.ft .ft-wide ul{display:block;columns:2;column-gap:28px}
+.ft .ft-wide li{break-inside:avoid;margin:0 0 8px;line-height:1.5}
+.ft ul.ft-main{gap:14px}
+.ft ul.ft-main a{font-family:var(--f-display);font-weight:700;color:var(--ink)}
+@media (max-width:900px){
+  .ft-top.ft-gnb>.logo{flex-basis:100%}
+}
+@media (max-width:640px){
+  .ft-top.ft-gnb{gap:28px 16px}
+  .ft-top.ft-gnb>*{flex:1 1 40%}
+  .ft-top.ft-gnb>.ft-wide{flex-basis:100%;order:3}
+}
