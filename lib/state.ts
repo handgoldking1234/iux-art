@@ -98,7 +98,7 @@ const stripJob = ({ clientEmail, clientTel, clientName, memo, hist, cancelWhy, p
 /* 작가에게는 업체 견적·마진·배분 비율·단가표·다른 작가 지급액을 보내지 않는다. 관리자가 입력한 본인 지급액만 준다 */
 const artistJob = (me: string) => ({ fee, pays, ...j }: any) => ({ ...stripJob(j), pays: pays && pays[me] != null ? { [me]: pays[me] } : {}, note: j.apps?.some((p: any) => p.a === me && p.s === 'selected') ? String(j.memo || '') : '' });
 const artistSkills = (skills: any) => (Array.isArray(skills) ? skills.map(({ p4, p6, pc4, pc6, ...k }: any) => k) : skills);
-const artistSettings = ({ share, notifyEmails, ...rest }: any = {}) => rest;
+const artistSettings = ({ share, notifyEmails, est, ...rest }: any = {}) => rest; /* est: 견적서 직인·주소·계좌 (관리자만) */
 /* 협의 중(컨펌 대기)·취소 일정은 운영팀만 봄 */
 const shared = (j: any) => j.status !== 'hold' && j.status !== 'cancel';
 
