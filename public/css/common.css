@@ -76,6 +76,14 @@ p{margin:0}
 .sub li{list-style:none}
 .sub a{display:block;padding:9px 12px;font-size:13px;color:var(--on-dark-2);border-radius:4px}
 .sub a:hover{background:var(--dark-3);color:var(--on-dark)}
+/* 항목이 많은 메뉴(출장 이벤트)는 두 줄로: 맨 위 '전체 프로그램'은 한 줄 전체, 나머지는 2열 */
+@media (min-width:1025px){
+  .sub:has(li:nth-child(9)){columns:2;column-gap:4px;width:max-content;min-width:360px;padding:10px}
+  .sub:has(li:nth-child(9)) li{break-inside:avoid}
+  .sub:has(li:nth-child(9)) a{white-space:nowrap;padding:8px 14px}
+  .sub:has(li:nth-child(9)) li:first-child{column-span:all;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .sub:has(li:nth-child(9)) li:first-child a{font-weight:700;color:var(--on-dark)}
+}
 .hd-act{display:flex;align-items:center;gap:14px}
 .hd-act .login{font-size:13px;font-weight:700;color:var(--ink-2)}
 .menu-btn{display:none;width:40px;height:40px;border-radius:50%;place-items:center}
