@@ -1716,6 +1716,13 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
     var sumOf = function (e) { return (e.items || []).reduce(function (s, it) { return s + (+it.q || 0) * (+it.p || 0); }, 0); };
     var period = function (e) { return e.start === e.end || !e.end ? e.start : e.start + ' ~ ' + e.end; };
     var jobOf = function (e) { return db().jobs.filter(function (j) { return !j.hidden && j.client === e.to && j.start === e.start; })[0]; };
+    var vw = 'list'; try { vw = localStorage.getItem('iux-es-view') || 'list'; } catch (err) {}
+    function rowOf(e) {
+      var j = jobOf(e), t = e.tel || (j && j.clientTel) || '', amt = e.choice ? (e.items || []).map(function (it) { return I.won(it.q * it.p); }).join(' / ') : I.won(sumOf(e));
+      return '<tr><td class="es-co"><b>' + E(e.to) + '</b><small class="muted">' + E(e.no || '') + '</small></td><td class="es-ti">' + E(e.title || '') + '</td><td class="num">' + E(e.start || '') + '</td><td>' + E(e.ref || (j && j.clientName) || '') + '</td><td class="num">' + (t ? '<a href="tel:' + E(t.replace(/[^0-9+]/g, '')) + '">' + E(t) + '</a>' : '<span class="muted">-</span>') + '</td>' +
+        '<td class="r num"><b>' + amt + '</b>' + (e.choice ? ' <small class="muted">택1</small>' : '') + '</td><td>' + (j ? I.badge(I.JOB_STATE, j.status) : '<span class="muted">-</span>') + '</td>' +
+        '<td class="es-ac"><button class="ib" data-ev="' + e.id + '" aria-label="견적서 보기·인쇄" title="보기·인쇄"><i data-lucide="eye"></i></button><button class="ib" data-ee="' + e.id + '" aria-label="수정" title="수정"><i data-lucide="pencil"></i></button>' + (j ? '' : '<button class="ib" data-es2="' + e.id + '" aria-label="스케줄에 넣기" title="스케줄에 넣기"><i data-lucide="calendar-plus"></i></button>') + '<button class="ib del" data-ed="' + e.id + '" aria-label="삭제" title="삭제"><i data-lucide="trash-2"></i></button></td></tr>';
+    }
     function render() {
       var all = db().estimates.slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
       /* 검색: 업체명·담당자·연락처·메일·견적번호·행사명·장소 (연락처는 숫자만 비교해서 - 없이 쳐도 찾음) */
@@ -1723,6 +1730,8 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
       var hay = function (e) { var j = jobOf(e) || {}; return [e.to, e.ref, e.tel, e.mail, e.no, e.title, e.place, j.clientName, j.clientTel, j.clientEmail].join(' ').toLowerCase(); };
       var L = qv ? all.filter(function (e) { var h = hay(e); return h.indexOf(qv) > -1 || (qd.length >= 3 && h.replace(/\D/g, '').indexOf(qd) > -1); }) : all;
       if ($('#esN')) $('#esN').textContent = qv ? '찾은 견적서 ' + L.length + '건 / 전체 ' + all.length + '건' : '전체 ' + all.length + '건';
+      $('#esList').classList.toggle('grid', vw === 'grid');
+      if (vw === 'list' && L.length) { $('#esList').innerHTML = '<div class="card es-tbl"><table><thead><tr><th>고객사</th><th>행사</th><th>행사일</th><th>담당자</th><th>연락처</th><th class="r">금액 (부가세 별도)</th><th>상태</th><th></th></tr></thead><tbody>' + L.map(rowOf).join('') + '</tbody></table></div>'; I.icons(); return; }
       $('#esList').innerHTML = L.length ? L.map(function (e) {
         var sum = sumOf(e), j = jobOf(e), amt = e.choice ? (e.items || []).map(function (it) { return I.won(it.q * it.p); }).join(' / ') + ' <small class="muted" style="font-size:12px">택1</small>' : I.won(sum);
         return '<div class="card iq"><div class="iq-h"><div><b>' + E(e.to) + '</b><small class="muted"> · ' + E(e.no || '') + ' · 견적일 ' + E(e.at) + '</small></div><b class="num" style="font-size:18px">' + amt + ' <small class="muted" style="font-size:12px">' + (e.vat === 'inc' ? '부가세 포함' : '부가세 별도') + '</small></b></div>' +
@@ -1735,6 +1744,10 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
       I.icons();
     }
     if ($('#esQ')) $('#esQ').addEventListener('input', render);
+    /* 보기 방식: 리스트형 · 그리드형 (이 브라우저에 기억) */
+    var setVw = function (v, init) { vw = v === 'grid' ? 'grid' : 'list'; if (!init) render(); $$('.vw-b').forEach(function (b) { var on = b.dataset.vw === vw; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); try { localStorage.setItem('iux-es-view', vw); } catch (err) {} };
+    $$('.vw-b').forEach(function (b) { b.addEventListener('click', function () { setVw(b.dataset.vw); }); });
+    setVw(vw, true);
     function view(e) {
       var sum = sumOf(e), vat = e.vat === 'inc' ? 0 : Math.round(sum * 0.1);
       var st = db().settings.est || {};
