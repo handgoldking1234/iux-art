@@ -1724,8 +1724,8 @@ try { localStorage.setItem('iuxNoTrack', '1'); } catch (e) {}
       var L = qv ? all.filter(function (e) { var h = hay(e); return h.indexOf(qv) > -1 || (qd.length >= 3 && h.replace(/\D/g, '').indexOf(qd) > -1); }) : all;
       if ($('#esN')) $('#esN').textContent = qv ? '찾은 견적서 ' + L.length + '건 / 전체 ' + all.length + '건' : '전체 ' + all.length + '건';
       $('#esList').innerHTML = L.length ? L.map(function (e) {
-        var sum = sumOf(e), j = jobOf(e);
-        return '<div class="card iq"><div class="iq-h"><div><b>' + E(e.to) + '</b><small class="muted"> · ' + E(e.no || '') + ' · 견적일 ' + E(e.at) + '</small></div><b class="num" style="font-size:18px">' + I.won(sum) + ' <small class="muted" style="font-size:12px">' + (e.vat === 'inc' ? '부가세 포함' : '부가세 별도') + '</small></b></div>' +
+        var sum = sumOf(e), j = jobOf(e), amt = e.choice ? (e.items || []).map(function (it) { return I.won(it.q * it.p); }).join(' / ') + ' <small class="muted" style="font-size:12px">택1</small>' : I.won(sum);
+        return '<div class="card iq"><div class="iq-h"><div><b>' + E(e.to) + '</b><small class="muted"> · ' + E(e.no || '') + ' · 견적일 ' + E(e.at) + '</small></div><b class="num" style="font-size:18px">' + amt + ' <small class="muted" style="font-size:12px">' + (e.vat === 'inc' ? '부가세 포함' : '부가세 별도') + '</small></b></div>' +
           '<dl class="sc-dl"><dt>행사</dt><dd>' + E(e.title || '') + '</dd><dt>일정</dt><dd>' + E(period(e)) + (e.time ? ' · ' + E(e.time) : '') + '</dd><dt>장소</dt><dd>' + E(e.place || '') + '</dd>' +
           '<dt>회사</dt><dd><b>' + E(e.to) + '</b></dd><dt>담당자</dt><dd>' + (E(e.ref || (j && j.clientName) || '') || '<span class="muted">없음</span>') + '</dd>' +
           '<dt>연락처</dt><dd>' + (function () { var t = e.tel || (j && j.clientTel) || '', m = e.mail || (j && j.clientEmail) || ''; return (t ? '<a href="tel:' + E(t.replace(/[^0-9+]/g, '')) + '">' + E(t) + '</a>' : '') + (t && m ? ' · ' : '') + (m ? '<a href="mailto:' + E(m) + '">' + E(m) + '</a>' : '') || '<span class="muted">없음 · [수정]에서 넣을 수 있어요</span>'; })() + '</dd>' +
