@@ -31,17 +31,18 @@
     var rows = items.map(function (it, k) {
       return '<tr><td class="l">' + (ch ? '<b>' + tag(k) + '</b> · ' : '') + E(it.n) + '</td><td>' + E(it.d || '') + '</td><td>' + E(it.q) + '</td><td>' + E(it.u || '') + '</td><td class="r">' + num(+it.p) + '</td><td class="r">' + num(it.q * it.p) + '</td><td class="s">' + E(it.r || '') + '</td></tr>';
     }).join('');
-    var notes = [];
-    if (period || e.time) notes.push('행사 일정 : ' + [period, e.time].filter(Boolean).join(' · '));
-    if (e.place) notes.push('행사 장소 : ' + e.place);
+    var notes = [], hasImgs = (e.imgs || []).some(function (x) { return x && x.src; });
+    if (!hasImgs && (period || e.time)) notes.push('행사 일정 : ' + [period, e.time].filter(Boolean).join(' · '));
+    if (!hasImgs && e.place) notes.push('행사 장소 : ' + e.place);
     String(e.notes || '').split('\n').forEach(function (x) { if (x.trim()) notes.push(x.trim()); });
     /* 품목 아래 안내 한 줄 (e.itemNote, 예: 출장비 무료 · VAT 별도) — 금액 없이 규격 칸에만 적는다 */
     var nRows = items.length;
     if (e.itemNote) { rows += '<tr class="inote"><td></td><td class="b">' + E(e.itemNote) + '</td><td></td><td></td><td></td><td></td><td></td></tr>'; nRows++; }
     /* 특기사항이 길면 빈 줄을 줄여 A4 한 장에 맞춘다 */
-    for (var i = nRows; i < (o.rows || Math.max(3, 8 - Math.max(0, notes.length - 7))); i++) rows += '<tr class="blank"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+    var imgs = (e.imgs || []).filter(function (x) { return x && x.src; });
+    for (var i = nRows; i < (o.rows || (imgs.length ? 0 : Math.max(3, 8 - Math.max(0, notes.length - 7)))); i++) rows += '<tr class="blank"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
     var seal = o.seal ? '<img class="seal" src="' + E(o.seal) + '" alt="">' : '';
-    return '<div class="es2">' +
+    return '<div class="es2' + (hasImgs ? ' tight' : '') + '">' +
       '<p class="no">No : ' + E(e.no || '') + '</p><h1>견 적 서</h1>' +
       '<div class="top"><div class="to"><p class="dt">' + E(kdate(e.at)) + '</p><p class="nm"><b>' + E(e.to || '') + '</b><span>귀하</span></p>' + (e.ref ? '<p class="rf">참조 : ' + E(e.ref) + '</p>' : '') + '<p class="say">아래와 같이 견적합니다.</p></div>' +
       '<table class="sup"><colgroup><col style="width:30px"><col style="width:62px"><col><col style="width:50px"><col style="width:88px"></colgroup>' +
@@ -54,12 +55,13 @@
         : '<table class="tot"><tr><th>합 계 금 액<br><small>(' + vatTxt + ')</small></th><td>일금 ' + han(sum) + '원정 ( ₩ ' + num(sum) + ' ) ' + vatTxt + '</td></tr></table>') +
       '<table class="it"><colgroup><col style="width:23%"><col style="width:27%"><col style="width:6%"><col style="width:7%"><col style="width:11%"><col style="width:12%"><col></colgroup>' +
       '<thead><tr><th>품 명</th><th>규 격</th><th>수량</th><th>단위</th><th>단 가</th><th>금 액</th><th>비 고</th></tr></thead><tbody>' + rows + '</tbody>' +
-      (ch ? '<tfoot>' + items.map(function (it, k) { var v = (+it.q || 0) * (+it.p || 0); return '<tr><th colspan="5">' + tag(k) + ' 합계 (' + vatTxt + ')</th><td class="r b">' + num(v) + '</td><td></td></tr>'; }).join('') + '</tfoot></table>' :
+      (ch && hasImgs ? '</table>' : ch ? '<tfoot>' + items.map(function (it, k) { var v = (+it.q || 0) * (+it.p || 0); return '<tr><th colspan="5">' + tag(k) + ' 합계 (' + vatTxt + ')</th><td class="r b">' + num(v) + '</td><td></td></tr>'; }).join('') + '</tfoot></table>' :
       '<tfoot><tr><th colspan="5">공 급 가 액</th><td class="r">' + num(inc ? Math.round(sum / 1.1) : sum) + '</td><td></td></tr>' +
       '<tr><th colspan="5">부 가 세</th><td class="r">' + (inc ? num(sum - Math.round(sum / 1.1)) : '별도') + '</td><td></td></tr>' +
       '<tr><th colspan="5">합 계 (' + vatTxt + ')</th><td class="r b">' + num(sum) + '</td><td></td></tr></tfoot></table>') +
       (notes.length ? '<table class="nt"><tr><th>특 기 사 항</th></tr>' + notes.map(function (x) { return '<tr><td>※ ' + E(x) + '</td></tr>'; }).join('') + '</table>' : '') +
-      '<table class="ev"><tr><th>행 사 일</th><td>' + E(period) + '</td><th>행사장소</th><td>' + E(e.place || '') + '</td><th>결제방법</th><td class="b">계좌이체' + (o.bank ? '<br>' + E(o.bank) : '') + '</td></tr></table>' +
+      '<table class="ev"><tr><th>행 사 일</th><td>' + E(period) + (hasImgs && e.time ? '<br>' + E(e.time) : '') + '</td><th>행사장소</th><td>' + E(e.place || '') + '</td><th>결제방법</th><td class="b">계좌이체' + (o.bank ? '<br>' + E(o.bank) : '') + '</td></tr></table>' +
+      (imgs.length ? '<table class="ims"><tr><th colspan="' + imgs.length + '">참 고 이 미 지</th></tr><tr>' + imgs.map(function (x) { return '<td><img src="' + E(x.src) + '" alt=""><p>' + E(x.cap || '') + '</p></td>'; }).join('') + '</tr></table>' : '') +
       (e.img ? '<table class="im"><tr><th>참 고 이 미 지' + (e.imgNote ? ' (' + E(e.imgNote) + ')' : '') + '</th></tr><tr><td><img src="' + E(e.img) + '" alt=""></td></tr></table>' : '') +
       '</div>';
   };
@@ -78,6 +80,8 @@
     '.es2 .it th{font-weight:700;padding:3px}.es2 .it td{height:27px}.es2 .it tfoot th{font-weight:700}' +
     '.es2 .nt th{font-weight:700;padding:2px}.es2 .nt td{text-align:left;padding:4px 10px}' +
     '.es2 .ev th{width:76px;font-weight:500}.es2 .ev td{padding:5px 6px}.es2 .ev td.b{width:226px}' +
+    '.es2.tight h1{margin:2px 0 14px}.es2.tight table{margin-bottom:11px}.es2.tight .top{margin-bottom:11px}.es2.tight .to .say{margin-top:24px}' +
+    '.es2 .ims th{font-weight:700;padding:2px}.es2 .ims td{padding:6px;vertical-align:top}.es2 .ims img{display:block;width:100%;height:132px;object-fit:cover;border-radius:2px}.es2 .ims p{margin:5px 0 0;font-size:11px;font-weight:700}' +
     '.es2 .im th{font-weight:700;padding:2px}.es2 .im td{padding:8px}.es2 .im img{max-width:100%;max-height:230px}' +
     '@media print{@page{size:A4;margin:12mm 10mm}body{padding:0!important}}';
 })();
