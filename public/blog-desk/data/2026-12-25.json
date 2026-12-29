@@ -193,7 +193,8 @@
     "출장이벤트",
     "IUXART"
    ],
-   "sources": []
+   "sources": [],
+   "pin": 2
   },
   {
    "id": "2026-12-25-iux-otsuka-yearend-keycap",
@@ -288,7 +289,8 @@
     "출장이벤트",
     "IUXART"
    ],
-   "sources": []
+   "sources": [],
+   "pin": 1
   },
   {
    "id": "2026-12-25-seoul-nmk-bamboo-porcelain",

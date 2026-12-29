@@ -142,6 +142,9 @@ for (const f of files) {
 }
 posts.sort((a, b) => b.webDate.localeCompare(a.webDate) || b.date.localeCompare(a.date));
 
+// 목록 순서: 'pin'(1, 2 …)을 단 글을 맨 위에 고정하고, 나머지는 최신순
+const listed = posts.filter(p => p.pin).sort((a, b) => a.pin - b.pin).concat(posts.filter(p => !p.pin));
+
 // 2) 글 페이지
 fs.mkdirSync(OUT, { recursive: true });
 for (const f of fs.readdirSync(OUT)) if (f.endsWith('.html')) fs.unlinkSync(path.join(OUT, f));
@@ -179,7 +182,7 @@ const list = head({ title: '행사 스토리 — 전시·체험·행사 소식 |
 <section class="sec-sm"><div class="wrap">
   <div class="st-filter" role="tablist"><button class="on" data-c="">전체 ${posts.length}</button>${SECTIONS.map(s => `<button data-c="${s}">${s} ${posts.filter(p => p.section === s).length}</button>`).join('')}</div>
   <div class="st-list">
-${posts.map(p => `    <a class="st-card" href="/story/${p.id}.html" data-c="${esc(p.section)}"><img src="${esc(firstImg(p))}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer"><div><span class="st-chip">${esc(p.section)}</span>${p.region ? ` <span class="st-chip g">${esc(p.region)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(summary(p))}</p><time datetime="${p.webDate}">${dot(p.webDate)}</time></div></a>`).join('\n') || '    <p style="text-align:center;color:var(--ink-3)">곧 첫 이야기가 올라옵니다.</p>'}
+${listed.map(p => `    <a class="st-card" href="/story/${p.id}.html" data-c="${esc(p.section)}"><img src="${esc(firstImg(p))}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer"><div><span class="st-chip">${esc(p.section)}</span>${p.region ? ` <span class="st-chip g">${esc(p.region)}</span>` : ''}<h2>${esc(p.title)}</h2><p>${esc(summary(p))}</p><time datetime="${p.webDate}">${dot(p.webDate)}</time></div></a>`).join('\n') || '    <p style="text-align:center;color:var(--ink-3)">곧 첫 이야기가 올라옵니다.</p>'}
   </div>
 </div></section>
 <script>
