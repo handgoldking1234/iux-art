@@ -35,8 +35,11 @@
     if (period || e.time) notes.push('행사 일정 : ' + [period, e.time].filter(Boolean).join(' · '));
     if (e.place) notes.push('행사 장소 : ' + e.place);
     String(e.notes || '').split('\n').forEach(function (x) { if (x.trim()) notes.push(x.trim()); });
+    /* 품목 아래 안내 한 줄 (e.itemNote, 예: 출장비 무료 · VAT 별도) — 금액 없이 규격 칸에만 적는다 */
+    var nRows = items.length;
+    if (e.itemNote) { rows += '<tr class="inote"><td></td><td class="b">' + E(e.itemNote) + '</td><td></td><td></td><td></td><td></td><td></td></tr>'; nRows++; }
     /* 특기사항이 길면 빈 줄을 줄여 A4 한 장에 맞춘다 */
-    for (var i = items.length; i < (o.rows || Math.max(3, 8 - Math.max(0, notes.length - 7))); i++) rows += '<tr class="blank"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+    for (var i = nRows; i < (o.rows || Math.max(3, 8 - Math.max(0, notes.length - 7))); i++) rows += '<tr class="blank"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
     var seal = o.seal ? '<img class="seal" src="' + E(o.seal) + '" alt="">' : '';
     return '<div class="es2">' +
       '<p class="no">No : ' + E(e.no || '') + '</p><h1>견 적 서</h1>' +
