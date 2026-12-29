@@ -23,6 +23,10 @@ const abs = u => /^https?:/.test(u) ? u : SITE + (u.startsWith('/') ? '' : '/') 
 const addDay = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const dot = d => d.replaceAll('-', '.');
 const sectionOf = p => SECTIONS.includes(p.section) ? p.section : '행사';
+// 전시·체험·공연 정보 글(IUX 현장 글이 아닌 것)은 이 날짜 원고부터 하루에 1편만 웹에 올린다.
+// 고르는 순서: 날마다 전시 → 체험 → 행사 차례로 돌아가며, 그 분류의 첫 글. 블로그 원고 데스크에는 그대로 다 남는다.
+const ONE_A_DAY_FROM = '2026-12-29';
+const isInfo = p => p.category !== 'IUX';
 
 // 사이트 머리·꼬리는 news.html 에서 가져와 링크를 절대 경로로 바꾼다
 const news = fs.readFileSync(path.join(PUB, 'news.html'), 'utf8');
@@ -121,8 +125,15 @@ const files = fs.readdirSync(DATA).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(
 const posts = [];
 for (const f of files) {
   const day = JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
+  let pick = null;
+  if (day.date >= ONE_A_DAY_FROM) {
+    const info = (day.posts || []).filter(p => p.web !== false && isInfo(p));
+    const turn = SECTIONS[Math.round(Date.parse(day.date + 'T00:00:00Z') / 864e5) % SECTIONS.length];
+    pick = (info.find(p => sectionOf(p) === turn) || info[0] || {}).id;
+  }
   for (const p of day.posts || []) {
     if (p.web === false) continue;
+    if (pick !== null && isInfo(p) && p.id !== pick) continue;
     const webDate = p.webDate || addDay(day.date, 1);
     if (webDate > today) continue;
     if (!/^[a-z0-9-]+$/.test(p.id)) throw new Error('id 는 영문 소문자·숫자·- 만: ' + p.id);

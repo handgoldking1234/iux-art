@@ -62,3 +62,5 @@
 python 으로: JSON 문법, id 형식·중복 없음, 편수(IUX 1 + 전시 5 + 체험 5 + 행사 5), 모든 글 sources 1개 이상(IUX 글 제외), 이미지 `/images/` 파일 실재, 본문에 `원`·`만원`·`할인` 이 IUX 가격으로 쓰이지 않았는지, build-story 오류 없음.
 
 커밋: 작성자 `handgoldking1234 <handgoldking1234@users.noreply.github.com>`, 메시지 `블로그 원고 YYYY-MM-DD (16편)`, `main` 에 push (push 전 `git pull --rebase`).
+
+- **행사 스토리 웹 게시:** 전시·체험·공연 정보 글은 2026-12-29 원고부터 하루 1편만 art.iux.kr 행사 스토리에 올라간다(전시→체험→행사 차례). IUX 현장 글은 모두 올라간다. 원고 데스크(블로그용)에는 전부 남는다. 바꾸려면 `scripts/build-story.mjs`의 `ONE_A_DAY_FROM`.
