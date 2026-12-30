@@ -11,7 +11,7 @@
 .epop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(10,10,10,.55);opacity:0;transition:opacity .3s}
 .epop.on{opacity:1}
 .epop[hidden]{display:none}
-.epop-card{position:relative;display:grid;grid-template-columns:.85fr 1.25fr;width:min(900px,100%);height:min(652px,calc(100dvh - 40px));background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.epop-card{position:relative;display:flex;flex-direction:column;width:min(900px,100%);height:min(672px,calc(100dvh - 40px));background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .epop.on .epop-card{transform:none}
 .epop-x{position:absolute;right:14px;top:14px;z-index:3;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15);color:#333;border:0;cursor:pointer}
 .epop-x svg{width:18px;height:18px}
@@ -50,7 +50,7 @@
 .epop-ft button+button{border-left:1px solid #ECE6E2;color:#121212}
 @media (max-width:760px){
   .epop{place-items:end center;padding:0}
-  .epop-card{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);width:100%;height:auto;max-height:90dvh;border-radius:20px 20px 0 0;transform:translateY(40px)}
+  .epop-card{width:100%;height:auto;max-height:90dvh;border-radius:20px 20px 0 0;transform:translateY(40px)}
   .epop-vis{grid-template-columns:1.6fr 1fr 1fr;grid-template-rows:1fr;height:min(20vh,140px)}
   .epop-c1{grid-column:auto}
   .epop-lab{right:6px;bottom:4px;font-size:10px;line-height:1}
@@ -80,3 +80,52 @@
 .epop-more i{margin-left:auto;font-style:normal;font-weight:800;color:#121212;font-size:15px}
 .epop-more:hover{border-color:#FFC800;background:#FFFBEA}
 @media (max-width:640px){.epop-more{flex-wrap:wrap;gap:2px 6px;padding:9px 12px;font-size:11.5px}.epop-more i{display:none}}
+
+/* 자동 슬라이드 (1장 혁필화 · 2장 사전 예약) */
+.epop-track{position:relative;flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+.epop-slide{grid-area:1/1;display:grid;grid-template-columns:.85fr 1.25fr;grid-template-rows:minmax(0,1fr);min-height:0;background:#fff;transform:translateX(100%);visibility:hidden;transition:transform .55s cubic-bezier(.4,0,.2,1),visibility 0s .55s}
+.epop-slide.before{transform:translateX(-100%)}
+.epop-slide.on{transform:none;visibility:visible;transition:transform .55s cubic-bezier(.4,0,.2,1),visibility 0s}
+.epop-ft{flex:none;align-items:center;background:#fff;position:relative;z-index:2}
+.epop-ft>button{flex:1 1 0}
+.epop-ft button+button{border-left:0}
+.epop-ft>button:last-child{color:#121212}
+.epop-nav{display:flex;align-items:center;gap:2px;flex:none}
+.epop-nav button{flex:none;width:32px;height:36px;padding:0;display:grid;place-items:center;color:#121212;font-size:20px;line-height:1}
+.epop-nav .epop-dot{width:22px}
+.epop-dot::before{content:"";width:8px;height:8px;border-radius:9px;background:#D9D1CB;transition:width .25s,background .25s}
+.epop-dot.on::before{width:18px;background:#121212}
+.epop-play svg{width:15px;height:15px}
+.epop-lead{margin:10px 0 0;font-size:14px;line-height:1.55;color:#3D3835}
+.epop-pt{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid #ECE6E1}
+.epop-pt li{display:flex;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #ECE6E1}
+.epop-pt b{flex:none;width:128px;font-size:14.5px;font-weight:800;color:#121212}
+.epop-pt span{font-size:13px;line-height:1.45;color:#6B645F}
+.epop-for{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0;font-size:12px}
+.epop-for b{font-weight:800;color:#121212;margin-right:4px}
+.epop-for span{padding:4px 10px;border-radius:500px;background:#F5F1ED;color:#3D3835;font-weight:600}
+.epop-pr{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 0;border:1px solid #FFD84D;border-radius:12px;background:#FFFBEA}
+.epop-pr div{padding:12px 6px;text-align:center}
+.epop-pr div+div{border-left:1px solid #FFE79A}
+.epop-pr small{display:block;font-size:12px;font-weight:600;color:#6B645F}
+.epop-pr b{display:block;margin:2px 0;font-size:25px;font-weight:900;line-height:1.2;letter-spacing:-.02em;color:#121212}
+.epop-pr i{font-style:normal;font-size:13px;font-weight:800;letter-spacing:0}
+.epop-pr+.epop-base{margin-top:10px}
+@media (max-width:760px){
+  .epop-slide{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .epop-lead{font-size:13px;margin-top:8px}
+  .epop-pt{margin-top:10px}.epop-pt li{padding:8px 0;gap:8px}
+  .epop-pt b{width:112px;font-size:13px}.epop-pt span{font-size:12px}
+  .epop-pr{margin-top:12px}.epop-pr div{padding:10px 4px}.epop-pr b{font-size:21px}.epop-pr i{font-size:11.5px}.epop-pr small{font-size:11px}
+  .epop-for{margin-top:12px;font-size:11.5px;gap:5px}
+  .epop-ft{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.epop-slide,.epop-slide.on{transition:none}}
+@media (min-width:761px){
+  .epop-vis.hp{grid-template-rows:auto minmax(0,1fr)}
+  .epop-vis.hp .epop-c1{aspect-ratio:880/626}
+  .epop-pt{margin-top:14px}.epop-pt li{padding:14px 0}
+  .epop-for{margin-top:18px}.epop-pr{margin-top:20px}.epop-pr div{padding:15px 6px}
+}
+.epop-ft button{white-space:nowrap}
+@media (max-width:380px){.epop-ft{font-size:11.5px}.epop-ft>button{padding:10px 4px}.epop-nav button{width:27px}.epop-nav .epop-dot{width:20px}}
