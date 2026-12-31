@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <script>/* 주소 끝에 / 가 없으면 붙여서 사진 경로가 깨지지 않게 */(function(){var p=location.pathname;if(!/\/$/.test(p)&&!/\.[a-z0-9]+$/i.test(p))location.replace(p+"/"+location.search+location.hash);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>오팔작가 캐리커처</title>
-<meta name="description" content="오팔작가 · 전주 한옥마을 컬러 캐리커처 · 커플 · 가족 · 한복 · 출장 행사">
+<title>오팔작가 캐리커처 · 혁필화 · 비즈공예</title>
+<meta name="description" content="오팔작가 · 전주 한옥마을 컬러 캐리커처 · 혁필화 · 비즈공예 · 커플 · 가족 · 한복 · 출장 행사">
 <meta property="og:title" content="오팔작가 캐리커처">
 <meta property="og:description" content="전주 한옥마을에서 마주 앉아 그리는 컬러 캐리커처">
 <meta property="og:image" content="img/w043.jpg">
@@ -202,6 +202,26 @@ body.menu-open .menu-btn{border-radius:50%;background:rgba(255,255,255,.12);box-
 .note{font-size:13px;color:var(--dim);margin-top:16px}
 @media (max-width:900px){.price-wrap{grid-template-columns:1fr}}
 
+/* HYUKPIL · BEADS */
+.hyukpil{background:#fdf6ea}
+.craft .lead,.pts{word-break:keep-all}
+.craft-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.craft-top .btn{margin-top:28px}
+.craft .piece{cursor:zoom-in}
+#hyFirst .piece{margin:0;border-radius:var(--r);box-shadow:0 24px 50px rgba(29,21,48,.16)}
+.pts{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid rgba(29,21,48,.14)}
+.pts li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid rgba(29,21,48,.14)}
+.pts b{font-weight:800}.pts span{color:var(--muted);font-size:15px}
+.pts.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border:0}
+.pts.row li{display:block;background:var(--mist);border:0;border-radius:18px;padding:18px}
+.pts.row span{display:block;margin-top:2px}
+.masonry.m3{columns:3 280px;margin-top:clamp(36px,5vw,56px)}
+.bead-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px}
+.bead-grid .piece{margin:0}
+.bead-grid .piece img{aspect-ratio:1;height:auto;object-fit:cover}
+@media (max-width:900px){.craft-top{grid-template-columns:1fr}.bead-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media (max-width:600px){.masonry.m3{columns:2}.pts.row{grid-template-columns:1fr}.pts li{grid-template-columns:7.2em minmax(0,1fr)}}
+
 /* EVENT */
 .event-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:44px}
 .event-grid figure{margin:0;border-radius:var(--r);overflow:hidden;position:relative}
@@ -293,9 +313,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 
 <header class="hd" id="hd">
   <div class="wrap">
-    <nav aria-label="왼쪽 메뉴"><a href="#works">작품</a><a href="#hanbok">한복 한 장</a><a href="#process">과정</a></nav>
+    <nav aria-label="왼쪽 메뉴"><a href="#works">작품</a><a href="#hanbok">한복</a><a href="#hyukpil">혁필화</a><a href="#beads">비즈공예</a></nav>
     <a class="logo" href="#top"><svg class="gem" aria-hidden="true"><use href="#gem"/></svg><b>오팔작가</b></a>
-    <nav class="r" aria-label="오른쪽 메뉴"><a href="#price">가격</a><a href="#event">출장</a><a href="#contact">예약</a></nav>
+    <nav class="r" aria-label="오른쪽 메뉴"><a href="#process">과정</a><a href="#price">가격</a><a href="#event">출장</a><a href="#contact">예약</a></nav>
     <button class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -303,6 +323,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
 <div class="mnav" id="mnav" hidden>
   <a class="it" href="#works">작품<small>WORKS</small></a>
   <a class="it" href="#hanbok">한복 한 장<small>HANBOK</small></a>
+  <a class="it" href="#hyukpil">혁필화<small>HYUKPIL</small></a>
+  <a class="it" href="#beads">비즈공예<small>BEADS</small></a>
   <a class="it" href="#process">그리는 과정<small>PROCESS</small></a>
   <a class="it" href="#price">가격<small>PRICE</small></a>
   <a class="it" href="#event">출장 행사<small>EVENT</small></a>
@@ -314,7 +336,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   <!-- HERO -->
   <section class="hero">
     <div class="wrap hero-copy">
-      <span class="tag"><i data-lucide="map-pin"></i>전주 한옥마을 · 컬러 캐리커처</span>
+      <span class="tag"><i data-lucide="map-pin"></i>전주 한옥마을 · 캐리커처 · 혁필화 · 비즈공예</span>
       <h1>
         <span class="ln"><span>한옥 골목에서</span></span>
         <span class="ln"><span>마주 앉아 그리는</span></span>
@@ -418,7 +440,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
       <div>
         <span class="kicker">Price</span>
         <h2 class="title">인원만 정하면<br>나머지는 그대로</h2>
-        <p class="lead">모든 그림에 손글씨 문구, 날짜, 보관용 비닐이 포함돼요.</p>
+        <p class="lead">캐리커처 가격이에요. 모든 그림에 손글씨 문구, 날짜, 보관용 비닐이 포함돼요.</p>
       </div>
       <div>
         <div class="price-list">
@@ -432,12 +454,53 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
     </div>
   </section>
 
+  <!-- HYUKPIL -->
+  <section class="craft hyukpil" id="hyukpil">
+    <div class="wrap">
+      <div class="craft-top">
+        <div>
+          <span class="kicker">Hyukpil</span>
+          <h2 class="title">이름이 새가 되고<br>꽃이 되는 혁필화</h2>
+          <p class="lead">가죽 붓에 여러 색을 한꺼번에 묻혀 이름을 그리는 전통 문자 그림이에요. 획마다 새와 나비, 해와 물결을 담아 드려요.</p>
+          <ul class="pts">
+            <li><b>한글도 영문도</b><span>외국인 손님 이름도 그 자리에서 그려요</span></li>
+            <li><b>덕담을 함께</b><span>건강, 행복, 합격 같은 말을 담을 수 있어요</span></li>
+            <li><b>바로 선물로</b><span>현장에서 완성해 가져가실 수 있어요</span></li>
+          </ul>
+          <a href="#contact" class="btn btn-dark"><i data-lucide="brush"></i>혁필화 문의하기</a>
+        </div>
+        <div id="hyFirst"></div>
+      </div>
+      <div class="masonry m3" id="hyGrid"></div>
+    </div>
+  </section>
+
+  <!-- BEADS -->
+  <section class="craft" id="beads">
+    <div class="wrap">
+      <div class="works-head">
+        <div>
+          <span class="kicker">Beads</span>
+          <h2 class="title">직접 꿰어 가져가는<br>비즈공예</h2>
+          <p class="lead">마음에 드는 비즈를 골라 팔찌와 키링을 만드는 체험이에요. 옆에서 하나씩 도와 드리니 처음이어도 괜찮아요.</p>
+        </div>
+        <a href="#contact" class="btn btn-dark"><i data-lucide="gem"></i>비즈공예 문의하기</a>
+      </div>
+      <div class="bead-grid" id="bdGrid"></div>
+      <ul class="pts row">
+        <li><b>팔찌</b><span>색과 크기를 골라 손목에 맞춰요</span></li>
+        <li><b>이니셜 키링</b><span>이름이나 짧은 단어를 비즈로 새겨요</span></li>
+        <li><b>커플 · 친구 세트</b><span>같은 비즈를 나눠 짝을 맞춰요</span></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- EVENT -->
   <section id="event" style="padding-top:0">
     <div class="wrap">
       <span class="kicker">Event</span>
       <h2 class="title">행사장으로 찾아가요</h2>
-      <p class="lead">축제, 기업 행사, 학교 행사에 이젤과 화구를 챙겨 가요. 인원과 시간을 알려 주시면 운영 방식을 맞춰 드려요.</p>
+      <p class="lead">축제, 기업 행사, 학교 행사에 화구와 재료를 챙겨 가요. 캐리커처, 혁필화, 비즈공예 중 하나만 골라도 되고 함께 운영해도 좋아요. 인원과 시간을 알려 주시면 운영 방식을 맞춰 드려요.</p>
       <div class="event-grid">
         <figure class="e1"><img src="img/w/scene100-1000.webp" alt="야외 행사 부스에서 그림을 그리는 모습" loading="lazy"><figcaption>야외 축제 부스</figcaption></figure>
         <div class="types">
@@ -465,6 +528,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
       <div class="faq">
         <details open><summary>예약 없이 가도 그려 주시나요?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>네, 현장에 계시면 순서대로 그려 드려요. 주말 오후는 대기가 길 수 있어 미리 연락 주시면 편해요.</p></details>
         <details><summary>사진만 보내도 되나요?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>정면 얼굴이 잘 보이는 사진을 보내 주시면 그려서 보내 드려요. 현장보다 며칠 더 걸려요.</p></details>
+        <details><summary>혁필화와 비즈공예는 가격이 어떻게 되나요?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>행사 날짜, 장소, 예상 인원에 따라 달라져요. 알려 주시면 맞춰서 안내해 드려요.</p></details>
+        <details><summary>비즈공예는 어린아이도 할 수 있나요?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>작은 비즈는 삼킬 위험이 있어 만 5세 이상에게 권해요. 더 어린 아이는 보호자와 함께 해 주세요.</p></details>
         <details><summary>강아지도 같이 그릴 수 있나요?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>그럼요. 품에 안거나 앞에 앉힌 모습으로 함께 그려요. 움직여도 사진을 보며 그리니 괜찮아요.</p></details>
         <details><summary>외국인 손님도 가능한가요?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>네. 영어 이름이나 문구도 손글씨로 넣어 드려요.</p></details>
         <details><summary>액자도 있나요?<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>기본은 보관용 비닐에 넣어 드리고, 액자는 추가로 준비할 수 있어요.</p></details>
@@ -486,7 +551,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;
   </section>
 </main>
 
-<footer><div class="wrap"><span>© 2026 오팔작가 윤혜리 · 전주 한옥마을 컬러 캐리커처 · <a href="https://www.instagram.com/qoal_art/" target="_blank" rel="noopener" style="text-decoration:underline">@qoal_art</a></span><span>작품 사진 속 그림의 저작권은 오팔작가에게 있어요.</span></div></footer>
+<footer><div class="wrap"><span>© 2026 오팔작가 윤혜리 · 전주 한옥마을 캐리커처 · 혁필화 · 비즈공예 · <a href="https://www.instagram.com/qoal_art/" target="_blank" rel="noopener" style="text-decoration:underline">@qoal_art</a></span><span>작품 사진 속 그림의 저작권은 오팔작가에게 있어요.</span></div></footer>
 
 <button class="to-top" id="toTop" aria-label="맨 위로"><i data-lucide="arrow-up"></i></button>
 
@@ -528,7 +593,17 @@ const W=[
  [8,'couple','당신과 함께라서','커플 · 컬러 2인'],[4,'couple','기념일','커플 · 컬러 2인']
 ].filter(w=>w[2]);
 const CATS=[['all','전체'],['couple','커플·부부'],['family','가족'],['hanbok','한복'],['kids','아이'],['pet','반려동물'],['solo','1인'],['friends','친구']];
-const src=n=>`img/w${String(n).padStart(3,'0')}.jpg`;
+const src=n=>typeof n==='string'?`img/w/${n}-1400.webp`:`img/w${String(n).padStart(3,'0')}.jpg`;
+
+/* 혁필화 · 비즈공예 사진: [파일, 제목, 가로, 세로] */
+const HY=[['h01','새와 해, 나비',640,456],['h02','꽃과 하트',640,438],['h03','내 이름 자랑',640,853],['h04','영문 이름',640,447],['h05','새와 대나무',640,443],['h06','호랑이와 모란',640,480],['h07','세로로 쓴 영문 이름',640,853],['h08','하트와 새',640,442],['h09','완성된 이름을 보는 아이들',640,643],['h10','가지 문 새',640,446],['h11','해와 물결',640,486],['h12','현장 작업 테이블',640,507],['h13','꽃과 해',640,480],['h14','갓 그린 이름 두 글자',640,480]];
+const BD=[['b01','커플 팔찌',640,480],['b02','참 비즈 키링',640,480],['b03','다섯이 맞춘 팔찌',640,360],['b04','키링 완성',640,480],['b05','이니셜 키링',640,1136],['b06','비즈 재료',640,480],['b07','바지에 단 키링',640,480],['b08','함께 만든 키링',640,480]];
+const GROUP={};
+[['hyukpil',HY,'혁필화'],['beads',BD,'비즈공예']].forEach(([k,list,label])=>{GROUP[k]=list.map(p=>W.push([p[0],k,p[1],label])-1);});
+const craft=(k,list,a,b)=>list.slice(a,b).map((p,j)=>`<figure class="piece" data-g="${k}" data-i="${GROUP[k][a+j]}" role="button" tabindex="0" aria-label="${p[1]} 크게 보기"><img src="img/w/${p[0]}-640.webp" width="${p[2]}" height="${p[3]}" alt="${p[1]} ${W[GROUP[k][0]][3]}" loading="lazy"><figcaption><b>${p[1]}</b></figcaption></figure>`).join('');
+$('hyFirst').innerHTML=craft('hyukpil',HY,0,1);
+$('hyGrid').innerHTML=craft('hyukpil',HY,1);
+$('bdGrid').innerHTML=craft('beads',BD,0);
 
 /* hero wall */
 const cols=[[2,5,40,88,45,90],[33,49,13,72,31,96],[43,7,39,51,85,104],[29,64,82,0,70,41],[97,23,66,47,25,87]];
@@ -539,13 +614,13 @@ const words=['오늘처럼 행복하게','결혼 25주년 기념','앞으로 잘
 $('ticker').innerHTML=[...words,...words].map(w=>`<span>${w}</span>`).join('');
 
 /* works masonry */
-let cat='all',limit=16,visible=[];
+let cat='all',limit=16,visible=[],works=[];
 function renderTabs(){
-  $('tabs').innerHTML=CATS.map(([k,l])=>{const n=k==='all'?W.length:W.filter(w=>w[1]===k).length;return `<button class="tab" role="tab" aria-selected="${k===cat}" data-k="${k}">${l}<span class="n">${n}</span></button>`}).join('');
+  $('tabs').innerHTML=CATS.map(([k,l])=>{const n=k==='all'?W.filter(w=>!GROUP[w[1]]).length:W.filter(w=>w[1]===k).length;return `<button class="tab" role="tab" aria-selected="${k===cat}" data-k="${k}">${l}<span class="n">${n}</span></button>`}).join('');
 }
 function renderWorks(animate){
-  const list=W.map((w,i)=>({w,i})).filter(o=>cat==='all'||o.w[1]===cat);
-  visible=list.map(o=>o.i);
+  const list=W.map((w,i)=>({w,i})).filter(o=>cat==='all'?!GROUP[o.w[1]]:o.w[1]===cat);
+  works=list.map(o=>o.i);
   $('masonry').innerHTML=list.slice(0,limit).map(({w,i},k)=>`<figure class="piece${animate?' rv in':''}" style="--d:${animate?Math.min(k,8)*60:0}ms" data-i="${i}" role="button" tabindex="0" aria-label="${w[2]} 크게 보기"><img src="${src(w[0])}" alt="${w[2]} 캐리커처" loading="lazy"><figcaption><b>${w[2]}</b><span>${w[3]}</span></figcaption></figure>`).join('');
   $('moreBtn').hidden=list.length<=limit;
 }
@@ -569,7 +644,7 @@ if(window.lucide)lucide.createIcons();
 /* lightbox with finger-follow slide */
 const lb=$('lb'),track=$('lbTrack'),stage=$('lbStage');let cur=0,busy=false;
 function show(i){cur=i;const w=W[i],k=visible.indexOf(i),n=visible.length;
-  $('lbImg').src=src(w[0]);$('lbImg').alt=w[2]+' 캐리커처';
+  $('lbImg').src=src(w[0]);$('lbImg').alt=w[2]+(GROUP[w[1]]?' '+w[3]:' 캐리커처');
   $('lbP').src=src(W[visible[(k-1+n)%n]][0]);$('lbN').src=src(W[visible[(k+1)%n]][0]);
   $('lbT').textContent=w[2];$('lbD').textContent=w[3];$('lbCount').textContent=`${k+1} / ${n}`;}
 function step(d){const k=visible.indexOf(cur),n=visible.length;show(visible[(k+d+n)%n]);}
@@ -577,10 +652,11 @@ const EASE='transform .34s cubic-bezier(.22,.8,.3,1)';
 const setX=(x,a)=>{track.style.transition=a?EASE:'none';track.style.transform=`translateX(${x}px)`;};
 function slideTo(d){if(busy)return;busy=true;const w=track.clientWidth;setX(d>0?-w:w,true);
   setTimeout(()=>{$('lbImg').src=$(d>0?'lbN':'lbP').src;const done=()=>{setX(0,false);step(d);busy=false;};$('lbImg').decode?$('lbImg').decode().then(done,done):done();},340);}
-function openLb(i){show(i);lb.hidden=false;document.body.style.overflow='hidden';$('lbX').focus();}
+function openLb(i,g){visible=g?GROUP[g]:works;show(i);lb.hidden=false;document.body.style.overflow='hidden';$('lbX').focus();}
 function closeLb(){lb.hidden=true;document.body.style.overflow='';}
-$('masonry').addEventListener('click',e=>{const p=e.target.closest('.piece');if(p)openLb(+p.dataset.i);});
-$('masonry').addEventListener('keydown',e=>{const p=e.target.closest('.piece');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLb(+p.dataset.i);}});
+['masonry','hyFirst','hyGrid','bdGrid'].forEach(id=>{const box=$(id),open=p=>openLb(+p.dataset.i,p.dataset.g);
+  box.addEventListener('click',e=>{const p=e.target.closest('.piece');if(p)open(p);});
+  box.addEventListener('keydown',e=>{const p=e.target.closest('.piece');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(p);}});});
 $('lbX').onclick=closeLb;$('lbPrev').onclick=()=>slideTo(-1);$('lbNext').onclick=()=>slideTo(1);
 lb.addEventListener('click',e=>{if(e.target===lb)closeLb();});
 addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')slideTo(-1);if(e.key==='ArrowRight')slideTo(1);});
@@ -614,7 +690,7 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',(
 
 /* scroll reveal: fade-in up */
 (function(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const els=[...document.querySelectorAll('section:not(.hero) .kicker, section:not(.hero) .title, section:not(.hero) .lead, .facts > div, .about-figs figure, .tabs, .piece, .film figure, .msg, .steps li, .prow, .event-grid > *, .faq details, .ct, .film-ctrl')];
+  const els=[...document.querySelectorAll('section:not(.hero) .kicker, section:not(.hero) .title, section:not(.hero) .lead, .facts > div, .about-figs figure, .tabs, .piece, .pts li, .film figure, .msg, .steps li, .prow, .event-grid > *, .faq details, .ct, .film-ctrl')];
   const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const el=en.target;el.classList.remove('pre');el.classList.add('in');io.unobserve(el);
     el.addEventListener('animationend',ev=>{if(ev.target!==el)return;el.classList.remove('rv','in');el.style.removeProperty('--d');},{once:true});}),{rootMargin:'0px 0px -8% 0px',threshold:.06});
   els.forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*.92)return;const sib=[...el.parentElement.children];const k=Math.max(0,sib.indexOf(el));el.style.setProperty('--d',(k%4)*100+'ms');el.classList.add('rv','pre');io.observe(el);});
