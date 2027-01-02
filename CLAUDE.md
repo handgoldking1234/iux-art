@@ -4,7 +4,7 @@
 캐리커처·페이스페인팅·캘리그라피 등 출장 행사회사 IUX ART의 홈페이지 + 관리자·작가 포털 + 소속 작가 개인 사이트.
 
 - 주소: https://art.iux.kr (작가 사이트: `/eunseo/`, `/dalhae/`, `/opal/`)
-- `iux.kr`·`www.iux.kr`은 첫 화면만 `app.iux.kr`(전체 서비스 안내)로, 안쪽 페이지는 `art.iux.kr`의 같은 페이지로 이동한다 (`next.config.js`의 redirects)
+- `iux.kr`·`www.iux.kr`은 첫 화면만 '준비중입니다'(`public/soon.html`), 안쪽 페이지는 `art.iux.kr`의 같은 페이지로 이동한다 (`next.config.js`)
 - 관리: studio.iux.kr 관리자(IUX Cloud)와 연결 (`js/iux-config.js`)
 
 ## 브랜치 구조 (중요)
